@@ -22,7 +22,6 @@ ifdef::env-github,env-browser[:outfilesuffix: .adoc]
 image:https://zenodo.org/badge/82891573.svg["Zenodo DOI",link=https://zenodo.org/badge/latestdoi/82891573]
 image:https://badge.buildkite.com/b7bf5db27b0b369ac62897d9f2bfa806d4a5c4fe09e4fc5d09.svg["Build Status",link=https://buildkite.com/feelpp/book-dot-feelpp-dot-org]
 image:https://github.com/feelpp/book.feelpp.org/workflows/Build%20and%20Deploy/badge.svg[Build and Deploy]
-image:https://github.com/feelpp/book.feelpp.org/workflows/Index/badge.svg[Index]
 
 == What is {feelpp} ?
 {feelpp} is a unified {cpp} implementation of Galerkin methods (finite and spectral element methods) in 1D, 2D and 3D to solve partial differential equations.
@@ -81,7 +80,7 @@ Once you have installed prerequisites, follow the next steps to generate a local
 git clone https://github.com/feelpp/book.feelpp.org.git # <1>
 git clone https://github.com/feelpp/toolbox.git # <2>
 cd book.feelpp.org # <3>
-npm install # <4>
+npm ci # <4>
 npm run dev # <5>
 npm run serve # <6>
 ----
@@ -92,3 +91,19 @@ npm run serve # <6>
 <5> build a local preview of the website with Antora
 <6> start the node.js webserver `serve`, see the https://docs.antora.org/antora/1.0/run-antora/#local-site-preview[docs].
 
+=== Search the manuals
+
+Use Node.js 22 and run `npm ci` before building.
+`npm run dev` builds a subset of the manuals.
+`npm run antora` builds the full site, including the tagged editions.
+Both playbooks use the latest stable Feel++ UI bundle and generate the
+Pagefind index in `build/site/pagefind/` during the Antora build.
+
+Run `npm run check:search` after the build, then `npm run serve`.
+On the full site, search for `Navier-Stokes` from a nested page.
+The current manual should appear first. Select `0.110` to check a previous
+edition. The retired components `toolboxes-old` and `cases-old` appear in
+the archives even when their own version is called `latest`.
+
+Publish the entire `build/site/` directory, including `_/` and `pagefind/`.
+The browser loads the search files on demand from the same site.

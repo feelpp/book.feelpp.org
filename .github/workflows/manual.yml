@@ -14,27 +14,31 @@ jobs:
     - run: echo ok go
 
   build:
-    runs-on: self-ubuntu-22.04
+    runs-on: self-ubuntu-24.04
     steps:
-    - uses: actions/checkout@v3
-    - name: Python Install 
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: Python Install
       run: |
         python -m venv --system-site-packages .venv
         source .venv/bin/activate
-        pip install -I -r requirements.txt  
-    - name: Npm Install 
+        pip install -I -r requirements.txt
+    - uses: actions/setup-node@v5
+      with:
+        node-version: '22'
+    - name: Npm Install
       run: |
-        npm i 
-        echo "${{ github.workspace }}/node_modules/.bin" >> $GITHUB_PATH        
+        npm ci
+        echo "${{ github.workspace }}/node_modules/.bin" >> $GITHUB_PATH
     - name: Build
       run: |
         source .venv/bin/activate
-        npm run antora 
+        npm run antora
       env:
         GITHUB_OAUTH: ${{ secrets.DOCS_GITHUB_KEY }}
-        ALGOLIA_API_KEY: ${{ secrets.ALGOLIA_API_KEY }}
-        ALGOLIA_INDEX_NAME: ${{ secrets.ALGOLIA_INDEX_NAME }}
-        ALGOLIA_APP_ID: ${{ secrets.ALGOLIA_APP_ID }}
+    - name: Verify the Pagefind index
+      run: npm run check:search
     - name: Deploy
       uses: JamesIves/github-pages-deploy-action@v4
       if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop'
@@ -42,4 +46,3 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           branch: gh-pages # The branch the action should deploy to.
           folder: build/site # The folder the action should deploy.
-          
