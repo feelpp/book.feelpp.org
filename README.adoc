@@ -99,7 +99,42 @@ Use Node.js 22 and run `npm ci` before building.
 Both playbooks use the latest stable Feel++ UI bundle and generate the
 Pagefind index in `build/site/pagefind/` during the Antora build.
 
-Run `npm run check:search` after the build, then `npm run serve`.
+After either build, verify the search index and the container examples, then serve the site.
+
+[source,sh]
+----
+npm run check:search
+node --test scripts/containers/manuals.test.js
+python3 -m unittest discover -s scripts/containers
+python3 scripts/containers/check_containers.py build/site --baseline scripts/containers/baseline.json
+npm run serve
+----
+
+The offline check reads the generated articles, including examples pulled in from other repositories.
+It uses Pagefind's release filter to separate archived editions and checks unindexed articles too.
+It reports new occurrences of obsolete image references, incorrect SIF transports and legacy paths.
+No command from the manuals is executed.
+Use `--report /tmp/containers.json` for the individual findings.
+
+After fixing examples, run the checker on a full build with `--write-baseline /tmp/proposed.json` instead of `--baseline`.
+Review the difference and remove resolved entries from `scripts/containers/baseline.json`.
+Keep validation failures visible when reviewing updates to the baseline or the pinned Pagefind format.
+
+The release catalog comes from the `feelpp-ops` package in https://github.com/feelpp/feelpp/tree/develop/ops[Feel++].
+With the intended version installed, export a snapshot and review the diff before rebuilding.
+
+[source,sh]
+----
+fpp catalog > /tmp/feelpp-release.json && cp /tmp/feelpp-release.json scripts/containers/release.json
+----
+
+`scripts/containers/manuals.js` supplies the current user manual with AsciiDoc attributes from the snapshot.
+The check compares the rendered installation and first simulation commands with that same file.
+The archived toolbox includes use a separate fixed revision so that edits on `develop` do not rewrite previous manuals.
+
+Run `python3 scripts/containers/check_registry.py` with the GitHub CLI to compare public manifest digests.
+This optional check does not download the image layers.
+
 On the full site, search for `Navier-Stokes` from a nested page.
 The current manual should appear first. Select `0.110` to check a previous
 edition. The retired components `toolboxes-old` and `cases-old` appear in

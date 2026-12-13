@@ -1,0 +1,87 @@
+= Run your first simulation
+:page-tags: manual, install-start
+:parent-catalogs: install
+:page-description: Run the Solid cantilever example with Feel++.
+:page-illustration: fa-solid fa-play
+
+See how a beam bends when one end is fixed.
+On Linux x86-64, open an empty folder and run the Solid example with https://github.com/feelpp/feelpp/tree/develop/ops#run-a-first-simulation[`fpp`].
+
+[source,bash,role=wrap]
+----
+fpp run solid cantilever
+----
+
+Look in `results/cantilever/` for the output.
+The case includes the geometry, material properties and boundary conditions.
+
+`fpp` is part of the development version of `feelpp-ops` and is installed separately from the {fpp-version} solver.
+Without `fpp`, <<manual,run the case directly>> using the xref:get.adoc#apt[Ubuntu or Debian packages], https://docs.docker.com/get-started/get-docker/[Docker] or https://apptainer.org/docs/user/latest/[Apptainer].
+
+The launcher checks installed packages, a local Apptainer image and the Docker cache in that order.
+Before downloading an image, it shows the size and asks for confirmation.
+
+To change the model, see the xref:toolboxes:csm:manual.adoc[solid mechanics manual].
+
+.Show the command without running it
+[%collapsible]
+====
+[source,bash,role=wrap]
+----
+fpp run solid cantilever --dry-run
+----
+====
+
+[[manual]]
+== Run without the launcher
+
+Choose your existing installation. These commands use the same packaged example.
+
+.Ubuntu or Debian
+[%collapsible]
+====
+After xref:get.adoc#apt[adding the APT repository], install the solver and data once.
+
+[source,bash,role=wrap,subs="+attributes"]
+----
+sudo apt install feelpp-toolboxes-solid={fpp-package} feelpp-toolboxes-data={fpp-package}
+mkdir -p results/cantilever
+{fpp-solid-program} --config-file {fpp-solid-config} \
+  --directory "$PWD/results/cantilever"
+----
+====
+
+.Docker
+[%collapsible]
+====
+Use the Ubuntu 24.04 image.
+
+[source,bash,role=wrap,subs="+attributes"]
+----
+docker pull {fpp-noble-image}
+mkdir -p results/cantilever
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/results \
+  -v "$PWD/results/cantilever:/results" -w /results \
+  {fpp-noble-image} \
+  {fpp-solid-program} --config-file {fpp-solid-config} \
+  --directory /results
+----
+====
+
+.Apptainer
+[%collapsible]
+====
+Download the Ubuntu 24.04 SIF once.
+
+[source,bash,role=wrap,subs="+attributes"]
+----
+apptainer pull {fpp-noble-sif} {fpp-noble-uri}
+mkdir -p results/cantilever
+apptainer exec --cleanenv --bind "$PWD/results/cantilever:/results" \
+  {fpp-noble-sif} \
+  {fpp-solid-program} --config-file {fpp-solid-config} \
+  --directory /results
+----
+====
+
+For other distributions and MPI environments, see xref:containers.adoc[Docker and Apptainer images].

@@ -3,268 +3,110 @@
 :page-tags: manual, install-get
 :page-cards-tag: manual
 :page-illustration: fa-solid fa-download
-:page-description: Get {feelpp}: ubuntu, debian, spack, docker, apptainer, Windows WSL
+:page-description: Install Feel++ {fpp-version} with APT, Docker or Apptainer and choose a Spack CPU image.
 :parent-catalogs: install
 
-{feelpp} can be installed on Windows 10, Debian/Ubuntu systems.
+Choose a package or container for https://github.com/feelpp/feelpp/releases/tag/{fpp-release}[{feelpp} {fpp-version}] on Linux x86-64.
+To try a complete case, xref:start.adoc[run your first simulation].
+For an installation on your own system, follow the <<apt,APT instructions>> below.
+To keep the software in a container, choose a row to see the Docker and Apptainer commands.
 
-The main channel is called `latest`.
+[cols="2,3",options="header"]
+|===
+|Platform |Available software
 
-// `stable`:: Docker and Debian/Ubuntu packages with latest {feelpp} release following the `master` branch.
+|xref:containers.adoc#noble[Ubuntu 24.04 Noble]
+|APT, Docker and a prebuilt Apptainer image
 
-`latest`:: Docker and Debian/Ubuntu packages with latest {feelpp} development following the `develop` branch.
+|xref:containers.adoc#resolute[Ubuntu 26.04 Resolute]
+|APT, Docker and a prebuilt Apptainer image
 
-[blockMacroTemplate,par,'flavor,dist,channel']
-----
-.Command lines to install the {channel} {feelpp} channel on {flavor}/{dist}
+|xref:containers.adoc#trixie[Debian 13 Trixie]
+|APT, Docker and a prebuilt Apptainer image
+
+|xref:containers.adoc#openmpi5[Spack CPU with Open MPI 5]
+|Full release build in Docker. Apptainer can convert it to SIF.
+
+|xref:containers.adoc#mpich[Spack CPU with MPICH]
+|Core only, built after the release. Apptainer can convert the Docker image to SIF.
+|===
+
+[[apt]]
+== Install with APT
+
+Use the repository for the Linux distribution that will run {feelpp}.
+On Windows, run these steps inside a supported https://learn.microsoft.com/windows/wsl/install[WSL distribution].
+
+=== Add the signing key
+
+Run these commands in Bash with `curl` and `sudo` available.
+The checksum comes from the https://github.com/feelpp/feelpp/blob/{fpp-release}/packaging/pbuilder/hooks/keyrings/feelpp.gpg.b64[release keyring] after Base64 decoding.
+If it differs, stop and check the key before continuing.
+
 [source,bash]
---
-sudo install -d -m 0755 /etc/apt/keyrings
-wget -qO - http://apt.feelpp.org/feelpp-archive-keyring.gpg | sudo tee /etc/apt/keyrings/feelpp.gpg >/dev/null
-echo "deb [signed-by=/etc/apt/keyrings/feelpp.gpg] http://apt.feelpp.org/{flavor}/{dist} {dist} {channel}" | sudo tee /etc/apt/sources.list.d/feelpp.list >/dev/null
-sudo apt update
---
 ----
+(
+  set -eu
+  key=$(mktemp)
+  trap 'rm -f "$key"' EXIT
+  curl -fsSL http://apt.feelpp.org/feelpp-archive-keyring.gpg -o "$key"
+  echo "f493cba38d9eb9049611960c5ec036574ad95d423b91ac4ae80255d0947cc0cb  $key" | sha256sum --check -
+  sudo install -d -m 0755 /etc/apt/keyrings
+  sudo install -m 0644 "$key" /etc/apt/keyrings/feelpp.gpg
+)
+----
+
+=== Select your distribution
+
+Check `cat /etc/os-release` and run only the block for your distribution.
+Each block writes the {feelpp} source list and restricts the key to that repository.
 
 [tabs]
 ====
 Ubuntu::
 +
 --
-Ubuntu LTS distributions jammy(22.04-preferred) is supported.
-
-We may support short term distributions.
-
 [[noble]]
 [discrete]
-=== Noble Numbat LTS (24.04)
+==== Ubuntu 24.04 LTS (Noble)
 
-par::[ubuntu,noble,latest]
+[source,bash,subs="+attributes"]
+----
+echo 'deb [signed-by=/etc/apt/keyrings/feelpp.gpg] {fpp-noble-apt} noble latest' |
+  sudo tee /etc/apt/sources.list.d/feelpp.list >/dev/null
+----
 
+[[resolute]]
+[discrete]
+==== Ubuntu 26.04 LTS (Resolute)
 
-
-The supported systems are described below
-[cols="1,1,1,1,2", options="header"]
-.Table {feelpp} Ubuntu distributions
-|===
-|Distribution | Release | Version | Supported Channels | Comment
-
-|ubuntu | noble | 24.04 | latest | LTS
-
-
-
-|===
-
-include::partial$install-deb.adoc[]
+[source,bash,subs="+attributes"]
+----
+echo 'deb [signed-by=/etc/apt/keyrings/feelpp.gpg] {fpp-resolute-apt} resolute latest' |
+  sudo tee /etc/apt/sources.list.d/feelpp.list >/dev/null
+----
 --
 
 Debian::
 +
 --
-Debian LTS distribution bookworm(12) is supported.
-
-//Debian Sid packages are also available.
-
-The supported systems are described below
-[cols="1,1,1,1,2", options="header"]
-.Table {feelpp} Debian distributions
-|===
-|Distribution | Release | Version | Supported Channels | Comment
-|debian | trixie | 13 | latest | LTS
-|===
-
+[[_trixie_13]]
 [discrete]
-=== Trixie (13)
+==== Debian 13 (Trixie)
 
-par::[debian,trixie,latest]
+[source,bash,subs="+attributes"]
+----
+echo 'deb [signed-by=/etc/apt/keyrings/feelpp.gpg] {fpp-trixie-apt} trixie latest' |
+  sudo tee /etc/apt/sources.list.d/feelpp.list >/dev/null
+----
+--
+====
 
 include::partial$install-deb.adoc[]
---
-
-// Fedora::
-// +
-// --
-//
-// {feelpp} is not yet packaged for Fedora.
-// However
-//
-// - [x] it is possible to compile it from source for Fedora:36 and Fedora:37
-// - [x] a docker image containing {feelpp} development environment is available for both systems
-//
-// .Fedora 36(stable)
-//  $ docker run --rm -it ghcr.io/feelpp/feelpp-env:fedora-36
-//
-// or
-//
-// .Fedora 37(beta)
-//  $ docker run --rm -it ghcr.io/feelpp/feelpp-env:fedora-37
-//
-// see xref:compile.adoc[how to build {feelpp} from sources].
-//
-// --
-Windows 10::
-+
---
-To use {feelpp} on Windows 10, follow these steps:
-
- * [x] install https://docs.microsoft.com/fr-fr/windows/wsl/install-win10[WSL (Windows Subsystem for Linux)]
- * [x] install https://docs.microsoft.com/en-us/windows/wsl/install-manual#downloading-distributions[Ubuntu jammy(22.04) Ubuntu focal (20.04) or Debian bookworm(12)]
- * [x] follow the corresponding Ubuntu or Debian {feelpp} installation steps
-
-include::partial$install-deb.adoc[]
---
-
-Spack::
-+
---
-https://spack.io[Spack] packaging is available for {feelpp} thanks to ghcr.io.
-Binaries are available for the generic microarchitecture `x86_64_v3`.
-
-The following steps require the installation of Spack and the cloning of the `spack.numpex` repository.
 
 [[spack]]
-[discrete]
-=== Clone Spack
+== Choose a Spack CPU environment
 
-[source,sh]
-----
-git clone https://github.com/spack/spack <path to spack>/spack
-source <path to spack>/spack/share/spack/setup-env.sh
-----
-
-[discrete]
-=== Add {feelpp} Spack Mirror
-
-First set the {feelpp} mirror.
-
-.set the {feelpp} spack mirror (only once)
-[source,sh]
-----
-spack mirror add spack-mirror oci://ghcr.io/feelpp/spack <1>
-----
-<.> add the mirror named spack-mirror to spack
-
-You can check the mirror with
-[source,sh]
-----
-spack mirror list
-----
-
-[discrete]
-=== Clone spack.numpex
-
-Add `spack.numpex` as a spack repository
-
-[source,sh]
-----
-git clone https://github.com/numpex/spack.numpex <path to spack.numpex>/spack.numpex
-spack repo add <path to spack.numpex>/spack.numpex
-# check the repo
-spack repo list
-----
-
-[discrete]
-=== Install {feelpp}
-
-then download the package feelpp
-
-[source,sh]
-----
-spack install --use-buildcache only --no-check-signature feelpp target=x86_64_v3
-----
-
-{feelpp} package as well as the dependencies will be installed.
-
-You can check the package by run `spack test`
-[source,sh]
-----
-spack test run feelpp
-----
-
-Then load the {feelpp} package
-
-[source,sh]
-----
-spack load feelpp
-----
-
-Try get some info about {feelpp} using the command `feelpp_info`
-
-[source,sh]
-----
-feelpp_info
-----
---
-
-Docker::
-+
---
-A docker image is generated with the deb packages.
-The image is based on the LTS distribution Ubuntu Noble 24.04.
-
-To download and execute it, follow the steps described below
-
-.Download and run the feelpp docker image: contains feelpp, feelpp-toolboxes, feelpp-mor and feelpp-python
-----
-docker pull ghcr.io/feelpp/feelpp:noble
-docker run --rm -it -v $HOME/feel:/feel ghcr.io/feelpp/feelpp:noble
-----
-
-.Download and run the feelpp docker image including the development kit: contains feelpp, feelpp-toolboxes, feelpp-mor and feelpp-python
-----
-docker pull ghcr.io/feelpp/feelpp-dev:noble
-docker run --rm -it -v $HOME/feel:/feel ghcr.io/feelpp/feelpp-dev:noble
-----
-
-[NOTE]
-====
-These images are also available for
-
-* Ubuntu 22.04 (jammy): ghcr.io/feelpp/feelpp:jammy
-* Ubuntu 20.04 (focal): ghcr.io/feelpp/feelpp:focal
-* Debian 12 (bookworm): ghcr.io/feelpp/feelpp:bookworm
-====
---
-
-Apptainer::
-+
---
-An https://apptainer.org/[Apptainer] image is generated with the deb packages.
-The image is based on the LTS distribution Ubuntu Noble 24.04.
-See more information on xref:containers.adoc#_apptainer[Apptainer].
-
-To download and execute it, follow the steps described below
-
-.Download and run the Feel++ Apptainer image: contains feelpp, feelpp-toolboxes, feelpp-mor and feelpp-python
-----
-apptainer pull -F feelpp-noble.sif oras://ghcr.io/feelpp/feelpp:v0.111.0-preview.10-noble-sif
-apptainer inspect feelpp-noble.sif
-apptainer run feelpp-noble.sif feelpp_toolbox_fluid --version
-----
-
-[NOTE]
-====
-These images are also available for
-
-* Ubuntu 22.04 (jammy): ghcr.io/feelpp/feelpp:v0.111.0-preview.10-jammy-sif
-====
---
-
-// MacOSX::
-// +
-// --
-//
-// * [x] install https://brew.sh/[Homebrew]
-// * [x] install {feelpp} Homebrew tap
-// [source,bash]
-// ----
-// brew tap feelpp/homebrew-feelpp
-// ----
-// * [x] install {feelpp}
-// [source,bash]
-// ----
-// brew install feelpp
-// ----
-//
-// --
-====
+Use xref:containers.adoc#openmpi5[Open MPI 5] for the full release, including Toolboxes and model order reduction (MOR).
+Choose xref:containers.adoc#mpich[MPICH 3.4.3 with CH3] for the core image targeting systems such as LUMI.
+For a source build, see the https://github.com/feelpp/feelpp/tree/{fpp-release}/packaging/spack/environments/cpu[CPU environments in the release].
