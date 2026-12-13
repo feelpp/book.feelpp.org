@@ -1,12 +1,13 @@
 {
   "description": "Antora Builder",
   "scripts": {
-    "clean-build": "npm run clean-install;npm run build",
-    "clean-install": "rm -rf node_modules/ .cache/ package-lock.json ;npm i --cache=.cache/npm",
-    "dev": "npx antora site-dev.yml",
+    "clean-build": "npm ci && npm run antora && npm run check:search",
+    "clean-install": "npm ci",
+    "dev": "antora --clean site-dev.yml",
+    "check:search": "node scripts/check-search.mjs",
     "version": "npx antora --version",
-    "antora": "npx antora --stacktrace --fetch site.yml ",
-    "dev-serve": "npx antora --stacktrace --fetch site-dev.yml ; node-srv -p 8010 build/site",
+    "antora": "antora --clean --stacktrace --fetch site.yml",
+    "dev-serve": "antora --clean --stacktrace --fetch site-dev.yml && node-srv -p 8010 build/site",
     "start": "http-server build/site -d -i",
     "serve": "node-srv -p 8011 build/site"
   },
@@ -15,11 +16,11 @@
     "@antora/collector-extension": "^1.0.1",
     "@antora/site-generator-default": "^3.1.12",
     "@djencks/asciidoctor-template": "^0.0.3",
+    "@feelpp/antora-extensions": "1.1.0",
     "@feelpp/asciidoctor-extensions": "^1.0.0-rc.15",
-    "@feelpp/antora-extensions": "^1.0.0-rc.2",
     "asciidoctor": "^2.2.6",
     "asciidoctor-emoji": "^0.4.2",
-    "asciidoctor-jupyter": "^0.7.0",  
+    "asciidoctor-jupyter": "^0.7.0",
     "asciidoctor-kroki": "^0.18.1",
     "handlebars-utils": "^1.0.6",
     "node-srv": "^3.0.3"
