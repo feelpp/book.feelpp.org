@@ -1,143 +1,156 @@
-= Install {feelpp} from Containers
+= Run {feelpp} with Docker or Apptainer
 :page-tags: manual, install-containers
 :page-cards-tag: manual
-:page-description: Containers for Feel++
+:page-description: Docker and Apptainer commands for Feel++ {fpp-version} and the Spack CPU images.
 :parent-catalogs: install
 :page-illustration: fa-brands fa-docker
 
 include::{partialsdir}/header-macros.adoc[]
 
-The recommended way to start learning {feelpp} consists in using container technologies.
-Containers provide an all-in one programming environment to start directly using {feelpp}.
-{feelpp} is provided with two containers solutions currently:
+Choose a Linux x86-64 image, then run the command for your container runtime.
+The three distribution images and the full Open MPI 5 image correspond to https://github.com/feelpp/feelpp/releases/tag/{fpp-release}[{feelpp} {fpp-version}].
+The MPICH image includes a later fix to the core.
 
-. link:https://www.docker.com/what-docker[Docker]
-. link:https://apptainer.org[Apptainer] and https://apptainer.org/docs/user/latest/[Apptainer documentation]
+* <<noble,Ubuntu 24.04 Noble>>, <<resolute,Ubuntu 26.04 Resolute>> and <<trixie,Debian 13 Trixie>> have prebuilt Singularity Image Format (SIF) files.
+* <<openmpi5,Spack CPU with Open MPI 5>> and <<mpich,Spack CPU with MPICH>> use a local conversion from Docker to SIF.
 
-Depending on your usage and your operating system, you might prefer using one of these previous solutions.
-On a laptop or workstation Docker and Singularity are preferred while on a cluster Singularity is preferred.
+The examples use the https://github.com/feelpp/feelpp/pkgs/container/feelpp[Feel++ container registry].
+See <<_docker,Docker>> or <<_apptainer,Apptainer>> for examples of running the Noble image.
 
-The next sub-sections describe how to obtain {feelpp} images to begin with {feelpp} programming.
+== Distribution images
 
-TIP: {feelpp} images provide either a compiling environment with all dependencies,
-executables or both.
+Use `docker pull` with https://docs.docker.com/get-started/get-docker/[Docker] or `apptainer pull` with https://apptainer.org/docs/user/latest/cli/apptainer_pull.html[Apptainer].
+The `oras://` prefix downloads a SIF directly.
 
-IMPORTANT: Before going further you might want to install one of the previous
-solution.
-link:https://docs.docker.com/install:linux/docker-ce/ubuntu/[install docker] or
-link:http://singularity.lbl.gov/install-linux[install singularity].
+[[noble]]
+=== Ubuntu 24.04 Noble
 
+.Docker
+[source,bash,subs="+attributes"]
+----
+docker pull {fpp-noble-image}
+----
 
+.Apptainer
+[source,bash,subs="+attributes"]
+----
+apptainer pull {fpp-noble-sif} \
+  {fpp-noble-uri}
+----
+
+[[resolute]]
+=== Ubuntu 26.04 Resolute
+
+.Docker
+[source,bash,subs="+attributes"]
+----
+docker pull {fpp-resolute-image}
+----
+
+.Apptainer
+[source,bash,subs="+attributes"]
+----
+apptainer pull {fpp-resolute-sif} \
+  {fpp-resolute-uri}
+----
+
+[[trixie]]
+=== Debian 13 Trixie
+
+.Docker
+[source,bash,subs="+attributes"]
+----
+docker pull {fpp-trixie-image}
+----
+
+.Apptainer
+[source,bash,subs="+attributes"]
+----
+apptainer pull {fpp-trixie-sif} \
+  {fpp-trixie-uri}
+----
+
+== Spack CPU images
+
+Select the MPI implementation for your system.
+With a `docker://` URI, Apptainer builds a local SIF from the selected image.
+Allow space for the downloaded layers, temporary files and the resulting SIF.
+
+[[openmpi5]]
+=== Open MPI 5
+
+The https://github.com/feelpp/feelpp/blob/{fpp-release}/packaging/spack/environments/cpu/openmpi5/README.md[Open MPI 5 environment] provides the full build at release commit `{fpp-openmpi5-short}`, including Toolboxes and MOR.
+
+.Docker
+[source,bash,subs="+attributes"]
+----
+docker pull {fpp-openmpi5-image}
+----
+
+.Apptainer
+[source,bash,subs="+attributes"]
+----
+apptainer pull {fpp-openmpi5-sif} \
+  {fpp-openmpi5-uri}
+----
+
+[[mpich]]
+=== MPICH 3.4.3 with CH3
+
+IMPORTANT: This image contains the {feelpp} core only. It includes the https://github.com/feelpp/feelpp/commit/{fpp-mpich-commit}[MPICH fix on develop] after {fpp-release}. For Toolboxes, Quickstart or MOR, choose <<openmpi5,Open MPI 5>>.
+
+Use the same commit for both runtimes.
+The separate `spack-mpich-sif` tag points to the older build described in the https://github.com/feelpp/feelpp/blob/{fpp-release}/packaging/spack/environments/cpu/mpich/README.md[MPICH environment notes].
+On LUMI, follow the site's instructions for binding the host MPI libraries and launching jobs.
+
+.Docker
+[source,bash,subs="+attributes"]
+----
+docker pull {fpp-mpich-image}
+----
+
+.Apptainer
+[source,bash,subs="+attributes"]
+----
+apptainer pull {fpp-mpich-sif} \
+  {fpp-mpich-uri}
+----
 
 == Docker
 
-Using {feelpp} inside <<what-is-docker,Docker>> is the recommended and fastest way to use {feelpp}.
-The <<Docker,Docker chapter>> is dedicated to Docker and <<feelpp-containers,{feelpp} containers chapter>> is dedicated to {feelpp} in Docker.
-We strongly encourage you to follow these steps if you begin with {feelpp} in particular as an end-user.
-Users who would like to develop with and in {feelpp} should read through the remaining sections of this chapter.
-
-To begin with {feelpp} using docker, you need first to link:https://docs.docker.com/install:linux/docker-ce/ubuntu/[install docker] to have a working docker environment on your machine following the official documentation with respect to your operating system.
-Then choose one of the {feelpp} images available on the official repository
-link:https://hub.docker.com/search/?isAutomated=0&isOfficial=0&page=1&pullCount=0&q=feelpp&starCount=0[dockerhub].
-
-We provide currently two main images:
-
-.Table of the current components of the FCS
-|===
-| Component | Description | Built From
-
-| `feelpp`  | Feel++ libraries and tools |
-| `feelpp-toolboxes` | {feelpptb}   | `feelpp`
-
-|===
-
 === Usage example
 
-Via the command line and using the {feelpp} toolboxes below, we get the image and create a new container.
+After pulling the <<noble,Noble image>>, start an interactive shell.
+Mount a host directory at `/feel` to keep files you write there after the container exits.
 
-[source, bash]
+[source,bash,subs="+attributes"]
 ----
-docker pull feelpp/feelpp-toolboxes <1>
-docker run -it -v ${HOME}/feel:/feel feelpp/feelpp-toolboxes <2>
-----
-<1> fetch the latest `feelpp/feelpp-toolboxes` image
-<2> create a container associated to `feelpp/feelpp-toolboxes`, execute in interactive mode and mount `$HOME/feel` on `/feel` in Docker in order to access the simulation results outside the Docker image.
-
-The `-it` option is used to place yourself inside the container in an interactive mode.
-You can start using {feelpp} commands directly.
-Note that the `-v` option is used to share a folder between the host and the container.
-
-TIP: Each container can be seen as an instance for the choosen image.
-You can create as many instance as you desire!
-
-It is also possible to execute a {feelpp} application or a command embedded in the container
-from the outside. For example
-
-[source, bash]
-----
-docker run feelpp/feelpp-toolboxes echo "Hello World!"
+mkdir -p "$HOME/feel"
+docker run --rm -it -v "$HOME/feel:/feel" {fpp-noble-image}
 ----
 
-TIP: To keep your data in the container, you can use `docker [start|stop] -i <container name>`.
+To check the fluid toolbox version directly from the host, run
 
-Many examples are available in the {feelpp} tools and toolboxes.
-For example, once you are in Docker,
-[source, bash]
-.Run the CFD toolbox on the TurekHron benchmark
+[source,bash,subs="+attributes"]
 ----
-mpirun --bind-to core -np 10 feelpp_toolbox_fluid --case "github:{path:toolboxes/fluid/TurekHron}"
+docker run --rm {fpp-noble-image} feelpp_toolbox_fluid --version
 ----
 
 == Apptainer
 
-https://apptainer.org[Apptainer] is a container technology initially developed to work with
-HPC infrastructure and address security issues in multi-user environments.
-It allows users to run applications in a portable and reproducible environment,
-making it ideal for scientific and engineering workflows.
+After downloading the <<noble,Noble SIF>>, inspect the image and check the fluid toolbox version.
 
-We now pull/push SIF images from/to GitHub Container Registry (ghcr.io).
-Feel++ images can be found at the following link:
-https://github.com/feelpp/feelpp/pkgs/container/feelpp[> Feel++ Packages].
-
-We currently provide the same main images as for Docker, but the suffix naming might vary
-depending on the image version.
-
-To download and use Feel++ Apptainer images, follow the steps below:
-
-.Download and run the Feel++ Apptainer image: contains feelpp, feelpp-toolboxes, feelpp-mor and feelpp-python
+[source,bash,subs="+attributes"]
 ----
-apptainer pull -F feelpp-noble.sif oras://ghcr.io/feelpp/feelpp:v0.111.0-preview.10-noble-sif
-apptainer inspect feelpp-noble.sif
-apptainer run feelpp-noble.sif feelpp_toolbox_fluid --version
+apptainer inspect {fpp-noble-sif}
+apptainer exec {fpp-noble-sif} feelpp_toolbox_fluid --version
 ----
 
-[NOTE]
-====
-These images are also available for:
+To explore the image interactively, run
 
-* Ubuntu 22.04 (jammy): ghcr.io/feelpp/feelpp:v0.111.0-preview.10-jammy-sif
-* Ubuntu 20.04 (focal): ghcr.io/feelpp/feelpp:v0.111.0-preview.10-focal-sif
-* Debian 12 (bookworm): ghcr.io/feelpp/feelpp:v0.111.0-preview.10-bookworm-sif
-====
-
-Apptainer works in a similar way to Docker. For example, you can
-download one of the images available on ghcr.io and run it interactively or execute specific commands within the container.
-
-Once downloaded, you can enter the container interactively with the command line:
-
-.Run the container interactively
-[source,bash]
+[source,bash,subs="+attributes"]
 ----
-apptainer shell feelpp-noble.sif
+apptainer shell {fpp-noble-sif}
 ----
 
-Or run a specific command:
-
-[source,bash]
-----
-apptainer run feelpp-noble.sif feelpp_toolbox_fluid --version
-----
-
-TIP: You can retrieve images from the GitHub Container Registry directly using
-`apptainer pull -F feelpp-noble.sif oras://ghcr.io/feelpp/feelpp:v0.111.0-preview.10-noble-sif`.
-Make sure to check for the latest versions and tags.
+See xref:get.adoc#apt[installing with APT] to run the same distribution packages directly on a Linux host.

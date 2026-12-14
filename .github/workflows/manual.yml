@@ -39,6 +39,11 @@ jobs:
         GITHUB_OAUTH: ${{ secrets.DOCS_GITHUB_KEY }}
     - name: Verify the Pagefind index
       run: npm run check:search
+    - name: Check container examples in the generated manuals
+      run: |
+        node --test scripts/containers/manuals.test.js
+        python3 -m unittest discover -s scripts/containers
+        python3 scripts/containers/check_containers.py build/site --baseline scripts/containers/baseline.json
     - name: Deploy
       uses: JamesIves/github-pages-deploy-action@v4
       if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop'
