@@ -24,6 +24,7 @@ test('supply the current user guide only and retain its other attributes', () =>
   assert.equal(attrs['fpp-release'], catalog.release)
   assert.equal(attrs['fpp-solid-directory'], catalog.examples['solid cantilever'].directory)
   assert.equal(attrs['fpp-solid-parent'], 'toolboxes/solid')
+  assert.equal(attrs['fpp-solid-noble-options'], '--solid.pc-type=lu')
   for (const [name, profile] of Object.entries(catalog.profiles)) {
     assert.equal(attrs['fpp-' + name + '-image-ref'], catalog.registry + '@' + profile.digest)
     assert.equal(attrs['fpp-' + name + '-download-gb'], (profile.bytes / 1e9).toFixed(1))

@@ -3,8 +3,8 @@
 :parent-catalogs: install
 :page-description: Run the Solid cantilever example with Feel++ and find the results.
 :page-illustration: fa-solid fa-play
-:fpp-launcher-ref: 85904e872f4146511911691b7263c99b37140a0d
-:fpp-launcher-source: https://github.com/feelpp/feelpp/archive/{fpp-launcher-ref}.zip#subdirectory=ops
+:fpp-launcher-ref: c40fc87257eb09cf01d0f1f1baa7fe1602a6875a
+:fpp-launcher-source: https://github.com/feelpp/feelpp/archive/{fpp-launcher-ref}.zip#subdirectory=ops/cli
 
 See how a beam bends when one end is fixed.
 On Linux x86-64, use the xref:get.adoc#apt[Ubuntu or Debian packages], https://docs.docker.com/get-started/get-docker/[Docker] or https://apptainer.org/docs/user/latest/[Apptainer].
@@ -14,7 +14,7 @@ You can also <<manual,run the case without the launcher>>.
 [%collapsible]
 ====
 Use Python 3.10 or later and choose one installer.
-Each method downloads the same Feel++ source archive and installs the https://github.com/feelpp/feelpp/tree/{fpp-launcher-ref}/ops#run-a-first-simulation[Python tools in its ops directory].
+Each method installs the https://github.com/feelpp/feelpp/tree/{fpp-launcher-ref}/ops/cli#run-a-first-simulation[feelpp-cli package] from the same Feel++ source archive.
 The {fpp-version} solver is installed separately.
 
 [tabs]
@@ -24,6 +24,8 @@ uv::
 --
 We recommend https://docs.astral.sh/uv/getting-started/installation/[uv] for a one-time installation.
 You can then use `fpp` from any working directory.
+
+If `uv tool list` shows that an older `feelpp-ops` provides `fpp`, follow the https://github.com/feelpp/feelpp/tree/{fpp-launcher-ref}/ops/cli#install-the-launcher[upgrade instructions] first.
 
 [source,bash,role=wrap,subs="+attributes",id=install-launcher]
 ----
@@ -53,8 +55,8 @@ Use a dedicated virtual environment with Python's `venv` module.
 
 [source,bash,role=wrap,subs="+attributes",id=install-launcher-pip]
 ----
-python3 -m venv "$HOME/.venvs/feelpp-ops"
-. "$HOME/.venvs/feelpp-ops/bin/activate"
+python3 -m venv "$HOME/.venvs/feelpp-cli"
+. "$HOME/.venvs/feelpp-cli/bin/activate"
 python -m pip install '{fpp-launcher-source}'
 fpp list
 ----
@@ -73,7 +75,8 @@ fpp run solid cantilever
 =====
 ====
 
-In your working directory, run the packaged Solid example.
+Run the packaged Solid example in your working directory.
+For a native installation, choose a path without spaces or shell characters.
 
 [source,bash,role=wrap,id=first-run]
 ----
@@ -96,6 +99,18 @@ Type `y` to download the image and run the example. Press Enter to cancel.
 
 Look in `./feelppdb/{fpp-solid-directory}/np_1/solid.exports/` for the displacement and stresses with the default single-process settings.
 The path under `feelppdb` comes from `directory={fpp-solid-directory}` in the case configuration file.
+
+Open `Export.case` in ParaView to compare your results with the reference calculation below.
+Under a downward load of 10 kN, the free end moves down by an average of 0.929 mm.
+On this mesh the von Mises stress peaks at 31.75 MPa near the clamp on the left.
+
+[#solid-cantilever-result]
+.Solid cantilever in {fpp-version}. The side view shows the 3D solution with displacements magnified 75 times.
+image::solid/cantilever.png[alt="Vertical displacement and von Mises stress in a cantilever beam. Dashed lines mark the unloaded shape.",link=self]
+
+https://girder.math.unistra.fr/api/v1/file/6b1fff6c2db54981c18bb9b1/download[Download the reference case (2.9 MB ZIP)] to explore the solution without running the solver.
+Extract the archive and open `solid.exports/Export.case` in ParaView.
+The `inputs/` folder contains the geometry, JSON model and CFG file.
 For details on the model, see the xref:toolboxes:csm:manual.adoc[solid mechanics manual].
 
 The launcher checks installed packages, a local Apptainer image and the Docker cache in that order.
@@ -198,7 +213,8 @@ fpp run solid cantilever --runtime apptainer --slurm sbatch --dry-run
 ----
 
 Both modes request one task on one node. Add `--partition`, `--account` or `--time` if your site requires them.
-For a batch job, the job ID confirms submission. Check `slurm-<job-id>.out` in the case directory for completion.
+For a batch job, the job ID confirms submission. The job starts the solver with `srun` on the compute node.
+Check `slurm-<job-id>.out` in the case directory for completion.
 Use `--output` to choose a fresh directory for each run.
 ====
 
@@ -213,13 +229,21 @@ In a container, `/results` points to that host directory.
 [%collapsible]
 ====
 After xref:get.adoc#apt[adding the APT repository] and xref:get.adoc#refresh-apt[refreshing the package index], install the solver and data once.
+Use Bash and a working directory without spaces or shell characters.
+On Ubuntu 24.04 the default preconditioner can fail before the first iteration.
+The command below applies the same workaround as `fpp` for that distribution and leaves the CFG file unchanged.
 
 [source,bash,role=wrap,subs="+attributes",id=native]
 ----
 sudo apt install feelpp-toolboxes-solid={fpp-package} feelpp-toolboxes-data={fpp-package}
+. /etc/os-release
+solid=(/usr/bin/{fpp-solid-program})
+if [[ "$VERSION_CODENAME" == noble ]]; then
+  solid+=({fpp-solid-noble-options})
+fi
 out="$PWD/feelppdb/{fpp-solid-directory}"
 mkdir -p "$(dirname "$out")" && mkdir "$out" && \
-  {fpp-solid-program} --config-file {fpp-solid-config} --directory "$out"
+  "${solid[@]}" --config-file {fpp-solid-config} --directory "$out"
 ----
 ====
 
