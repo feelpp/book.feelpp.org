@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Install Feel++ from Containers :: Feel++ Docs</title>
+    <title>Run Feel++ with Docker or Apptainer :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/user/latest/install/containers.html">
-    <link rel="prev" href="index.html">
+    <link rel="prev" href="get.html">
     <link rel="next" href="sources.html">
     <meta name="generator" content="Antora 3.1.12">
 <link rel="stylesheet" href="../../../_/css/site.css">
@@ -16,9 +16,6 @@
     <link rel="stylesheet" href="../../../_/css/listing.css">
 <link rel="icon" href="../../../_/img/favicon.ico" type="image/x-icon">
 <script>!function(l,p){if(l.protocol!==p&&l.host=="docs.antora.org"){l.protocol=p}else if(/\.gitlab\.io$/.test(l.host)){l.replace(p+"//docs.antora.org"+l.pathname.substr(l.pathname.indexOf("/",1))+l.search+l.hash)}}(location,"https:")</script>
-
-<script src="../../../_/js/vendor/tabs-block-extension.js"></script>
-<script src="../../../_/js/vendor/tabs-block-behavior.js"></script>
 
 
 
@@ -230,8 +227,14 @@ MathJax.Hub.Config({
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="index.html">Get Feel++</a>
 <ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="start.html">Run Your First Simulation</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="get.html">Packages and Platforms</a>
+  </li>
   <li class="nav-item is-current-page" data-depth="2">
-    <a class="nav-link" href="containers.html">Install From Containers</a>
+    <a class="nav-link" href="containers.html">Docker and Apptainer</a>
   </li>
   <li class="nav-item" data-depth="2">
     <button class="nav-item-toggle"></button>
@@ -562,7 +565,7 @@ MathJax.Hub.Config({
   <ul>
     <li><a href="../index.html">User Manual</a></li>
     <li><a href="index.html">Get Feel++</a></li>
-    <li><a href="containers.html">Install From Containers</a></li>
+    <li><a href="containers.html">Docker and Apptainer</a></li>
   </ul>
 </nav>
 
@@ -595,44 +598,116 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Install Feel++ from Containers</h1>
+<h1 class="page">Run Feel++ with Docker or Apptainer</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>The recommended way to start learning Feel++ consists in using container technologies.
-Containers provide an all-in one programming environment to start directly using Feel++.
-Feel++ is provided with two containers solutions currently:</p>
+<p>Choose a Linux x86-64 image, then run the command for your container runtime.
+The three distribution images and the full Open MPI 5 image correspond to <a href="https://github.com/feelpp/feelpp/releases/tag/v0.112.0">Feel++ 0.112.0</a>.
+The MPICH image includes a later fix to the core.</p>
 </div>
-<div class="olist arabic">
-<ol class="arabic">
+<div class="ulist">
+<ul>
 <li>
-<p><a href="https://www.docker.com/what-docker">Docker</a></p>
+<p><a href="#noble">Ubuntu 24.04 Noble</a>, <a href="#resolute">Ubuntu 26.04 Resolute</a> and <a href="#trixie">Debian 13 Trixie</a> have prebuilt Singularity Image Format (SIF) files.</p>
 </li>
 <li>
-<p><a href="https://apptainer.org">Apptainer</a> and <a href="https://apptainer.org/docs/user/latest/">Apptainer documentation</a></p>
+<p><a href="#openmpi5">Spack CPU with Open MPI 5</a> and <a href="#mpich">Spack CPU with MPICH</a> use a local conversion from Docker to SIF.</p>
 </li>
-</ol>
+</ul>
 </div>
 <div class="paragraph">
-<p>Depending on your usage and your operating system, you might prefer using one of these previous solutions.
-On a laptop or workstation Docker and Singularity are preferred while on a cluster Singularity is preferred.</p>
+<p>The examples use the <a href="https://github.com/feelpp/feelpp/pkgs/container/feelpp">Feel++ container registry</a>.
+See <a href="#_docker">Docker</a> or <a href="#_apptainer">Apptainer</a> for examples of running the Noble image.</p>
 </div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_distribution_images"><a class="anchor" href="#_distribution_images"></a>1. Distribution images</h2>
+<div class="sectionbody">
 <div class="paragraph">
-<p>The next sub-sections describe how to obtain Feel++ images to begin with Feel++ programming.</p>
+<p>Use <code>docker pull</code> with <a href="https://docs.docker.com/get-started/get-docker/">Docker</a> or <code>apptainer pull</code> with <a href="https://apptainer.org/docs/user/latest/cli/apptainer_pull.html">Apptainer</a>.
+The <code>oras://</code> prefix downloads a SIF directly.</p>
 </div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-tip" title="Tip"></i>
-</td>
-<td class="content">
-Feel++ images provide either a compiling environment with all dependencies,
-executables or both.
-</td>
-</tr>
-</table>
+<div class="sect2">
+<h3 id="noble"><a class="anchor" href="#noble"></a>1.1. Ubuntu 24.04 Noble</h3>
+<div class="listingblock">
+<div class="title">Docker</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">docker pull ghcr.io/feelpp/feelpp:noble-v0.112.0</code></pre>
 </div>
+</div>
+<div class="listingblock">
+<div class="title">Apptainer</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">apptainer pull feelpp-noble-v0.112.0.sif \
+  oras://ghcr.io/feelpp/feelpp:noble-v0.112.0-sif</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="resolute"><a class="anchor" href="#resolute"></a>1.2. Ubuntu 26.04 Resolute</h3>
+<div class="listingblock">
+<div class="title">Docker</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">docker pull ghcr.io/feelpp/feelpp:resolute-v0.112.0</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Apptainer</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">apptainer pull feelpp-resolute-v0.112.0.sif \
+  oras://ghcr.io/feelpp/feelpp:resolute-v0.112.0-sif</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="trixie"><a class="anchor" href="#trixie"></a>1.3. Debian 13 Trixie</h3>
+<div class="listingblock">
+<div class="title">Docker</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">docker pull ghcr.io/feelpp/feelpp:trixie-v0.112.0</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Apptainer</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">apptainer pull feelpp-trixie-v0.112.0.sif \
+  oras://ghcr.io/feelpp/feelpp:trixie-v0.112.0-sif</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_spack_cpu_images"><a class="anchor" href="#_spack_cpu_images"></a>2. Spack CPU images</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Select the MPI implementation for your system.
+With a <code>docker://</code> URI, Apptainer builds a local SIF from the selected image.
+Allow space for the downloaded layers, temporary files and the resulting SIF.</p>
+</div>
+<div class="sect2">
+<h3 id="openmpi5"><a class="anchor" href="#openmpi5"></a>2.1. Open MPI 5</h3>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/packaging/spack/environments/cpu/openmpi5/README.md">Open MPI 5 environment</a> provides the full build at release commit <code>11fc3d2</code>, including Toolboxes and MOR.</p>
+</div>
+<div class="listingblock">
+<div class="title">Docker</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">docker pull ghcr.io/feelpp/feelpp:spack-openmpi5-sha-11fc3d2</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Apptainer</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">apptainer pull feelpp-v0.112.0-openmpi5.sif \
+  docker://ghcr.io/feelpp/feelpp:spack-openmpi5-sha-11fc3d2</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="mpich"><a class="anchor" href="#mpich"></a>2.2. MPICH 3.4.3 with CH3</h3>
 <div class="admonitionblock important">
 <table>
 <tr>
@@ -640,230 +715,85 @@ executables or both.
 <i class="fa icon-important" title="Important"></i>
 </td>
 <td class="content">
-Before going further you might want to install one of the previous
-solution.
-<a href="https://docs.docker.com/install:linux/docker-ce/ubuntu/">install docker</a> or
-<a href="http://singularity.lbl.gov/install-linux">install singularity</a>.
+This image contains the Feel++ core only. It includes the <a href="https://github.com/feelpp/feelpp/commit/02aafe38d70912de5ae72e48c0a4a3a07a5ffde9">MPICH fix on develop</a> after v0.112.0. For Toolboxes, Quickstart or MOR, choose <a href="#openmpi5">Open MPI 5</a>.
 </td>
 </tr>
 </table>
 </div>
+<div class="paragraph">
+<p>Use the same commit for both runtimes.
+The separate <code>spack-mpich-sif</code> tag points to the older build described in the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/packaging/spack/environments/cpu/mpich/README.md">MPICH environment notes</a>.
+On LUMI, follow the site&#8217;s instructions for binding the host MPI libraries and launching jobs.</p>
+</div>
+<div class="listingblock">
+<div class="title">Docker</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">docker pull ghcr.io/feelpp/feelpp:spack-mpich-sha-02aafe3</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">Apptainer</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">apptainer pull feelpp-mpich-02aafe3.sif \
+  docker://ghcr.io/feelpp/feelpp:spack-mpich-sha-02aafe3</code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_docker"><a class="anchor" href="#_docker"></a>1. Docker</h2>
+<h2 id="_docker"><a class="anchor" href="#_docker"></a>3. Docker</h2>
 <div class="sectionbody">
-<div class="paragraph">
-<p>Using Feel++ inside <a href="#what-is-docker">Docker</a> is the recommended and fastest way to use Feel++.
-The <a href="#_docker">Docker chapter</a> is dedicated to Docker and <a href="#feelpp-containers">Feel++ containers chapter</a> is dedicated to Feel++ in Docker.
-We strongly encourage you to follow these steps if you begin with Feel++ in particular as an end-user.
-Users who would like to develop with and in Feel++ should read through the remaining sections of this chapter.</p>
-</div>
-<div class="paragraph">
-<p>To begin with Feel++ using docker, you need first to <a href="https://docs.docker.com/install:linux/docker-ce/ubuntu/">install docker</a> to have a working docker environment on your machine following the official documentation with respect to your operating system.
-Then choose one of the Feel++ images available on the official repository
-<a href="https://hub.docker.com/search/?isAutomated=0&amp;isOfficial=0&amp;page=1&amp;pullCount=0&amp;q=feelpp&amp;starCount=0">dockerhub</a>.</p>
-</div>
-<div class="paragraph">
-<p>We provide currently two main images:</p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Table of the current components of the FCS</caption>
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Component</th>
-<th class="tableblock halign-left valign-top">Description</th>
-<th class="tableblock halign-left valign-top">Built From</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>feelpp</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Feel++ libraries and tools</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>feelpp-toolboxes</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Feel++ Toolboxes</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>feelpp</code></p></td>
-</tr>
-</tbody>
-</table>
 <div class="sect2">
-<h3 id="_usage_example"><a class="anchor" href="#_usage_example"></a>1.1. Usage example</h3>
+<h3 id="_usage_example"><a class="anchor" href="#_usage_example"></a>3.1. Usage example</h3>
 <div class="paragraph">
-<p>Via the command line and using the Feel++ toolboxes below, we get the image and create a new container.</p>
+<p>After pulling the <a href="#noble">Noble image</a>, start an interactive shell.
+Mount a host directory at <code>/feel</code> to keep files you write there after the container exits.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">docker pull feelpp/feelpp-toolboxes <i class="conum" data-value="1"></i><b>(1)</b>
-docker run -it -v ${HOME}/feel:/feel feelpp/feelpp-toolboxes <i class="conum" data-value="2"></i><b>(2)</b></code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">mkdir -p "$HOME/feel"
+docker run --rm -it -v "$HOME/feel:/feel" ghcr.io/feelpp/feelpp:noble-v0.112.0</code></pre>
 </div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>fetch the latest <code>feelpp/feelpp-toolboxes</code> image</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>create a container associated to <code>feelpp/feelpp-toolboxes</code>, execute in interactive mode and mount <code>$HOME/feel</code> on <code>/feel</code> in Docker in order to access the simulation results outside the Docker image.</td>
-</tr>
-</table>
 </div>
 <div class="paragraph">
-<p>The <code>-it</code> option is used to place yourself inside the container in an interactive mode.
-You can start using Feel++ commands directly.
-Note that the <code>-v</code> option is used to share a folder between the host and the container.</p>
-</div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-tip" title="Tip"></i>
-</td>
-<td class="content">
-Each container can be seen as an instance for the choosen image.
-You can create as many instance as you desire!
-</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>It is also possible to execute a Feel++ application or a command embedded in the container
-from the outside. For example</p>
+<p>To check the fluid toolbox version directly from the host, run</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">docker run feelpp/feelpp-toolboxes echo "Hello World!"</code></pre>
-</div>
-</div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-tip" title="Tip"></i>
-</td>
-<td class="content">
-To keep your data in the container, you can use <code>docker [start|stop] -i &lt;container name&gt;</code>.
-</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>Many examples are available in the Feel++ tools and toolboxes.
-For example, once you are in Docker,</p>
-</div>
-<div class="listingblock">
-<div class="title">Run the CFD toolbox on the TurekHron benchmark</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">mpirun --bind-to core -np 10 feelpp_toolbox_fluid --case "github:{path:toolboxes/fluid/TurekHron}"</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">docker run --rm ghcr.io/feelpp/feelpp:noble-v0.112.0 feelpp_toolbox_fluid --version</code></pre>
 </div>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_apptainer"><a class="anchor" href="#_apptainer"></a>2. Apptainer</h2>
+<h2 id="_apptainer"><a class="anchor" href="#_apptainer"></a>4. Apptainer</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="https://apptainer.org">Apptainer</a> is a container technology initially developed to work with
-HPC infrastructure and address security issues in multi-user environments.
-It allows users to run applications in a portable and reproducible environment,
-making it ideal for scientific and engineering workflows.</p>
-</div>
-<div class="paragraph">
-<p>We now pull/push SIF images from/to GitHub Container Registry (ghcr.io).
-Feel images can be found at the following link:
-https://github.com/feelpp/feelpp/pkgs/container/feelpp[&gt; Feel Packages].</p>
-</div>
-<div class="paragraph">
-<p>We currently provide the same main images as for Docker, but the suffix naming might vary
-depending on the image version.</p>
-</div>
-<div class="paragraph">
-<p>To download and use Feel++ Apptainer images, follow the steps below:</p>
-</div>
-<div class="listingblock">
-<div class="title">Download and run the Feel++ Apptainer image: contains feelpp, feelpp-toolboxes, feelpp-mor and feelpp-python</div>
-<div class="content">
-<pre>apptainer pull -F feelpp-noble.sif oras://ghcr.io/feelpp/feelpp:v0.111.0-preview.10-noble-sif
-apptainer inspect feelpp-noble.sif
-apptainer run feelpp-noble.sif feelpp_toolbox_fluid --version</pre>
-</div>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-<div class="paragraph">
-<p>These images are also available for:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Ubuntu 22.04 (jammy): ghcr.io/feelpp/feelpp:v0.111.0-preview.10-jammy-sif</p>
-</li>
-<li>
-<p>Ubuntu 20.04 (focal): ghcr.io/feelpp/feelpp:v0.111.0-preview.10-focal-sif</p>
-</li>
-<li>
-<p>Debian 12 (bookworm): ghcr.io/feelpp/feelpp:v0.111.0-preview.10-bookworm-sif</p>
-</li>
-</ul>
-</div>
-</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>Apptainer works in a similar way to Docker. For example, you can
-download one of the images available on ghcr.io and run it interactively or execute specific commands within the container.</p>
-</div>
-<div class="paragraph">
-<p>Once downloaded, you can enter the container interactively with the command line:</p>
-</div>
-<div class="listingblock">
-<div class="title">Run the container interactively</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">apptainer shell feelpp-noble.sif</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Or run a specific command:</p>
+<p>After downloading the <a href="#noble">Noble SIF</a>, inspect the image and check the fluid toolbox version.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">apptainer run feelpp-noble.sif feelpp_toolbox_fluid --version</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">apptainer inspect feelpp-noble-v0.112.0.sif
+apptainer exec feelpp-noble-v0.112.0.sif feelpp_toolbox_fluid --version</code></pre>
 </div>
 </div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-tip" title="Tip"></i>
-</td>
-<td class="content">
-You can retrieve images from the GitHub Container Registry directly using
-<code>apptainer pull -F feelpp-noble.sif oras://ghcr.io/feelpp/feelpp:v0.111.0-preview.10-noble-sif</code>.
-Make sure to check for the latest versions and tags.
-</td>
-</tr>
-</table>
+<div class="paragraph">
+<p>To explore the image interactively, run</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">apptainer shell feelpp-noble-v0.112.0.sif</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>See <a href="get.html#apt" class="xref page">installing with APT</a> to run the same distribution packages directly on a Linux host.</p>
 </div>
 </div>
 </div>
 <nav class="pagination">
-  <span class="prev"><a href="index.html">Get Feel++</a></span>
+  <span class="prev"><a href="get.html">Packages and Platforms</a></span>
   <span class="next"><a href="sources.html">Get Feel++ From Sources</a></span>
 </nav>
 </article>

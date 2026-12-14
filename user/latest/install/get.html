@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Get Feel++ :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/user/latest/install/get.html">
+    <link rel="prev" href="start.html">
+    <link rel="next" href="containers.html">
     <meta name="generator" content="Antora 3.1.12">
 <link rel="stylesheet" href="../../../_/css/site.css">
 
@@ -14,9 +16,6 @@
     <link rel="stylesheet" href="../../../_/css/listing.css">
 <link rel="icon" href="../../../_/img/favicon.ico" type="image/x-icon">
 <script>!function(l,p){if(l.protocol!==p&&l.host=="docs.antora.org"){l.protocol=p}else if(/\.gitlab\.io$/.test(l.host)){l.replace(p+"//docs.antora.org"+l.pathname.substr(l.pathname.indexOf("/",1))+l.search+l.hash)}}(location,"https:")</script>
-
-<script src="../../../_/js/vendor/tabs-block-extension.js"></script>
-<script src="../../../_/js/vendor/tabs-block-behavior.js"></script>
 
 
 
@@ -229,7 +228,13 @@ MathJax.Hub.Config({
     <a class="nav-link" href="index.html">Get Feel++</a>
 <ul class="nav-list">
   <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="containers.html">Install From Containers</a>
+    <a class="nav-link" href="start.html">Run Your First Simulation</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="get.html">Packages and Platforms</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="containers.html">Docker and Apptainer</a>
   </li>
   <li class="nav-item" data-depth="2">
     <button class="nav-item-toggle"></button>
@@ -559,7 +564,8 @@ MathJax.Hub.Config({
   <nav class="breadcrumbs" aria-label="breadcrumbs">
   <ul>
     <li><a href="../index.html">User Manual</a></li>
-    <li><a href="get.html">Get Feel++</a></li>
+    <li><a href="index.html">Get Feel++</a></li>
+    <li><a href="get.html">Packages and Platforms</a></li>
   </ul>
 </nav>
 
@@ -593,19 +599,83 @@ MathJax.Hub.Config({
 </aside>
 <article class="doc">
 <h1 class="page">Get Feel++</h1>
+<div id="preamble">
+<div class="sectionbody">
 <div class="paragraph">
-<p>Feel++ can be installed on Windows 10, Debian/Ubuntu systems.</p>
+<p>Choose a package or container for <a href="https://github.com/feelpp/feelpp/releases/tag/v0.112.0">Feel++ 0.112.0</a> on Linux x86-64.
+To try a complete case, <a href="start.html" class="xref page">run your first simulation</a>.
+For an installation on your own system, follow the <a href="#apt">APT instructions</a> below.
+To keep the software in a container, choose a row to see the Docker and Apptainer commands.</p>
 </div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Platform</th>
+<th class="tableblock halign-left valign-top">Available software</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="containers.html#noble" class="xref page">Ubuntu 24.04 Noble</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">APT, Docker and a prebuilt Apptainer image</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="containers.html#resolute" class="xref page">Ubuntu 26.04 Resolute</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">APT, Docker and a prebuilt Apptainer image</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="containers.html#trixie" class="xref page">Debian 13 Trixie</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">APT, Docker and a prebuilt Apptainer image</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="containers.html#openmpi5" class="xref page">Spack CPU with Open MPI 5</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Full release build in Docker. Apptainer can convert it to SIF.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="containers.html#mpich" class="xref page">Spack CPU with MPICH</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Core only, built after the release. Apptainer can convert the Docker image to SIF.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="apt"><a class="anchor" href="#apt"></a>1. Install with APT</h2>
+<div class="sectionbody">
 <div class="paragraph">
-<p>The main channel is called <code>latest</code>.</p>
+<p>Use the repository for the Linux distribution that will run Feel++.
+On Windows, run these steps inside a supported <a href="https://learn.microsoft.com/windows/wsl/install">WSL distribution</a>.</p>
 </div>
-<div class="dlist">
-<dl>
-<dt class="hdlist1"><code>latest</code></dt>
-<dd>
-<p>Docker and Debian/Ubuntu packages with latest Feel++ development following the <code>develop</code> branch.</p>
-</dd>
-</dl>
+<div class="sect2">
+<h3 id="_add_the_signing_key"><a class="anchor" href="#_add_the_signing_key"></a>1.1. Add the signing key</h3>
+<div class="paragraph">
+<p>Run these commands in Bash with <code>curl</code> and <code>sudo</code> available.
+The checksum comes from the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/packaging/pbuilder/hooks/keyrings/feelpp.gpg.b64">release keyring</a> after Base64 decoding.
+If it differs, stop and check the key before continuing.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">(
+  set -eu
+  key=$(mktemp)
+  trap 'rm -f "$key"' EXIT
+  curl -fsSL http://apt.feelpp.org/feelpp-archive-keyring.gpg -o "$key"
+  echo "f493cba38d9eb9049611960c5ec036574ad95d423b91ac4ae80255d0947cc0cb  $key" | sha256sum --check -
+  sudo install -d -m 0755 /etc/apt/keyrings
+  sudo install -m 0644 "$key" /etc/apt/keyrings/feelpp.gpg
+)</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_select_your_distribution"><a class="anchor" href="#_select_your_distribution"></a>1.2. Select your distribution</h3>
+<div class="paragraph">
+<p>Check <code>cat /etc/os-release</code> and run only the block for your distribution.
+Each block writes the Feel++ source list and restricts the key to that repository.</p>
 </div>
 <div class="tabset is-loading">
 <div class="ulist tabs">
@@ -620,370 +690,141 @@ MathJax.Hub.Config({
 </div>
 <div class="content">
 <div class="tab-pane" aria-labelledby="tabset1_ubuntu">
-<div class="paragraph">
-<p>Ubuntu LTS distributions jammy(22.04-preferred) is supported.</p>
-</div>
-<div class="paragraph">
-<p>We may support short term distributions.</p>
-</div>
-<h3 id="noble" class="discrete">Noble Numbat LTS (24.04)</h3>
+<h4 id="noble" class="discrete">Ubuntu 24.04 LTS (Noble)</h4>
 <div class="listingblock">
-<div class="title">Command lines to install the latest Feel++ channel on ubuntu/noble</div>
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo install -d -m 0755 /etc/apt/keyrings
-wget -qO - http://apt.feelpp.org/feelpp-archive-keyring.gpg | sudo tee /etc/apt/keyrings/feelpp.gpg &gt;/dev/null
-echo "deb [signed-by=/etc/apt/keyrings/feelpp.gpg] http://apt.feelpp.org/ubuntu/noble noble latest" | sudo tee /etc/apt/sources.list.d/feelpp.list &gt;/dev/null
-sudo apt update</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">echo 'deb [signed-by=/etc/apt/keyrings/feelpp.gpg] http://apt.feelpp.org/ubuntu/noble noble latest' |
+  sudo tee /etc/apt/sources.list.d/feelpp.list &gt;/dev/null</code></pre>
 </div>
 </div>
-<div class="paragraph">
-<p>The supported systems are described below</p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Table Feel++ Ubuntu distributions</caption>
-<colgroup>
-<col style="width: 16.6666%;">
-<col style="width: 16.6666%;">
-<col style="width: 16.6666%;">
-<col style="width: 16.6666%;">
-<col style="width: 33.3336%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Distribution</th>
-<th class="tableblock halign-left valign-top">Release</th>
-<th class="tableblock halign-left valign-top">Version</th>
-<th class="tableblock halign-left valign-top">Supported Channels</th>
-<th class="tableblock halign-left valign-top">Comment</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">ubuntu</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">noble</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">24.04</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">latest</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">LTS</p></td>
-</tr>
-</tbody>
-</table>
-<h3 id="_install_feel_debianubuntu_packages" class="discrete">Install Feel++ Debian/Ubuntu packages</h3>
-<div class="paragraph">
-<p>We describe here the installation of the debian packages for LTS distributions.</p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 2. Table Feel++ Ubuntu packages</caption>
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 66.6667%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Name</th>
-<th class="tableblock halign-left valign-top">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">libfeelpp1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">shared libraries</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">libfeelpp-dev</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">development headers and libraries</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">feelpp-tools</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../using/index.html#_using_feel_tools" class="xref page">mesh partitioners and remote data upload/download</a></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">feelpp-quickstart</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">quickstart applications (laplacian cg an hdg), stokes, elasticity(cg and hdg)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">python3-feelpp</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Python3 bindings</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">feelpp-data</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">data files (geometry and config files) for Feel++ applications (e.g. feelpp-quickstart)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">libfeelpp-toolboxes1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">toolboxes shared libraries</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">libfeelpp-toolboxes1-all-dev</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">toolboxes development headers and libraries</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">feelpp-toolboxes</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../using/index.html#_using_feel_toolboxes" class="xref page">toolbox applications</a></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">feelpp-toolboxes-data</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">data files (geometry and config files) for Feel++ toolboxes</p></td>
-</tr>
-</tbody>
-</table>
-<h4 id="_installation_examples" class="discrete">Installation examples</h4>
-<div class="literalblock">
-<div class="title">Install the library</div>
+<h4 id="resolute" class="discrete">Ubuntu 26.04 LTS (Resolute)</h4>
+<div class="listingblock">
 <div class="content">
-<pre>$ sudo apt install libfeelpp1</pre>
-</div>
-</div>
-<div class="literalblock">
-<div class="title">Install the tools</div>
-<div class="content">
-<pre>$ sudo apt install feelpp-tools</pre>
-</div>
-</div>
-<div class="literalblock">
-<div class="title">Install the quickstart applications and associated data</div>
-<div class="content">
-<pre>$ sudo apt install feelpp-quickstart feelpp-data</pre>
-</div>
-</div>
-<div class="literalblock">
-<div class="title">Install the toolboxes applications and associated data</div>
-<div class="content">
-<pre>$ sudo apt install feelpp-toolboxes feelpp-toolboxes-data</pre>
-</div>
-</div>
-<div class="literalblock">
-<div class="title">Install the toolboxes development environment</div>
-<div class="content">
-<pre>$ sudo apt install libfeelpp-toolboxes1-all-dev</pre>
-</div>
-</div>
-<div class="literalblock">
-<div class="title">Reinstall the runtime environment feelpp, the toolboxes and the python3 packages</div>
-<div class="content">
-<pre>$ sudo apt install --reinstall 'feelpp-*' 'libfeelpp1' 'python3-feelpp-*'</pre>
-</div>
-</div>
-<div class="literalblock">
-<div class="title">Reinstall the development environment for feelpp and the toolboxes</div>
-<div class="content">
-<pre>$ sudo apt install --reinstall 'libfeelpp*'</pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">echo 'deb [signed-by=/etc/apt/keyrings/feelpp.gpg] http://apt.feelpp.org/ubuntu/resolute resolute latest' |
+  sudo tee /etc/apt/sources.list.d/feelpp.list &gt;/dev/null</code></pre>
 </div>
 </div>
 </div>
 <div class="tab-pane" aria-labelledby="tabset1_debian">
+<h4 id="_trixie_13" class="discrete">Debian 13 (Trixie)</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">echo 'deb [signed-by=/etc/apt/keyrings/feelpp.gpg] http://apt.feelpp.org/debian/trixie trixie latest' |
+  sudo tee /etc/apt/sources.list.d/feelpp.list &gt;/dev/null</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="refresh-apt"><a class="anchor" href="#refresh-apt"></a>1.3. Refresh the package index</h3>
 <div class="paragraph">
-<p>Debian LTS distribution bookworm(12) is supported.</p>
+<p>Run this once after adding or changing the repository, whichever packages you plan to use.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo apt update</code></pre>
+</div>
 </div>
 <div class="paragraph">
-<p>The supported systems are described below</p>
+<p>To run the Solid example, <a href="start.html#manual" class="xref page">install the solver and case data</a>.
+The Python bindings below are optional.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_install_feel_debianubuntu_packages"><a class="anchor" href="#_install_feel_debianubuntu_packages"></a>1.4. Install the Python packages</h3>
+<div id="_install_feel_debianubuntu_packages_2" class="paragraph">
+<p>The <code>latest</code> repository can contain several versions.
+Check that APT lists <code>0.112.0-1</code> for all three packages before installing them.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">apt-cache policy python3-feelpp python3-feelpp-toolboxes python3-feelpp-mor</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To install the release versions of the core, Toolboxes and MOR Python bindings, run</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo apt install python3-feelpp=0.112.0-1 \
+  python3-feelpp-toolboxes=0.112.0-1 python3-feelpp-mor=0.112.0-1</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Check the installed versions with</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">dpkg-query -W python3-feelpp python3-feelpp-toolboxes python3-feelpp-mor</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_installation_examples"><a class="anchor" href="#_installation_examples"></a>1.5. Install additional components</h3>
+<div id="_installation_examples_2" class="paragraph">
+<p>Choose the packages you need. The command-line applications are packaged separately from the Python bindings.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 3. Table Feel++ Debian distributions</caption>
 <colgroup>
-<col style="width: 16.6666%;">
-<col style="width: 16.6666%;">
-<col style="width: 16.6666%;">
-<col style="width: 16.6666%;">
-<col style="width: 33.3336%;">
+<col style="width: 40%;">
+<col style="width: 60%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Distribution</th>
-<th class="tableblock halign-left valign-top">Release</th>
-<th class="tableblock halign-left valign-top">Version</th>
-<th class="tableblock halign-left valign-top">Supported Channels</th>
-<th class="tableblock halign-left valign-top">Comment</th>
+<th class="tableblock halign-left valign-top">Component</th>
+<th class="tableblock halign-left valign-top">APT packages</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">debian</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">trixie</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">13</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">latest</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">LTS</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Runtime and development files</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>libfeelpp1</code>, <code>libfeelpp-dev</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Command-line tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>feelpp-tools</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Quickstart applications and data</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>feelpp-quickstart</code>, <code>feelpp-data</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Toolbox applications and data</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>feelpp-toolboxes</code>, <code>feelpp-toolboxes-data</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Toolbox libraries and headers</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>libfeelpp-toolboxes1</code>, <code>libfeelpp-toolboxes1-all-dev</code></p></td>
 </tr>
 </tbody>
 </table>
-<h3 id="_trixie_13" class="discrete">Trixie (13)</h3>
-<div class="listingblock">
-<div class="title">Command lines to install the latest Feel++ channel on debian/trixie</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo install -d -m 0755 /etc/apt/keyrings
-wget -qO - http://apt.feelpp.org/feelpp-archive-keyring.gpg | sudo tee /etc/apt/keyrings/feelpp.gpg &gt;/dev/null
-echo "deb [signed-by=/etc/apt/keyrings/feelpp.gpg] http://apt.feelpp.org/debian/trixie trixie latest" | sudo tee /etc/apt/sources.list.d/feelpp.list &gt;/dev/null
-sudo apt update</code></pre>
-</div>
-</div>
-<h3 id="_install_feel_debianubuntu_packages_2" class="discrete">Install Feel++ Debian/Ubuntu packages</h3>
 <div class="paragraph">
-<p>We describe here the installation of the debian packages for LTS distributions.</p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 4. Table Feel++ Ubuntu packages</caption>
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 66.6667%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Name</th>
-<th class="tableblock halign-left valign-top">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">libfeelpp1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">shared libraries</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">libfeelpp-dev</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">development headers and libraries</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">feelpp-tools</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../using/index.html#_using_feel_tools" class="xref page">mesh partitioners and remote data upload/download</a></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">feelpp-quickstart</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">quickstart applications (laplacian cg an hdg), stokes, elasticity(cg and hdg)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">python3-feelpp</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Python3 bindings</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">feelpp-data</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">data files (geometry and config files) for Feel++ applications (e.g. feelpp-quickstart)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">libfeelpp-toolboxes1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">toolboxes shared libraries</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">libfeelpp-toolboxes1-all-dev</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">toolboxes development headers and libraries</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">feelpp-toolboxes</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../using/index.html#_using_feel_toolboxes" class="xref page">toolbox applications</a></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">feelpp-toolboxes-data</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">data files (geometry and config files) for Feel++ toolboxes</p></td>
-</tr>
-</tbody>
-</table>
-<h4 id="_installation_examples_2" class="discrete">Installation examples</h4>
-<div class="literalblock">
-<div class="title">Install the library</div>
-<div class="content">
-<pre>$ sudo apt install libfeelpp1</pre>
-</div>
-</div>
-<div class="literalblock">
-<div class="title">Install the tools</div>
-<div class="content">
-<pre>$ sudo apt install feelpp-tools</pre>
-</div>
-</div>
-<div class="literalblock">
-<div class="title">Install the quickstart applications and associated data</div>
-<div class="content">
-<pre>$ sudo apt install feelpp-quickstart feelpp-data</pre>
-</div>
-</div>
-<div class="literalblock">
-<div class="title">Install the toolboxes applications and associated data</div>
-<div class="content">
-<pre>$ sudo apt install feelpp-toolboxes feelpp-toolboxes-data</pre>
-</div>
-</div>
-<div class="literalblock">
-<div class="title">Install the toolboxes development environment</div>
-<div class="content">
-<pre>$ sudo apt install libfeelpp-toolboxes1-all-dev</pre>
-</div>
-</div>
-<div class="literalblock">
-<div class="title">Reinstall the runtime environment feelpp, the toolboxes and the python3 packages</div>
-<div class="content">
-<pre>$ sudo apt install --reinstall 'feelpp-*' 'libfeelpp1' 'python3-feelpp-*'</pre>
-</div>
-</div>
-<div class="literalblock">
-<div class="title">Reinstall the development environment for feelpp and the toolboxes</div>
-<div class="content">
-<pre>$ sudo apt install --reinstall 'libfeelpp*'</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>These images are also available for</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Ubuntu 22.04 (jammy): ghcr.io/feelpp/feelpp:jammy</p>
-</li>
-<li>
-<p>Ubuntu 20.04 (focal): ghcr.io/feelpp/feelpp:focal</p>
-</li>
-<li>
-<p>Debian 12 (bookworm): ghcr.io/feelpp/feelpp:bookworm</p>
-</li>
-</ul>
-</div>
-<div class="exampleblock">
-<div class="content">
-<div class="openblock">
-<div class="content">
-<div class="dlist">
-<dl>
-<dt class="hdlist1">Apptainer</dt>
-</dl>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>An <a href="https://apptainer.org/">Apptainer</a> image is generated with the deb packages.
-The image is based on the LTS distribution Ubuntu Noble 24.04.
-See more information on <a href="containers.html#_apptainer" class="xref page">Apptainer</a>.</p>
-</div>
-<div class="paragraph">
-<p>To download and execute it, follow the steps described below</p>
+<p>For example, to install the toolbox applications with their data, run</p>
 </div>
 <div class="listingblock">
-<div class="title">Download and run the Feel++ Apptainer image: contains feelpp, feelpp-toolboxes, feelpp-mor and feelpp-python</div>
 <div class="content">
-<pre>apptainer pull -F feelpp-noble.sif oras://ghcr.io/feelpp/feelpp:v0.111.0-preview.10-noble-sif
-apptainer inspect feelpp-noble.sif
-apptainer run feelpp-noble.sif feelpp_toolbox_fluid --version</pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo apt install feelpp-toolboxes=0.112.0-1 feelpp-toolboxes-data=0.112.0-1</code></pre>
 </div>
 </div>
 </div>
 </div>
+</div>
+<div class="sect1">
+<h2 id="spack"><a class="anchor" href="#spack"></a>2. Choose a Spack CPU environment</h2>
+<div class="sectionbody">
 <div class="paragraph">
-<p>These images are also available for</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Ubuntu 22.04 (jammy): ghcr.io/feelpp/feelpp:v0.111.0-preview.10-jammy-sif</p>
-</li>
-</ul>
-</div>
-<div class="exampleblock">
-<div class="content">
-<div class="openblock">
-<div class="content">
-
+<p>Use <a href="containers.html#openmpi5" class="xref page">Open MPI 5</a> for the full release, including Toolboxes and model order reduction (MOR).
+Choose <a href="containers.html#mpich" class="xref page">MPICH 3.4.3 with CH3</a> for the core image targeting systems such as LUMI.
+For a source build, see the <a href="https://github.com/feelpp/feelpp/tree/v0.112.0/packaging/spack/environments/cpu">CPU environments in the release</a>.</p>
 </div>
 </div>
 </div>
-</div>
+<nav class="pagination">
+  <span class="prev"><a href="start.html">Run Your First Simulation</a></span>
+  <span class="next"><a href="containers.html">Docker and Apptainer</a></span>
+</nav>
 </article>
   </div>
 </main>
