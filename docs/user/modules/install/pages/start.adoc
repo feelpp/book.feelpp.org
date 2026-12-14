@@ -1,53 +1,185 @@
 = Run your first simulation
 :page-tags: manual, install-start
 :parent-catalogs: install
-:page-description: Run the Solid cantilever example with Feel++.
+:page-description: Run the Solid cantilever example with Feel++ and find the results.
 :page-illustration: fa-solid fa-play
+:fpp-launcher-ref: f95cb449bec15e6036f8be9a33c4127571b47c9a
 
 See how a beam bends when one end is fixed.
-On Linux x86-64, open an empty folder and run the Solid example with https://github.com/feelpp/feelpp/tree/develop/ops#run-a-first-simulation[`fpp`].
+On Linux x86-64, use the xref:get.adoc#apt[Ubuntu or Debian packages], https://docs.docker.com/get-started/get-docker/[Docker] or https://apptainer.org/docs/user/latest/[Apptainer].
+You can also <<manual,run the case without the launcher>>.
 
-[source,bash,role=wrap]
+.Install the fpp launcher once
+[%collapsible]
+====
+Use Python 3.10 or later with `venv` support.
+This installs the https://github.com/feelpp/feelpp/tree/{fpp-launcher-ref}/ops#run-a-first-simulation[development version of the launcher] separately from the {fpp-version} solver.
+It downloads the Feel++ source archive and installs the Python tools from its `ops` directory.
+
+[source,bash,role=wrap,subs="+attributes",id=install-launcher]
+----
+python3 -m venv "$HOME/.venvs/feelpp-ops"
+. "$HOME/.venvs/feelpp-ops/bin/activate"
+python -m pip install 'https://github.com/feelpp/feelpp/archive/{fpp-launcher-ref}.zip#subdirectory=ops'
+fpp list
+----
+
+.Output of `fpp list`
+[%collapsible.result]
+=====
+[listing.wrap#list-output]
+----
+fpp run solid cantilever
+----
+=====
+
+In a new shell, repeat the activation command before using `fpp`.
+====
+
+In your working directory, run the packaged Solid example.
+
+[source,bash,role=wrap,id=first-run]
 ----
 fpp run solid cantilever
 ----
 
-Look in `results/cantilever/` for the output.
-The case includes the geometry, material properties and boundary conditions.
+.What you see before the first Docker download
+[%collapsible.result]
+====
+If `fpp` selects Docker and the Ubuntu 24.04 image is missing, it asks for confirmation.
 
-`fpp` is part of the development version of `feelpp-ops` and is installed separately from the {fpp-version} solver.
-Without `fpp`, <<manual,run the case directly>> using the xref:get.adoc#apt[Ubuntu or Debian packages], https://docs.docker.com/get-started/get-docker/[Docker] or https://apptainer.org/docs/user/latest/[Apptainer].
+[listing.wrap#download-output,subs="+attributes"]
+----
+The docker image requires a download of {fpp-noble-download-gb} GB.
+Download the image and run the example? [y/N]
+----
+
+Type `y` to download the image and run the example. Press Enter to cancel.
+====
+
+Look in `./feelppdb/{fpp-solid-directory}/np_1/solid.exports/` for the displacement and stresses with the default single-process settings.
+The path under `feelppdb` comes from `directory={fpp-solid-directory}` in the case configuration file.
+For details on the model, see the xref:toolboxes:csm:manual.adoc[solid mechanics manual].
 
 The launcher checks installed packages, a local Apptainer image and the Docker cache in that order.
-Before downloading an image, it shows the size and asks for confirmation.
+It verifies local SIF files and asks before downloading an image.
 
-To change the model, see the xref:toolboxes:csm:manual.adoc[solid mechanics manual].
-
-.Show the command without running it
+.Check what is available on this machine
 [%collapsible]
 ====
-[source,bash,role=wrap]
+Run this in the shell where you plan to work, after loading any modules.
+
+[source,bash,role=wrap,id=runtime-info]
+----
+fpp info
+----
+
+.Example output with Docker running
+[%collapsible.result]
+=====
+[listing.wrap#info-output,subs="+attributes"]
+----
+Feel++ {fpp-release} | local checks
+solid cantilever
+  Native      solver not found
+  Docker      running, image download needed
+  Apptainer   not found
+  Slurm       no clients found (no allocation)
+----
+=====
+
+In this example Docker is available and the first run needs to download the image.
+`fpp info` checks local tools and files without pulling images or submitting jobs.
+====
+
+.See the commands or choose another output directory
+[%collapsible]
+====
+Preview the commands without downloading an image, running the solver or creating files.
+
+[source,bash,role=wrap,id=preview-run]
 ----
 fpp run solid cantilever --dry-run
 ----
+
+.Example output with Docker
+[%collapsible.result]
+=====
+This preview uses the Ubuntu 24.04 image before download.
+Here the working directory is `/work` and the user and group IDs are both `1000`.
+Your paths and IDs may differ.
+
+[listing.wrap#preview-output,subs="+attributes"]
+----
+docker pull {fpp-noble-image-ref}
+mkdir -p /work/feelppdb/{fpp-solid-parent} &&
+mkdir /work/feelppdb/{fpp-solid-directory} &&
+docker run --rm --pull=never --user 1000:1000 --env HOME=/results --volume /work/feelppdb/{fpp-solid-directory}:/results --workdir /results {fpp-noble-image-ref} {fpp-solid-program} --config-file {fpp-solid-config} --directory /results
+----
+=====
+
+To see the commands as the example runs, add `--verbose` (or `-v`).
+The launcher prints each confirmed download and the exact solver or container command just before it runs.
+Look for `--config-file` and `--directory` in the last command.
+
+For a second run, use `--output` to choose a new case directory.
+The launcher refuses to reuse an existing directory, even an empty one.
+
+[source,bash,role=wrap,id=custom-run]
+----
+fpp run solid cantilever --verbose --output ./another-run
+----
+
+This replaces the whole case path. Look in `./another-run/np_1/solid.exports/` for the results.
+====
+
+.Run on a cluster with Slurm
+[%collapsible]
+====
+On the login node, load your site's modules and run `fpp info`.
+Use a shared working directory. The compute node needs access to the output path and either the native installation and its data or the Apptainer image.
+The following commands only preview the job. Choose one and remove `--dry-run` when you are ready.
+
+For native Feel++, use https://slurm.schedmd.com/srun.html[srun] to wait for the calculation.
+If you loaded a module, check the solver version and make sure `feelpp_toolbox_solid` is on `PATH`.
+Set `FEELPP_DATADIR` if the data is outside the installation's `share/feelpp/data` directory.
+
+[source,bash,role=wrap,id=slurm-native]
+----
+fpp run solid cantilever --runtime native --slurm --dry-run
+----
+
+For Apptainer, use https://slurm.schedmd.com/sbatch.html[sbatch] to queue a job.
+If your site provides a shared release image, set `FEELPP_SIF` to its path. The launcher checks its checksum.
+
+[source,bash,role=wrap,id=slurm-apptainer]
+----
+fpp run solid cantilever --runtime apptainer --slurm sbatch --dry-run
+----
+
+Both modes request one task on one node. Add `--partition`, `--account` or `--time` if your site requires them.
+For a batch job, the job ID confirms submission. Check `slurm-<job-id>.out` in the case directory for completion.
+Use `--output` to choose a fresh directory for each run.
 ====
 
 [[manual]]
 == Run without the launcher
 
-Choose your existing installation. These commands use the same packaged example.
+Choose one method below. All three use the packaged CFG and save results in the same folder on the host.
+For another run, change `out` to a new directory.
+In a container, `/results` points to that host directory.
 
 .Ubuntu or Debian
 [%collapsible]
 ====
-After xref:get.adoc#apt[adding the APT repository], install the solver and data once.
+After xref:get.adoc#apt[adding the APT repository] and xref:get.adoc#refresh-apt[refreshing the package index], install the solver and data once.
 
-[source,bash,role=wrap,subs="+attributes"]
+[source,bash,role=wrap,subs="+attributes",id=native]
 ----
 sudo apt install feelpp-toolboxes-solid={fpp-package} feelpp-toolboxes-data={fpp-package}
-mkdir -p results/cantilever
-{fpp-solid-program} --config-file {fpp-solid-config} \
-  --directory "$PWD/results/cantilever"
+out="$PWD/feelppdb/{fpp-solid-directory}"
+mkdir -p "$(dirname "$out")" && mkdir "$out" && \
+  {fpp-solid-program} --config-file {fpp-solid-config} --directory "$out"
 ----
 ====
 
@@ -56,15 +188,14 @@ mkdir -p results/cantilever
 ====
 Use the Ubuntu 24.04 image.
 
-[source,bash,role=wrap,subs="+attributes"]
+[source,bash,role=wrap,subs="+attributes",id=docker-run]
 ----
 docker pull {fpp-noble-image}
-mkdir -p results/cantilever
-docker run --rm --user "$(id -u):$(id -g)" -e HOME=/results \
-  -v "$PWD/results/cantilever:/results" -w /results \
-  {fpp-noble-image} \
-  {fpp-solid-program} --config-file {fpp-solid-config} \
-  --directory /results
+out="$PWD/feelppdb/{fpp-solid-directory}"
+mkdir -p "$(dirname "$out")" && mkdir "$out" && \
+  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/results \
+    -v "$out:/results" -w /results {fpp-noble-image} \
+    {fpp-solid-program} --config-file {fpp-solid-config} --directory /results
 ----
 ====
 
@@ -73,14 +204,13 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/results \
 ====
 Download the Ubuntu 24.04 SIF once.
 
-[source,bash,role=wrap,subs="+attributes"]
+[source,bash,role=wrap,subs="+attributes",id=apptainer-run]
 ----
 apptainer pull {fpp-noble-sif} {fpp-noble-uri}
-mkdir -p results/cantilever
-apptainer exec --cleanenv --bind "$PWD/results/cantilever:/results" \
-  {fpp-noble-sif} \
-  {fpp-solid-program} --config-file {fpp-solid-config} \
-  --directory /results
+out="$PWD/feelppdb/{fpp-solid-directory}"
+mkdir -p "$(dirname "$out")" && mkdir "$out" && \
+  apptainer exec --cleanenv --bind "$out:/results" {fpp-noble-sif} \
+    {fpp-solid-program} --config-file {fpp-solid-config} --directory /results
 ----
 ====
 

@@ -1,5 +1,6 @@
 'use strict'
 
+const { posix } = require('node:path')
 const release = require('./release.json')
 
 // This commit contains the exact CLI text previously published in the archives.
@@ -13,12 +14,16 @@ function installAttributes () {
     'fpp-release': release.release,
     'fpp-version': release.release.slice(1),
     'fpp-solid-config': example.config,
-    'fpp-solid-program': example.program
+    'fpp-solid-program': example.program,
+    'fpp-solid-parent': posix.dirname(example.directory),
+    'fpp-solid-directory': example.directory
   }
   for (const [name, profile] of Object.entries(release.profiles)) {
     const prefix = 'fpp-' + name + '-'
     const image = release.registry + ':' + profile.docker
     attrs[prefix + 'image'] = image
+    attrs[prefix + 'image-ref'] = release.registry + '@' + profile.digest
+    attrs[prefix + 'download-gb'] = (profile.bytes / 1e9).toFixed(1)
     attrs[prefix + 'sif'] = profile.sif
     attrs[prefix + 'uri'] = profile.sif_tag
       ? 'oras://' + release.registry + ':' + profile.sif_tag

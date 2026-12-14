@@ -120,7 +120,9 @@ After fixing examples, run the checker on a full build with `--write-baseline /t
 Review the difference and remove resolved entries from `scripts/containers/baseline.json`.
 Keep validation failures visible when reviewing updates to the baseline or the pinned Pagefind format.
 
-The release catalog comes from the `feelpp-ops` package in https://github.com/feelpp/feelpp/tree/develop/ops[Feel++].
+The release catalog comes from the `feelpp-ops` package in https://github.com/feelpp/feelpp[Feel++].
+Use the launcher revision pinned in `docs/user/modules/install/pages/start.adoc`.
+Update that pin when changing the launcher. The solver release has a separate revision.
 With the intended version installed, export a snapshot and review the diff before rebuilding.
 
 [source,sh]
@@ -129,7 +131,15 @@ fpp catalog > /tmp/feelpp-release.json && cp /tmp/feelpp-release.json scripts/co
 ----
 
 `scripts/containers/manuals.js` supplies the current user manual with AsciiDoc attributes from the snapshot.
-The check compares the rendered installation and first simulation commands with that same file.
+The check compares each rendered command with its expected arguments in the relevant section.
+It checks the CFG path below `feelppdb` and the separate `--verbose --output` example.
+The collapsed `result` blocks show launcher output, separate from the commands readers can copy.
+When updating the launcher, compare them with `fpp list`, `fpp info` and `fpp run solid cantilever --dry-run`
+on a host with Docker and no cached image. Use `/work` and `1000:1000` for the host path and IDs.
+Check the interactive prompt by declining the download. The book build reads the catalog offline.
+Both Slurm examples must keep `--dry-run` so that pasting a preview never submits a job.
+The launcher catalog test in Feel++ compares the directory with the actual packaged CFG source.
+Run the offline checks on both playbooks. Use the full site when reducing the baseline.
 The archived toolbox includes use a separate fixed revision so that edits on `develop` do not rewrite previous manuals.
 
 Run `python3 scripts/containers/check_registry.py` with the GitHub CLI to compare public manifest digests.

@@ -22,7 +22,11 @@ test('supply the current user guide only and retain its other attributes', () =>
   const attrs = current.asciidoc.attributes
   assert.equal(attrs.y, 'yes')
   assert.equal(attrs['fpp-release'], catalog.release)
+  assert.equal(attrs['fpp-solid-directory'], catalog.examples['solid cantilever'].directory)
+  assert.equal(attrs['fpp-solid-parent'], 'toolboxes/solid')
   for (const [name, profile] of Object.entries(catalog.profiles)) {
+    assert.equal(attrs['fpp-' + name + '-image-ref'], catalog.registry + '@' + profile.digest)
+    assert.equal(attrs['fpp-' + name + '-download-gb'], (profile.bytes / 1e9).toFixed(1))
     const transport = profile.sif_tag ? 'oras://' : 'docker://'
     assert.equal(attrs['fpp-' + name + '-uri'], transport + catalog.registry + ':' + (profile.sif_tag || profile.docker))
   }
