@@ -151,6 +151,23 @@ class Installation(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     check.check_installation(self.site)
 
+    def test_launcher_installers(self) -> None:
+        """All installers must use the same pinned Ops archive and provide fpp."""
+        path = self.site / INSTALL / "start.html"
+        original = path.read_text()
+        for before, after in [
+            ("uv tool install", "uv pip install"),
+            ("pipx install", "pipx run"),
+            ("python -m pip install", "python -m pip download"),
+            ("#subdirectory=ops", "#subdirectory=other"),
+            ("fpp list", "fpp-list"),
+        ]:
+            with self.subTest(replacement=after):
+                self.assertIn(before, original)
+                path.write_text(original.replace(before, after, 1))
+                with self.assertRaisesRegex(ValueError, "install-launcher"):
+                    check.check_installation(self.site)
+
     def test_launcher_output(self) -> None:
         """An obsolete preview or prompt must fail even when the input commands are intact."""
         path = self.site / INSTALL / "start.html"

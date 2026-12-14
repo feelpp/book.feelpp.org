@@ -413,12 +413,15 @@ def check_installation(site: Path) -> None:
     )
     if not source:
         raise ValueError("Pin the launcher source archive in #install-launcher")
+    archive = source.group()
+    _check_commands(start, "install-launcher", f"uv tool install {archive}", "fpp list")
+    _check_commands(start, "install-launcher-pipx", f"pipx install {archive}", "fpp list")
     _check_commands(
         start,
-        "install-launcher",
+        "install-launcher-pip",
         'python3 -m venv "$HOME/.venvs/feelpp-ops"',
         '. "$HOME/.venvs/feelpp-ops/bin/activate"',
-        "python -m pip install " + source.group(),
+        f"python -m pip install {archive}",
         "fpp list",
     )
 
