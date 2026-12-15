@@ -139,12 +139,14 @@ npm run serve
 The offline check reads the generated articles, including examples pulled in from other repositories.
 It uses Pagefind's release filter to separate archived editions and checks unindexed articles too.
 It reports new occurrences of obsolete image references, incorrect SIF transports and legacy paths.
+It also compares complete commands in the output tutorial, Atlas, Docker and elasticity guides.
+The tests deliberately change mounts, solver inputs and Slurm previews to check that a regression fails.
 No command from the manuals is executed.
 Use `--report /tmp/containers.json` for the individual findings.
 
-After fixing examples, run the checker on a full build with `--write-baseline /tmp/proposed.json` instead of `--baseline`.
-Review the difference and remove resolved entries from `scripts/containers/baseline.json`.
-Keep validation failures visible when reviewing updates to the baseline or the pinned Pagefind format.
+The baseline in `scripts/containers/baseline.json` is empty.
+Fix new blockers in the source manual, including those from aggregated repositories.
+Archive findings remain visible in the report. Check the release filter before changing an edition.
 
 The release catalog comes from the `feelpp-cli` package in https://github.com/feelpp/feelpp[Feel++].
 Use the launcher revision pinned in `docs/user/modules/install/pages/start.adoc`.
@@ -165,8 +167,8 @@ on a host with Docker and no cached image. Use `/work` and `1000:1000` for the h
 Check the interactive prompt by declining the download. The book build reads the catalog offline.
 Both Slurm examples must keep `--dry-run` so that pasting a preview never submits a job.
 The launcher catalog test in Feel++ compares the directory with the actual packaged CFG source.
-Run the offline checks on both playbooks. Use the full site when reducing the baseline.
-The archived toolbox includes use a separate fixed revision so that edits on `develop` do not rewrite previous manuals.
+Run the offline checks on both playbooks. Use the full site to check historical editions.
+The archived toolbox, FMU and mesh exporter includes use a separate fixed revision so that edits on `develop` do not rewrite previous manuals.
 
 The first simulation guide includes a local PNG of the Solid cantilever.
 The book workflows verify the figure and the link to the reference data offline.
@@ -177,7 +179,7 @@ This optional check does not download the image layers.
 
 On the full site, search for `Navier-Stokes` from a nested page.
 The current manual should appear first. Select `0.110` to check a previous
-edition. The retired components `toolboxes-old` and `cases-old` appear in
+edition. The retired components `toolboxes-old`, `cases-old` and `feelpp` appear in
 the archives even when their own version is called `latest`.
 
 Publish the entire `build/site/` directory, including `_/` and `pagefind/`.

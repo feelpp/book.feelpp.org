@@ -1,75 +1,53 @@
-= Output Directories
+= Output directories
 :page-tags: manual, tutorial-01
 :parent-catalogs: tutorial-base
-:page-description: Output directories for Feel++ applications.
+:page-description: Locate results and logs for Feel++ applications and runs started with fpp.
 :page-illustration: fa-solid fa-folder-tree
 :page-cards-order: 1
 
-NOTE: merge with link:02-SettingUpEnvironment.adoc[] and rewrite pending!
+The directory printed by xref:user:install:start.adoc[the fpp launcher] is the case directory on the host.
+A typical run adds a subdirectory named after the number of MPI processes, such as `np_1` or `np_4`.
 
-Feel{plus}+ generates various files that are spread over various directories.
-For this tutorial, it would be beneficial to check the content of these files
-to familiarize yourself with Feel{plus}+. 
+[[_environment_variables]]
+== Choose a case directory
 
-toc::[]
+For a native application, inspect the global `directory` setting in the configuration file.
+An absolute `--directory` argument sets the location explicitly.
+With a relative setting, the base depends on the application's repository mode.
+For example, the default global repository uses `$HOME/feelppdb` and relative mode uses `./feelppdb`.
 
-=== Environment variables
+To see the arguments that `fpp` would pass without running the solver, use
 
-Some of Feel++ behavior can be driven by environment variables such as
-
- * FEELPP_REPOSITORY
- * FEELPP_WORKDIR
-
-Both variables should point to the same place. They define the root directory where the simulation results will be stored. By default they are set to `$HOME/feel`. 
-
-If you want to change the root directory where the results are stored, define e.g. FEELPP_REPOSITORY. For example in the docker image `feel/apps:latest`, it points to `/feel`.
-
-For running,
-[source,shell]
+[source,bash,id=preview-directory]
 ----
-docker run -it -v $HOME/feel:/feel feelpp/apps:latest
-----
-should get you this output
-[source,shell]
-----
-# Feel++ applications
-
-This image provides the Feel++ applications in
- . advection
- . fluid mechanics
- . solid mechanics
- . fluid-structure interaction
- . thermodynamics
-The testcases are in $HOME/Testcases/ and the results are in
-$HOME/feel
-
-Follow the steps described in
-
-http://book.feelpp.org/content/Applications/Models/readme.html
-
-to use the models.
-
-feelpp@50381de2bd23:~$ 
+fpp run solid cantilever --dry-run
 ----
 
-and here is the result of `echo $FEELPP_REPOSITORY` in the docker image
-[source,shell]
+The launcher takes the relative case path from the installed CFG for a native run.
+For a container it uses the matching path in its release catalog.
+In both cases the host path starts at `./feelppdb` in your working directory.
+
+[[_results]]
+== Results
+
+For the packaged Solid example, `directory=toolboxes/solid/cantilever` gives
+`./feelppdb/toolboxes/solid/cantilever/`.
+The default single-process run writes its fields under `np_1/solid.exports/` there.
+
+To choose a different case directory, preview the command with `--output`.
+
+[source,bash,id=preview-custom-directory]
 ----
-feelpp@50381de2bd23:~$ echo $FEELPP_REPOSITORY 
-/feel
+fpp run solid cantilever --output ./another-run --dry-run
 ----
 
-=== Results
+Remove `--dry-run` to execute the example.
+The new case directory must not already exist. Look for its fields under `./another-run/np_1/solid.exports/`.
+For Docker and Apptainer the solver sees the host case directory as `/results`.
 
-- Results `$FEELPP_REPOSITORY/feel/<your_app_name>/np_1`
+[[_log_files]]
+== Log files
 
-=== Log files
-
-Feel++ uses https://github.com/google/glog[Google Glog].  
-
-  
-- Log files : `$FEELPP_REPOSITORY/feel/<your_app_name>/np_1/logs` 
-
--  Mesh : `$FEELPP_REPOSITORY/feel/<your_app_name>/np_1`   
-
-- Config files : `$FEELPP_REPOSITORY/<your_build_folder>/doc/manual/tutorial`
+The default log directory is `logs/` under the process directory.
+For a single-process calculation in `./another-run`, check `./another-run/np_1/logs/`.
+To print the command when the launcher executes it, add `--verbose`.

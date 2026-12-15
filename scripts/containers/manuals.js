@@ -16,7 +16,7 @@ module.exports.sourceRef = sourceRef
 // This commit contains the exact CLI text previously published in the archives.
 // Keep it independent of the catalog for the current manual.
 const archivedRef = '11fc3d2e60dc1b39369b4b59e6a83fb9b5c3ae28'
-const commandInclude = /^include::\{uri-github-feelpp-raw\}\/\{feelpp-git-tag\}\/toolboxes\/[\w-]+\/[\w-]+\.adoc\[\]/gm
+const commandInclude = /^include::\{uri-github-feelpp-raw\}\/\{feelpp-git-tag\}\/(?:toolboxes\/[\w-]+\/[\w-]+|feelpp\/tools\/(?:fmi\/fmu|mesh\/exporter))\.adoc\[\]/gm
 
 function archivedManual (name, version) {
   return name === 'toolboxes-old' ||
