@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Feel++ Data Files :: Feel++ Docs</title>
+    <title>Feel++ data files :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/feelpp-tutorial-dev/01-OutputDirectories.html">
     <link rel="prev" href="jupyter.html">
     <link rel="next" href="02-SettingUpEnvironment.html">
@@ -371,13 +371,12 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Feel++ Data Files</h1>
+<h1 class="page">Feel++ data files</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>Feel++ generates various files that are spread over various directories.
-For this tutorial, it would be beneficial to check the content of these files
-to familiarize yourself with Feel++.</p>
+<p>Where a simulation writes its files depends on how you start it.
+For this exercise, use the cantilever case from the <a href="https://docs.feelpp.org/user/latest/install/start.html">first simulation guide</a>.</p>
 </div>
 </div>
 </div>
@@ -385,48 +384,10 @@ to familiarize yourself with Feel++.</p>
 <h2 id="_environment_variables"><a class="anchor" href="#_environment_variables"></a>1. Environment variables</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The environment variable <code>FEELPP_REPOSITORY</code> define the root directory where the simulation results will be stored.
-By default they are set to <code>$HOME/feel</code>.</p>
-</div>
-<div class="paragraph">
-<p>If you want to change the root directory where the results are stored, define e.g. <code>FEELPP_REPOSITORY</code>.</p>
-</div>
-<div class="admonitionblock important">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-important" title="Important"></i>
-</td>
-<td class="content">
-in Feel++ docker images, such as <code>feel/feelpp</code>, it points to <code>/feel</code>.
-</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>For running,</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">docker run -it -v $HOME/feel:/feel feelpp/feelpp</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>should get you this output</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">feelpp@50381de2bd23:~$</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>and here is the result of <code>echo $FEELPP_REPOSITORY</code> in the docker image</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">feelpp@50381de2bd23:~$ echo $FEELPP_REPOSITORY
-/feel</code></pre>
-</div>
+<p>For a native program using the default global repository, check <code>$HOME/feelppdb</code> and the settings in <code>$HOME/.feelppconfig</code>.
+A relative <code>directory</code> in the CFG file selects a case under the repository root.
+An absolute <code>--directory</code> selects the case directory directly.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/feel/feelcore/repository.cpp">repository implementation</a> also supports a working-directory or Git-based root.</p>
 </div>
 </div>
 </div>
@@ -434,58 +395,48 @@ in Feel++ docker images, such as <code>feel/feelpp</code>, it points to <code>/f
 <h2 id="_results"><a class="anchor" href="#_results"></a>2. Results</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Results of Feel++ simulations are stored in <code>$FEELPP_REPOSITORY/feel/&lt;your_app_name&gt;/</code> or in a sub-directory.
-The name of the directory is <code>np_&lt;num&gt;</code> where <code>num</code> is the number of processors used by the numerical simulation.</p>
+<p>With the <code>fpp</code> launcher, start in a writable directory.
+Preview the command before running it.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">fpp run solid cantilever --dry-run
+fpp run solid cantilever
+ls ./feelppdb/toolboxes/solid/cantilever/np_1/</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The launcher takes <code>directory=toolboxes/solid/cantilever</code> from the case and creates the output under the current directory.
+For Docker and Apptainer it mounts the host case directory into the container.
+Open the files on the host after the container exits.</p>
+</div>
+<div class="paragraph">
+<p>For a second run, choose a fresh directory.
+The launcher forwards the output location to the solver through <code>--directory</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">fpp run solid cantilever --output ./another-run
+ls ./another-run/np_1/solid.exports/</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>With the default process-count suffix, <code>np_1</code> identifies a single process and <code>np_4</code> identifies four MPI processes.</p>
 </div>
 <div class="sect2">
 <h3 id="_logfiles"><a class="anchor" href="#_logfiles"></a>2.1. Logfiles</h3>
 <div class="paragraph">
-<p>Feel++ uses <a href="https://github.com/google/glog">Google Glog</a> to generate logfiles.
-They are stored in  <code>np_&lt;num&gt;/logs</code>.
-By default, only the master MPI process produces a logfile.
-This can be changed using the option:</p>
+<p>Check the <code>logs</code> subdirectory of the run when file logging is enabled.
+For example, look under <code>another-run/np_1/logs</code> for the second run.</p>
 </div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Option</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Default value</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">disable_log</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Disable logfile generation</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">log_level_process</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">log level: 2 enable logging for all processes, 1 enable only for master 0 disable for all processes</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-</tr>
-</tbody>
-</table>
 </div>
 <div class="sect2">
 <h3 id="_cad_and_meshes"><a class="anchor" href="#_cad_and_meshes"></a>2.2. CAD and Meshes</h3>
 <div class="paragraph">
-<p>A copy of the mesh and eventually the CAD can be found in  <code>np_&lt;num&gt;</code>.</p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-the CAD and mesh are present both when GMSH is used to generate a mesh from Feel++ from a CAD file.
-</td>
-</tr>
-</table>
+<p>The CFG and JSON files identify the geometry or mesh used by the case.
+Keep the input files with your run record.
+Generated mesh files depend on the mesher and the repository settings.
+Open the exported solution in <code>solid.exports</code> for visualization.</p>
 </div>
 </div>
 </div>
