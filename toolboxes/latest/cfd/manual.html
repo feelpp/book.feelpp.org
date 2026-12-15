@@ -235,10 +235,10 @@ MathJax.Hub.Config({
     <a class="nav-link" href="../cfpdes/cahn-hilliard/index.html">Mixed Form Cahn-Hilliard PDE Model in 2D and 3D</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../cfpdes/taylor-green-vortex/index.html">2D Advection-diffusion with Taylor-Green Vortex</a>
+    <a class="nav-link" href="../cfpdes/prey-predator/index.html">Prey-Predator model</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../cfpdes/prey-predator/index.html">Prey-Predator model</a>
+    <a class="nav-link" href="../cfpdes/taylor-green-vortex/index.html">2D Advection-diffusion with Taylor-Green Vortex</a>
   </li>
 </ul>
   </li>
@@ -272,10 +272,10 @@ MathJax.Hub.Config({
     <span class="nav-text">Benchmarks</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../csm/NAFEMS-le10/index.html">NAFEMS LE10 Benchmarck</a>
+    <a class="nav-link" href="../csm/NAFEMS-le1/index.html">NAFEMS LE1 Benchmarck</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../csm/NAFEMS-le1/index.html">NAFEMS LE1 Benchmarck</a>
+    <a class="nav-link" href="../csm/NAFEMS-le10/index.html">NAFEMS LE10 Benchmarck</a>
   </li>
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../csm/TurekHron/index.html">Turek Hron CSM Benchmark</a>
@@ -363,10 +363,10 @@ MathJax.Hub.Config({
     <a class="nav-link" href="laminar_isothermal_backward_facing_step/index.html">Laminar, Isothermal Backward Facing Step Benchmark</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="oscillating_cylinder/index.html">Oscillating cylinder</a>
+    <a class="nav-link" href="pipestokes/index.html">Stokes flow in a pipe</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="pipestokes/index.html">Stokes flow in a pipe</a>
+    <a class="nav-link" href="oscillating_cylinder/index.html">Oscillating cylinder</a>
   </li>
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="stokes_boundary_layer/index.html">Stokes Boundary Layer Benchmark</a>
@@ -430,10 +430,10 @@ MathJax.Hub.Config({
     <span class="nav-text">Cases</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../heat/3Dbuilding/index.html">3D Building</a>
+    <a class="nav-link" href="../heat/2Dbuilding/index.html">Example Toolboxes 2D building</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../heat/2Dbuilding/index.html">Example Toolboxes 2D building</a>
+    <a class="nav-link" href="../heat/3Dbuilding/index.html">3D Building</a>
   </li>
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../heat/cell/index.html">Diffusion and Uptake into a Spherical Cell</a>
@@ -964,6 +964,159 @@ MathJax.Hub.Config({
 <p>See <a href="theory.html" class="xref page">the governing equations</a> and <a href="fluid.html" class="xref page">the command reference</a>.
 The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/main_fm.cpp">C++ driver</a> selects the compiled variants.
 For builds with Python bindings, see the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/fluid/__init__.py"><code>fluid</code> factory</a>.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://docs.feelpp.org/user/latest/install/start.html">Install the fpp launcher</a> once.
+Run each command in a fresh working directory, or use <code>--output</code> to choose a new destination.</p>
+</div>
+<details>
+<summary class="title">On a cluster</summary>
+<div class="content">
+<div class="paragraph">
+<p>Use a shared directory and check <code>fpp info</code>.
+For a short run, append <code>--slurm</code> to the command below.
+For a longer run, append <code>--slurm sbatch</code> to submit a batch job.
+Both modes support native Feel++ and Apptainer.
+Add <code>--dry-run</code> to review the job before submitting it.</p>
+</div>
+<div class="paragraph">
+<p>The reference runs used one node, one MPI rank and one allocated CPU.
+The launcher requests one task. Start with one CPU for these cases.
+Reported times are elapsed job times on the reference system.
+A memory request records the reservation. Peak memory was unavailable.</p>
+</div>
+</div>
+</details>
+<div class="sect2">
+<h3 id="fluid-cfd1"><a class="anchor" href="#fluid-cfd1"></a>1.1. Check the steady forces</h3>
+<div class="listingblock wrap">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid cfd1</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The reference job took 7 s with a 4 GiB memory request.</p>
+</div>
+<div class="paragraph">
+<p>Read <code>fluid.measures/values.csv</code> to compare drag and lift on <code>wall2</code>.
+The signs follow the outward normal of the fluid domain. Forces are per unit depth.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch striped compact">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Force</th>
+<th class="tableblock halign-left valign-top">Computed (N/m)</th>
+<th class="tableblock halign-left valign-top">Reference (N/m)</th>
+<th class="tableblock halign-left valign-top">Relative error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Drag</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−14.21155</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−14.29</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.00552</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lift</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−1.11944</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−1.119</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.000392</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Both errors are below the configured tolerance of 0.1.
+The same file records the pressure at A (17.63 Pa) and B (147.79 Pa).</p>
+</div>
+<div class="paragraph">
+<p><a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9d4/download" class="vtk-scene">Download the fluid cfd1 scene (.vtkjs)</a></p>
+</div>
+<div class="paragraph">
+<p><a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9ce/download">Inputs and results (ZIP)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9d1/download">Run details and checksums (JSON)</a></p>
+</div>
+<div class="paragraph">
+<p>Open <code>fluid.exports/Export.case</code> from the ZIP or find it under <code>./feelppdb/toolboxes/fluid/TurekHron/cfd1/P2P1G1/np_1/</code> after a default run.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="fluid-cfd3-start"><a class="anchor" href="#fluid-cfd3-start"></a>1.2. Inspect start-up and mesh adaptation</h3>
+<div class="listingblock wrap">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid cfd3-start</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The reference job took 60 s with a 4 GiB memory request.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3.cfg">CFD3 configuration</a> loads <code>cfd3.json</code> and <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3_meshadapt.json">cfd3_meshadapt.json</a>.
+Under <code>Meshes.fluid.MeshAdaptation</code>, <code>events.after_import</code> requests adaptation before the first solve.
+The metric takes the smaller of two target sizes derived from wall distances.
+In this run MMG2D changed the mesh from 6,974 to 20,910 triangles.
+Turn on <strong>Mesh</strong> to inspect the refinement around the obstacle.
+The second entry uses <code>AAevents</code>, so its time-step trigger is inactive.</p>
+</div>
+<div class="paragraph">
+<p>The launcher sets <code>--ts.time-final=0.1</code>.
+These 11 samples cover the first 0.1 s of the two-second inlet ramp.
+They cannot establish a periodic lift or drag.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="_images/fluid-cfd3-start.svg"><img src="_images/fluid-cfd3-start.svg" alt="Drag falls from zero to −8.53 N/m while lift rises to 0.0684 N/m over the first 0.1 s."></a>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch striped compact">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Statistic</th>
+<th class="tableblock halign-left valign-top">Drag (N/m)</th>
+<th class="tableblock halign-left valign-top">Lift (N/m)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Time mean</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−3.80063</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.031205</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Minimum</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−8.53046 at 0.1 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0 at 0 s</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0 at 0 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.06840 at 0.1 s</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The means use trapezoidal integration over the recorded interval divided by its duration.
+The ZIP contains all 11 samples in <code>fluid.measures/values.csv</code> and the EnSight frame at 0.1 s.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9e1/download" class="vtk-scene">Download the fluid cfd3-start scene (.vtkjs)</a></p>
+</div>
+<div class="paragraph">
+<p><a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9db/download">Inputs and results (ZIP)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9de/download">Run details and checksums (JSON)</a></p>
+</div>
+<div class="paragraph">
+<p>Open <code>fluid.exports/Export.case</code> from the ZIP or find it under <code>./feelppdb/toolboxes/fluid/TurekHron/cfd3/P2P1G1/np_1/</code> after a default run.</p>
+</div>
 </div>
 </div>
 </div>

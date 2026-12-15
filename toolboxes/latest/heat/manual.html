@@ -235,10 +235,10 @@ MathJax.Hub.Config({
     <a class="nav-link" href="../cfpdes/cahn-hilliard/index.html">Mixed Form Cahn-Hilliard PDE Model in 2D and 3D</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../cfpdes/taylor-green-vortex/index.html">2D Advection-diffusion with Taylor-Green Vortex</a>
+    <a class="nav-link" href="../cfpdes/prey-predator/index.html">Prey-Predator model</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../cfpdes/prey-predator/index.html">Prey-Predator model</a>
+    <a class="nav-link" href="../cfpdes/taylor-green-vortex/index.html">2D Advection-diffusion with Taylor-Green Vortex</a>
   </li>
 </ul>
   </li>
@@ -272,10 +272,10 @@ MathJax.Hub.Config({
     <span class="nav-text">Benchmarks</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../csm/NAFEMS-le10/index.html">NAFEMS LE10 Benchmarck</a>
+    <a class="nav-link" href="../csm/NAFEMS-le1/index.html">NAFEMS LE1 Benchmarck</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../csm/NAFEMS-le1/index.html">NAFEMS LE1 Benchmarck</a>
+    <a class="nav-link" href="../csm/NAFEMS-le10/index.html">NAFEMS LE10 Benchmarck</a>
   </li>
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../csm/TurekHron/index.html">Turek Hron CSM Benchmark</a>
@@ -363,10 +363,10 @@ MathJax.Hub.Config({
     <a class="nav-link" href="../cfd/laminar_isothermal_backward_facing_step/index.html">Laminar, Isothermal Backward Facing Step Benchmark</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../cfd/oscillating_cylinder/index.html">Oscillating cylinder</a>
+    <a class="nav-link" href="../cfd/pipestokes/index.html">Stokes flow in a pipe</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../cfd/pipestokes/index.html">Stokes flow in a pipe</a>
+    <a class="nav-link" href="../cfd/oscillating_cylinder/index.html">Oscillating cylinder</a>
   </li>
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../cfd/stokes_boundary_layer/index.html">Stokes Boundary Layer Benchmark</a>
@@ -430,10 +430,10 @@ MathJax.Hub.Config({
     <span class="nav-text">Cases</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="3Dbuilding/index.html">3D Building</a>
+    <a class="nav-link" href="2Dbuilding/index.html">Example Toolboxes 2D building</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="2Dbuilding/index.html">Example Toolboxes 2D building</a>
+    <a class="nav-link" href="3Dbuilding/index.html">3D Building</a>
   </li>
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="cell/index.html">Diffusion and Uptake into a Spherical Cell</a>
@@ -960,6 +960,98 @@ MathJax.Hub.Config({
 <p>See <a href="theory.html" class="xref page">the governing equations</a> and <a href="heat.html" class="xref page">the command reference</a>.
 The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heat/main_ht.cpp">C++ driver</a> selects the compiled variants.
 For builds with Python bindings, see the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/heat/__init__.py"><code>heat</code> factory</a>.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://docs.feelpp.org/user/latest/install/start.html">Install the fpp launcher</a> once.
+Run each command in a fresh working directory, or use <code>--output</code> to choose a new destination.</p>
+</div>
+<details>
+<summary class="title">On a cluster</summary>
+<div class="content">
+<div class="paragraph">
+<p>Use a shared directory and check <code>fpp info</code>.
+For a short run, append <code>--slurm</code> to the command below.
+For a longer run, append <code>--slurm sbatch</code> to submit a batch job.
+Both modes support native Feel++ and Apptainer.
+Add <code>--dry-run</code> to review the job before submitting it.</p>
+</div>
+<div class="paragraph">
+<p>The reference runs used one node, one MPI rank and one allocated CPU.
+The launcher requests one task. Start with one CPU for these cases.
+Reported times are elapsed job times on the reference system.
+A memory request records the reservation. Peak memory was unavailable.</p>
+</div>
+</div>
+</details>
+<div class="sect2">
+<h3 id="heat-thermo2d"><a class="anchor" href="#heat-thermo2d"></a>1.1. Track temperature and heat loss</h3>
+<div class="listingblock wrap">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run heat thermo2d</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The reference job took 205 s with a 4 GiB memory request. For an unattended run, add <code>--slurm sbatch</code> and allow a margin when choosing the time limit.</p>
+</div>
+<div class="paragraph">
+<p>The probe <code>ptA</code> is at (−0.6, 0.6) m. Positive heat flow leaves the domain through <code>MarkerRobin</code>, per unit depth.
+The heat flow peaks early, while the probe is still close to its initial temperature.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="_images/heat-thermo2d.svg"><img src="_images/heat-thermo2d.svg" alt="Heat flow peaks at 0.65 s. The probe reaches its highest temperature at the last recorded time."></a>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch striped compact">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Statistic</th>
+<th class="tableblock halign-left valign-top">Temperature at A (K)</th>
+<th class="tableblock halign-left valign-top">Robin heat flow (W/m)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Time mean</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">296.720</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">457.107</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Minimum</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">292.99998 at 0.35 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">≈ 0 at 0 s</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">298.308 at 9.975 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">537.909 at 0.65 s</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Last value</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">298.308</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">426.672</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The means use trapezoidal integration of the 400 samples in <code>heat.measures/values.csv</code>, divided by the recorded duration.
+Although the CFG specifies 10 s, the final sample and the EnSight frame in the ZIP are at 9.975 s.
+Compare <code>Normal_Heat_Flux_onRobin</code> with the two integrated Robin expressions in the CSV to check the flux independently.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bba09/download" class="vtk-scene">Download the heat thermo2d scene (.vtkjs)</a></p>
+</div>
+<div class="paragraph">
+<p><a href="https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bba03/download">Inputs and results (ZIP)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bba06/download">Run details and checksums (JSON)</a></p>
+</div>
+<div class="paragraph">
+<p>Open <code>heat.exports/Export.case</code> from the ZIP or find it under <code>./feelppdb/toolboxes/heat/thermo2d/P1G1/np_1/</code> after a default run.</p>
+</div>
 </div>
 </div>
 </div>
