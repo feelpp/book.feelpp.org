@@ -355,40 +355,76 @@ MathJax.Hub.Config({
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>The CMakeLists.txt is setup with Feel++.
-A sample Feel++ application is available in <code>src</code>.</p>
+<p>The project uses CMake 3.21 or later with Ninja.
+The Feel++ 0.112.0 SDK exports the required C++23 settings.
+Use a compiler and MPI installation compatible with your SDK.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_building"><a class="anchor" href="#_building"></a>1. Building</h2>
+<h2 id="building"><a class="anchor" href="#building"></a>1. Building</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The CMakeLists.txt is configured to build the application in <code>src</code>.
-The following commands can be used to build the application:</p>
+<p>Follow the <a href="../quickstart.html" class="xref page">development package instructions</a>.
+On Ubuntu 24.04, add the matching system Python bindings and compiler for the default build.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash"> $ cmake --preset default <i class="conum" data-value="1"></i><b>(1)</b>
- $ cmake --build --preset default <i class="conum" data-value="2"></i><b>(2)</b>
- $ cmake --build --preset default -t install <i class="conum" data-value="3"></i><b>(3)</b></code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo apt install python3-feelpp=0.112.0-1 python3-mpi4py clang rsync
+cmake --preset default -DPython_EXECUTABLE=/usr/bin/python3
+cmake --build --preset default
+cmake --install build/default</code></pre>
 </div>
 </div>
-<div class="colist arabic">
-<table>
+<div class="paragraph">
+<p>The install prefix is <code>build/default/install</code>.
+For a custom SDK, set <code>FEELPP_DIR</code> to its installation prefix.
+Project options are cached per build directory.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 16.6666%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
 <tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Configure the project</td>
+<th class="tableblock halign-left valign-top">Option</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>FEELPP_PROJECT_ENABLE_CPP</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ON</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Build the native applications and package their cases.</p></td>
 </tr>
 <tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>Build the project</td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>FEELPP_PROJECT_ENABLE_TOOLBOXES</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ON</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Add the Electric application when its imported target exists and applications are enabled.</p></td>
 </tr>
 <tr>
-<td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>Install the project</td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>FEELPP_PROJECT_ENABLE_PYTHON</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ON</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Build the 2D P1 and P2 Laplacian extension with Python 3.10 or later and pybind11 2.11 or later.</p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>FEELPP_PROJECT_ENABLE_TESTS</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ON</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Register the CTest cases for enabled applications.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>FEELPP_PROJECT_ENABLE_DOCS</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OFF</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Provide a <code>docs</code> target that invokes Antora.</p></td>
+</tr>
+</tbody>
 </table>
+<div class="paragraph">
+<p>To build only the applications, configure with <code>cmake --preset default -DFEELPP_PROJECT_ENABLE_PYTHON=OFF</code>.
+To build only the Python package, run <code>uv build --wheel --python /usr/bin/python3</code> with the SDK installed.</p>
 </div>
 </div>
 </div>
@@ -396,21 +432,16 @@ The following commands can be used to build the application:</p>
 <h2 id="_packaging"><a class="anchor" href="#_packaging"></a>2. Packaging</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>CPack is configured and allows to generate a binary and source package.
-Use the following commands to generate the binary package:</p>
+<p>On Ubuntu, generate the Debian and archive packages in <code>build/default/assets</code>.</p>
 </div>
-<div class="literalblock">
+<div class="listingblock">
 <div class="content">
-<pre>$ cmake --build --preset default -t package</pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">cmake --build --preset default --target package</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Use the following commands to generate the source package:</p>
-</div>
-<div class="literalblock">
-<div class="content">
-<pre>$ cmake --build --preset default -t package_source</pre>
-</div>
+<p>The Dockerfile takes this directory as its build context.
+See the <a href="githubactions.html" class="xref page">CI workflow</a> for the packaging and publication conditions.</p>
 </div>
 </div>
 </div>
@@ -418,13 +449,19 @@ Use the following commands to generate the binary package:</p>
 <h2 id="_testing"><a class="anchor" href="#_testing"></a>3. Testing</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>CTest is configured.
-Use the following command to run the tests:</p>
+<p>Run the registered cases or check the input files independently.</p>
 </div>
-<div class="literalblock">
+<div class="listingblock">
 <div class="content">
-<pre>$ cmake --build --preset default -t test</pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">ctest --preset default
+PYTHONPATH=src/python uv run --no-project --no-build --with 'pytest&gt;=7' python -m pytest -q tests</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>The first command requires a native build.
+The second checks model inputs and paths only.
+The <code>docs</code> preset configures without a compiler.
+The full <a href="antora.html" class="xref page">Antora build</a> also needs the installed Python package to execute the thermal fin notebook.</p>
 </div>
 </div>
 </div>

@@ -355,20 +355,14 @@ MathJax.Hub.Config({
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>GitHub Actions are set up to</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>build the documentation using Antora and upload them to docs.feelpp.org[Feel++ docs] upon any change in the repo.</p>
-</li>
-<li>
-<p>build, install, package and deliver the Feel++ code</p>
-</li>
-</ul>
+<p>The <a href="https://github.com/feelpp/feelpp-project/blob/master/.github/workflows/ci.yml">project workflow</a> runs on branch pushes and version tags.
+It checks the model inputs and the compiler-free documentation preset on Ubuntu 24.04.</p>
 </div>
 <div class="paragraph">
-<p>See the [workflow file](.github/workflows/ci.yml) for more details.</p>
+<p>The normal workflow builds and imports the Python wheel, then runs the full documentation and native application jobs.
+The C++ job runs CTest before packaging.
+On <code>master</code>, the documentation job publishes to GitHub Pages.
+The image job uses the Debian artifact from the same run on top of the Noble image for Feel++ 0.112.0.</p>
 </div>
 </div>
 </div>
@@ -376,13 +370,22 @@ MathJax.Hub.Config({
 <h2 id="_skipping_a_job"><a class="anchor" href="#_skipping_a_job"></a>1. Skipping a job</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>You can skip the CI  by adding the following line in the commit message: <code>[skip ci]</code></p>
+<p>For a documentation change that needs no native build, use both lines in the commit message, including the squash commit.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">skip wheel
+skip build</code></pre>
+</div>
 </div>
 <div class="paragraph">
-<p>You can skip the job that build the documentation  by adding the following line in the commit message: <code>doc skip</code>.</p>
+<p>The static check renders the setup pages without collecting notebooks or executing Python cells.
+Only the setup pages are copied to GitHub Pages on <code>master</code>.
+Existing notebook output stays in place.</p>
 </div>
 <div class="paragraph">
-<p>You can skip the job that build the code  by adding the following line in the commit message: <code>code skip</code>.</p>
+<p>The separate <code>skip docs</code> directive disables the documentation job.
+The <code>skip tests</code> directive applies to CTest in a native build.</p>
 </div>
 </div>
 </div>
