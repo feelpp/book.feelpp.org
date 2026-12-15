@@ -15,6 +15,7 @@ function installAttributes () {
     'fpp-version': release.release.slice(1),
     'fpp-solid-config': example.config,
     'fpp-solid-program': example.program,
+    'fpp-solid-noble-options': example.native_options.noble.join(' '),
     'fpp-solid-parent': posix.dirname(example.directory),
     'fpp-solid-directory': example.directory
   }

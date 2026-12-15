@@ -368,8 +368,18 @@ def _check_first_run(blocks: dict[str, list[str]]) -> None:
     _check_commands(
         blocks, "slurm-apptainer", run + " --runtime apptainer --slurm sbatch --dry-run"
     )
+    options = " ".join(example["native_options"]["noble"])
     _check_commands(
-        blocks, "native", "sudo apt install " + packages, output, f'{reserve} {solver} "$out"'
+        blocks,
+        "native",
+        "sudo apt install " + packages,
+        ". /etc/os-release",
+        f"solid=(/usr/bin/{example['program']})",
+        'if [[ "$VERSION_CODENAME" == noble ]]; then',
+        f"solid+=({options})",
+        "fi",
+        output,
+        f'{reserve} "${{solid[@]}}" --config-file {example["config"]} --directory "$out"',
     )
     _check_commands(
         blocks,
@@ -408,7 +418,7 @@ def check_installation(site: Path) -> None:
     _check_output(start)
     setup = start.get("install-launcher", [])
     source = re.search(
-        r"https://github\.com/feelpp/feelpp/archive/[0-9a-f]{40}\.zip#subdirectory=ops",
+        r"https://github\.com/feelpp/feelpp/archive/[0-9a-f]{40}\.zip#subdirectory=ops/cli",
         "\n".join(setup),
     )
     if not source:
@@ -419,8 +429,8 @@ def check_installation(site: Path) -> None:
     _check_commands(
         start,
         "install-launcher-pip",
-        'python3 -m venv "$HOME/.venvs/feelpp-ops"',
-        '. "$HOME/.venvs/feelpp-ops/bin/activate"',
+        'python3 -m venv "$HOME/.venvs/feelpp-cli"',
+        '. "$HOME/.venvs/feelpp-cli/bin/activate"',
         f"python -m pip install {archive}",
         "fpp list",
     )

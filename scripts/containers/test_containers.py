@@ -138,6 +138,8 @@ class Installation(unittest.TestCase):
             ("--directory /results</code>", "--directory /discarded</code>"),
             ("$out:/results", "$out:/other"),
             ("$PWD/feelppdb/", "$PWD/results/"),
+            ("--solid.pc-type=lu", "--solid.pc-type=gamg"),
+            ("== noble", "== trixie"),
             (f"feelpp-toolboxes-solid={version}", f"feelpp-toolboxes-solid={version}0"),
             ("--dry-run", "--bad-option"),
             ("--verbose --output", "--output"),
@@ -152,14 +154,14 @@ class Installation(unittest.TestCase):
                     check.check_installation(self.site)
 
     def test_launcher_installers(self) -> None:
-        """All installers must use the same pinned Ops archive and provide fpp."""
+        """All installers must use the pinned feelpp-cli package and provide fpp."""
         path = self.site / INSTALL / "start.html"
         original = path.read_text()
         for before, after in [
             ("uv tool install", "uv pip install"),
             ("pipx install", "pipx run"),
             ("python -m pip install", "python -m pip download"),
-            ("#subdirectory=ops", "#subdirectory=other"),
+            ("#subdirectory=ops/cli", "#subdirectory=ops"),
             ("fpp list", "fpp-list"),
         ]:
             with self.subTest(replacement=after):

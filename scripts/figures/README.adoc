@@ -1,0 +1,66 @@
+= Refreshing the Solid cantilever figure
+
+The first simulation guide shows a side view of the 3D Solid example.
+The https://girder.math.unistra.fr/#collection/5a293e32b0e9571d65b9ec50/folder/6b1fff6c2db54981c18bb9ae[reference folder on Girder] contains the case archive, the PNG and the JSON recipe.
+The book serves a local copy of the PNG even when Girder is offline.
+The historical 2D Quickstart beam has a different load and geometry.
+
+== Check a book build
+
+Run these commands from the book root after `npm run antora` or `npm run dev`.
+They use the Python standard library and require neither a solver nor network access.
+
+[source,bash]
+----
+python3 -IS scripts/figures/cantilever.py --check
+python3 -m unittest discover -s scripts/figures
+----
+
+The first command also works before the build.
+It checks the SHA-256 fingerprints of the recipe, renderer and PNG.
+The tests compare the published image, download link and values on the first simulation page with the recipe.
+Other components can use `image::user:install:solid/cantilever.png[]` when they discuss the same case and edition.
+
+== Reproduce the figure
+
+Run the following command at the book root.
+It downloads the public ZIP by file ID and verifies its SHA-256 before opening the export.
+Only this refresh requires Python 3.12 and the packages listed in the renderer.
+The first run of `uv` can download Python and the wheels.
+
+[source,bash]
+----
+uv run --python 3.12 scripts/figures/cantilever.py --girder
+----
+
+To use a local copy of the ZIP instead, run the following command.
+
+[source,bash]
+----
+uv run --python 3.12 scripts/figures/cantilever.py --archive cantilever-solid-3d-p1.zip
+----
+
+The archive contains `inputs/` and a single-rank EnSight Gold export.
+Extract it and open `solid.exports/Export.case` in ParaView for an independent inspection.
+The renderer checks the mesh, the fixed end, the area-weighted mean vertical displacement of the loaded face and the peak von Mises stress over the volume.
+It uses the original tetrahedral connectivity on the face at `z = 0`.
+Displacement is a nodal field. Each triangle takes its stress from the adjacent tetrahedron.
+The deformation scale affects only the displayed geometry.
+
+== Publish a new revision
+
+Keep the existing Girder path and file IDs available to older editions.
+Use a new folder for each reviewed calculation.
+For example, the first revision for this model is
+`/collection/feelpp/toolboxes/examples/csm/cantilever/solid-3d-p1/v0.112.0/r01`.
+Use `r02` for a correction to that release and start at `r01` for a new solver release.
+
+. Run the command in `cantilever.json` in a fresh directory with the specified packages. Wait for the job to complete.
+. Verify the input files, numerical values, mesh and units independently. Package only the model inputs, their license and the EnSight files, preserving the directory layout.
+. Upload the ZIP as one new file. Download it anonymously by file ID and compare its SHA-256 with the local archive.
+. Record its ID, hash, folder, launcher source, solver version, options and reference values in the recipe. Review the plot limits if the results change.
+. Refresh the figure, check the page text and download URL in `docs/user/modules/install/pages/start.adoc`, then build and test the book.
+. Inspect the image before publishing the PNG and recipe alongside the ZIP. Commit the recipe and PNG together. Keep the ZIP on Girder.
+
+PNG bytes can vary across platforms. Use the same environment for official refreshes.
+Keep publication of new data separate from routine book builds.
