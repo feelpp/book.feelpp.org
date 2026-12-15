@@ -611,7 +611,7 @@ You can also <a href="#manual">run the case without the launcher</a>.</p>
 <div class="content">
 <div class="paragraph">
 <p>Use Python 3.10 or later and choose one installer.
-Each method downloads the same Feel++ source archive and installs the <a href="https://github.com/feelpp/feelpp/tree/85904e872f4146511911691b7263c99b37140a0d/ops#run-a-first-simulation">Python tools in its ops directory</a>.
+Each method installs the <a href="https://github.com/feelpp/feelpp/tree/c40fc87257eb09cf01d0f1f1baa7fe1602a6875a/ops/cli#run-a-first-simulation">feelpp-cli package</a> from the same Feel++ source archive.
 The 0.112.0 solver is installed separately.</p>
 </div>
 <div class="tabset is-loading">
@@ -634,9 +634,12 @@ The 0.112.0 solver is installed separately.</p>
 <p>We recommend <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> for a one-time installation.
 You can then use <code>fpp</code> from any working directory.</p>
 </div>
+<div class="paragraph">
+<p>If <code>uv tool list</code> shows that an older <code>feelpp-ops</code> provides <code>fpp</code>, follow the <a href="https://github.com/feelpp/feelpp/tree/c40fc87257eb09cf01d0f1f1baa7fe1602a6875a/ops/cli#install-the-launcher">upgrade instructions</a> first.</p>
+</div>
 <div id="install-launcher" class="listingblock wrap">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">uv tool install 'https://github.com/feelpp/feelpp/archive/85904e872f4146511911691b7263c99b37140a0d.zip#subdirectory=ops'
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">uv tool install 'https://github.com/feelpp/feelpp/archive/c40fc87257eb09cf01d0f1f1baa7fe1602a6875a.zip#subdirectory=ops/cli'
 fpp list</code></pre>
 </div>
 </div>
@@ -650,7 +653,7 @@ fpp list</code></pre>
 </div>
 <div id="install-launcher-pipx" class="listingblock wrap">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">pipx install 'https://github.com/feelpp/feelpp/archive/85904e872f4146511911691b7263c99b37140a0d.zip#subdirectory=ops'
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">pipx install 'https://github.com/feelpp/feelpp/archive/c40fc87257eb09cf01d0f1f1baa7fe1602a6875a.zip#subdirectory=ops/cli'
 fpp list</code></pre>
 </div>
 </div>
@@ -661,9 +664,9 @@ fpp list</code></pre>
 </div>
 <div id="install-launcher-pip" class="listingblock wrap">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">python3 -m venv "$HOME/.venvs/feelpp-ops"
-. "$HOME/.venvs/feelpp-ops/bin/activate"
-python -m pip install 'https://github.com/feelpp/feelpp/archive/85904e872f4146511911691b7263c99b37140a0d.zip#subdirectory=ops'
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">python3 -m venv "$HOME/.venvs/feelpp-cli"
+. "$HOME/.venvs/feelpp-cli/bin/activate"
+python -m pip install 'https://github.com/feelpp/feelpp/archive/c40fc87257eb09cf01d0f1f1baa7fe1602a6875a.zip#subdirectory=ops/cli'
 fpp list</code></pre>
 </div>
 </div>
@@ -686,7 +689,8 @@ fpp list</code></pre>
 </div>
 </details>
 <div class="paragraph">
-<p>In your working directory, run the packaged Solid example.</p>
+<p>Run the packaged Solid example in your working directory.
+For a native installation, choose a path without spaces or shell characters.</p>
 </div>
 <div id="first-run" class="listingblock wrap">
 <div class="content">
@@ -712,7 +716,23 @@ Download the image and run the example? [y/N]</pre>
 </details>
 <div class="paragraph">
 <p>Look in <code>./feelppdb/toolboxes/solid/cantilever/np_1/solid.exports/</code> for the displacement and stresses with the default single-process settings.
-The path under <code>feelppdb</code> comes from <code>directory=toolboxes/solid/cantilever</code> in the case configuration file.
+The path under <code>feelppdb</code> comes from <code>directory=toolboxes/solid/cantilever</code> in the case configuration file.</p>
+</div>
+<div class="paragraph">
+<p>Open <code>Export.case</code> in ParaView to compare your results with the reference calculation below.
+Under a downward load of 10 kN, the free end moves down by an average of 0.929 mm.
+On this mesh the von Mises stress peaks at 31.75 MPa near the clamp on the left.</p>
+</div>
+<div id="solid-cantilever-result" class="imageblock">
+<div class="content">
+<a class="image" href="_images/solid/cantilever.png"><img src="_images/solid/cantilever.png" alt="Vertical displacement and von Mises stress in a cantilever beam. Dashed lines mark the unloaded shape."></a>
+</div>
+<div class="title">Figure 1. Solid cantilever in 0.112.0. The side view shows the 3D solution with displacements magnified 75 times.</div>
+</div>
+<div class="paragraph">
+<p><a href="https://girder.math.unistra.fr/api/v1/file/6b1fff6c2db54981c18bb9b1/download">Download the reference case (2.9 MB ZIP)</a> to explore the solution without running the solver.
+Extract the archive and open <code>solid.exports/Export.case</code> in ParaView.
+The <code>inputs/</code> folder contains the geometry, JSON model and CFG file.
 For details on the model, see the <a href="../../../toolboxes/latest/csm/manual.html" class="xref page">solid mechanics manual</a>.</p>
 </div>
 <div class="paragraph">
@@ -832,7 +852,8 @@ If your site provides a shared release image, set <code>FEELPP_SIF</code> to its
 </div>
 <div class="paragraph">
 <p>Both modes request one task on one node. Add <code>--partition</code>, <code>--account</code> or <code>--time</code> if your site requires them.
-For a batch job, the job ID confirms submission. Check <code>slurm-&lt;job-id&gt;.out</code> in the case directory for completion.
+For a batch job, the job ID confirms submission. The job starts the solver with <code>srun</code> on the compute node.
+Check <code>slurm-&lt;job-id&gt;.out</code> in the case directory for completion.
 Use <code>--output</code> to choose a fresh directory for each run.</p>
 </div>
 </div>
@@ -851,14 +872,22 @@ In a container, <code>/results</code> points to that host directory.</p>
 <summary class="title">Ubuntu or Debian</summary>
 <div class="content">
 <div class="paragraph">
-<p>After <a href="get.html#apt" class="xref page">adding the APT repository</a> and <a href="get.html#refresh-apt" class="xref page">refreshing the package index</a>, install the solver and data once.</p>
+<p>After <a href="get.html#apt" class="xref page">adding the APT repository</a> and <a href="get.html#refresh-apt" class="xref page">refreshing the package index</a>, install the solver and data once.
+Use Bash and a working directory without spaces or shell characters.
+On Ubuntu 24.04 the default preconditioner can fail before the first iteration.
+The command below applies the same workaround as <code>fpp</code> for that distribution and leaves the CFG file unchanged.</p>
 </div>
 <div id="native" class="listingblock wrap">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo apt install feelpp-toolboxes-solid=0.112.0-1 feelpp-toolboxes-data=0.112.0-1
+. /etc/os-release
+solid=(/usr/bin/feelpp_toolbox_solid)
+if [[ "$VERSION_CODENAME" == noble ]]; then
+  solid+=(--solid.pc-type=lu)
+fi
 out="$PWD/feelppdb/toolboxes/solid/cantilever"
 mkdir -p "$(dirname "$out")" &amp;&amp; mkdir "$out" &amp;&amp; \
-  feelpp_toolbox_solid --config-file /usr/share/feelpp/data/testcases/toolboxes/solid/cases/cantilever/cantilever.cfg --directory "$out"</code></pre>
+  "${solid[@]}" --config-file /usr/share/feelpp/data/testcases/toolboxes/solid/cases/cantilever/cantilever.cfg --directory "$out"</code></pre>
 </div>
 </div>
 </div>
