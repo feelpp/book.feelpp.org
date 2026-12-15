@@ -91,6 +91,32 @@ npm run serve # <6>
 <5> build a local preview of the website with Antora
 <6> start the node.js webserver `serve`, see the https://docs.antora.org/antora/1.0/run-antora/#local-site-preview[docs].
 
+=== Choose the Feel++ version
+
+The `latest` manuals follow the Feel++ sources on `develop`.
+Both playbooks use `scripts/containers/manuals.js` to supply the same AsciiDoc attributes.
+Use `{feelpp-version}` for the solver version and `{feelpp-release}` for the software tag.
+Both come from the launcher catalog in `scripts/containers/release.json`.
+Use `{feelpp-git-tag}` in source links and includes, including the Toolbox command references.
+Keep Antora component versions such as `latest` and the archived book tags separate.
+
+To reproduce the Feel++ excerpts, choose a reviewed commit that contains the updated command examples.
+The original solver tag still contains the previous Docker instructions.
+Use the full commit ID from a local Feel++ checkout and keep it set for the build and its checks.
+
+[source,sh]
+----
+export FEELPP_SOURCE_REF="$(git -C /path/to/feelpp rev-parse HEAD)"
+npm run antora
+npm run check:search
+unset FEELPP_SOURCE_REF
+----
+
+The notebook collector uses the same revision.
+This setting only selects sources that use the shared attribute.
+Before tagging a book edition, also record the revisions of the other content repositories and the UI bundle.
+Keep the launcher pin separate from the solver tag.
+
 === Search the manuals
 
 Use Node.js 22 and run `npm ci` before building.

@@ -12,16 +12,47 @@ function generator () {
   return events
 }
 
-test('supply the current user guide only and retain its other attributes', () => {
+test('share the solver release and source revision across the current manuals', () => {
+  const live = ['user', 'dev', 'mor', 'toolboxes'].map(name => ({ name, version: 'latest' }))
+  live.push({ name: 'home', version: '' }, { name: 'math', version: '' })
+  const unrelated = { name: 'data', version: '' }
+  generator().emit('contentAggregated', { contentAggregate: [...live, unrelated] })
+  for (const manual of live) {
+    const attrs = manual.asciidoc.attributes
+    assert.equal(attrs['feelpp-release'], catalog.release)
+    assert.equal(attrs['feelpp-version'], catalog.release.slice(1))
+    assert.equal(attrs['feelpp-git-tag'], process.env.FEELPP_SOURCE_REF ?? 'develop')
+    if (manual.name !== 'user') assert.equal(attrs['fpp-package'], undefined)
+  }
+  assert.equal(unrelated.asciidoc, undefined)
+})
+
+test('pin current sources independently of the release and the archives', () => {
+  const saved = process.env.FEELPP_SOURCE_REF
+  const pin = 'a'.repeat(40)
+  try {
+    process.env.FEELPP_SOURCE_REF = pin
+    const live = { name: 'toolboxes', version: 'latest', asciidoc: { attributes: { 'feelpp-git-tag': 'develop' } } }
+    const archive = { name: 'user', version: '0.110' }
+    generator().emit('contentAggregated', { contentAggregate: [live, archive] })
+    assert.equal(live.asciidoc.attributes['feelpp-git-tag'], pin)
+    assert.equal(live.asciidoc.attributes['feelpp-release'], catalog.release)
+    assert.deepEqual(archive.asciidoc.attributes, { 'feelpp-git-tag': 'develop' })
+  } finally {
+    if (saved === undefined) delete process.env.FEELPP_SOURCE_REF
+    else process.env.FEELPP_SOURCE_REF = saved
+  }
+  for (const ref of ['HEAD', 'main', 'abc1234', '']) {
+    assert.throws(() => manuals.sourceRef(ref), /FEELPP_SOURCE_REF/)
+  }
+})
+
+test('supply installation details to the current user guide and retain its other attributes', () => {
   const current = { name: 'user', version: 'latest', asciidoc: { attributes: { y: 'yes' } } }
-  const old = { name: 'user', version: '0.110' }
-  const other = { name: 'toolboxes', version: 'latest' }
-  generator().emit('contentAggregated', { contentAggregate: [old, other, current] })
-  assert.equal(old.asciidoc, undefined)
-  assert.equal(other.asciidoc, undefined)
+  generator().emit('contentAggregated', { contentAggregate: [current] })
   const attrs = current.asciidoc.attributes
   assert.equal(attrs.y, 'yes')
-  assert.equal(attrs['fpp-release'], catalog.release)
+  assert.equal(attrs['fpp-package'], catalog.profiles.noble.package)
   assert.equal(attrs['fpp-solid-directory'], catalog.examples['solid cantilever'].directory)
   assert.equal(attrs['fpp-solid-parent'], 'toolboxes/solid')
   assert.equal(attrs['fpp-solid-noble-options'], '--solid.pc-type=lu')

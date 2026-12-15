@@ -2,17 +2,30 @@
 
 const { posix } = require('node:path')
 const release = require('./release.json')
+const developmentRef = 'develop'
+
+// The standalone notebook collector also reads this setting.
+function sourceRef (ref = process.env.FEELPP_SOURCE_REF ?? developmentRef) {
+  if (ref !== developmentRef && !/^[0-9a-f]{40}$/.test(ref)) {
+    throw new Error('FEELPP_SOURCE_REF must be develop or a full Feel++ commit SHA')
+  }
+  return ref
+}
+module.exports.sourceRef = sourceRef
 
 // This commit contains the exact CLI text previously published in the archives.
 // Keep it independent of the catalog for the current manual.
 const archivedRef = '11fc3d2e60dc1b39369b4b59e6a83fb9b5c3ae28'
 const commandInclude = /^include::\{uri-github-feelpp-raw\}\/\{feelpp-git-tag\}\/toolboxes\/[\w-]+\/[\w-]+\.adoc\[\]/gm
 
+function archivedManual (name, version) {
+  return name === 'toolboxes-old' ||
+    (['user', 'toolboxes'].includes(name) && ['0.109', '0.110'].includes(version))
+}
+
 function installAttributes () {
   const example = release.examples['solid cantilever']
   const attrs = {
-    'fpp-release': release.release,
-    'fpp-version': release.release.slice(1),
     'fpp-solid-config': example.config,
     'fpp-solid-program': example.program,
     'fpp-solid-noble-options': example.native_options.noble.join(' '),
@@ -41,17 +54,33 @@ function installAttributes () {
 
 module.exports.register = function () {
   this.once('contentAggregated', ({ contentAggregate }) => {
-    const manual = contentAggregate.find(item => item.name === 'user' && item.version === 'latest')
-    if (!manual) return
-    const config = (manual.asciidoc ||= {})
-    Object.assign((config.attributes ||= {}), installAttributes())
+    const sources = {
+      'feelpp-release': release.release,
+      'feelpp-version': release.release.slice(1),
+      'feelpp-git-tag': sourceRef()
+    }
+    for (const manual of contentAggregate) {
+      const { name, version } = manual
+      const archived = archivedManual(name, version)
+      const current = (version === 'latest' && ['user', 'dev', 'mor', 'toolboxes'].includes(name)) ||
+        (!version && ['home', 'math'].includes(name))
+      if (!current && !archived) continue
+      const config = (manual.asciidoc ||= {})
+      const attrs = (config.attributes ||= {})
+      // Preserve the old playbook default for non-CLI includes in the archives.
+      if (archived) {
+        attrs['feelpp-git-tag'] = developmentRef
+        continue
+      }
+      Object.assign(attrs, sources)
+      if (name === 'user') Object.assign(attrs, installAttributes())
+    }
   })
 
   this.once('contentClassified', ({ contentCatalog }) => {
     for (const page of contentCatalog.getPages()) {
       const { component, version } = page.src
-      if (component !== 'toolboxes-old' &&
-          !(['user', 'toolboxes'].includes(component) && ['0.109', '0.110'].includes(version))) continue
+      if (!archivedManual(component, version)) continue
       const source = page.contents.toString()
       const pinned = source.replace(commandInclude, line => line.replace('{feelpp-git-tag}', archivedRef))
       if (pinned !== source) page.contents = Buffer.from(pinned)

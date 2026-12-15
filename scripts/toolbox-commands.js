@@ -2,13 +2,12 @@
 
 const { posix } = require('node:path')
 
-// One entry per Feel++ executable, including the three models in the HDG module.
-// The command page and the old bookmark share the executable's short name.
+// One entry per command page. FSI has distinct executables for the two dimensions.
 const commands = [
   { id: 'coefficientformpdes', module: 'cfpdes', label: 'Coefficient form PDEs' },
   { id: 'electric', module: 'electric', label: 'Electrostatics' },
   { id: 'fluid', module: 'cfd', label: 'Fluid dynamics' },
-  { id: 'fsi', module: 'fsi', label: 'Fluid–structure interaction' },
+  { id: 'fsi', module: 'fsi', label: 'Fluid–structure interaction', executables: ['fsi_2d', 'fsi_3d'] },
   { id: 'hdg_coupledpoisson', module: 'hdg', label: 'HDG coupled Poisson', section: '_coupled_mixed_poisson' },
   { id: 'hdg_elasticity', module: 'hdg', label: 'HDG elasticity', section: '_mixed_elasticity' },
   { id: 'hdg_poisson', module: 'hdg', label: 'HDG Poisson', section: '_mixed_poisson' },
@@ -19,9 +18,10 @@ const commands = [
 ]
 module.exports.commands = commands
 
-function modelEntry ({ id, module, label, section }) {
+function modelEntry ({ id, module, label, section, executables = [id] }) {
   const model = 'manual.adoc' + (section ? '#' + section : '')
-  return `xref:toolboxes:${module}:${model}[${label}]:: xref:toolboxes:${module}:${id}.adoc[\`feelpp_toolbox_${id}\`]`
+  const links = executables.map(name => `xref:toolboxes:${module}:${id}.adoc[\`feelpp_toolbox_${name}\`]`)
+  return `xref:toolboxes:${module}:${model}[${label}]:: ${links.join(' or ')}`
 }
 
 function redirect (alias, target, id) {

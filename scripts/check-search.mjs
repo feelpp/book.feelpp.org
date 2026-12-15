@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { commands } from './toolbox-commands.js'
+import { sourceRef } from './containers/manuals.js'
 
 const site = process.argv[2] || 'build/site'
 const index = join(site, 'pagefind')
@@ -25,10 +26,40 @@ const pages = fragments.map(name => {
   const data = gunzipSync(readFileSync(join(index, 'fragment', name))).toString()
   const prefix = 'pagefind_dcd'
   assert(data.startsWith(prefix), 'Unsupported Pagefind fragment format')
-  const { url, meta } = JSON.parse(data.slice(prefix.length))
-  return { url, title: meta.title }
+  const { url, meta, content } = JSON.parse(data.slice(prefix.length))
+  return { url, title: meta.title, content }
 })
 const read = path => readFileSync(join(site, path), 'utf8')
+const release = JSON.parse(readFileSync(new URL('./containers/release.json', import.meta.url))).release
+const ref = sourceRef()
+const indexed = url => {
+  const page = pages.find(page => page.url === url)
+  assert(page, `Missing Pagefind entry for ${url}`)
+  return page.content
+}
+
+// Check what readers can actually find. A missing remote include can leave an empty code block.
+for (const url of ['/dev/latest/tutorial/index.html', '/user/latest/using/toolboxes/index.html']) {
+  const content = indexed(url)
+  assert(content.includes(`Feel++ ${release.slice(1)}`) && content.includes(ref), `Wrong release or source on ${url}`)
+}
+const compile = indexed('/user/latest/install/compile.html')
+assert(compile.includes(`git clone --branch ${release} `) && compile.includes(`git checkout ${ref}`), 'Wrong source checkout')
+assert.match(indexed('/dev/latest/reference/environment.html'), /laplacianoptions/)
+const nonlinear = indexed('/math/fem/nonlinear.html')
+assert.match(nonlinear, /auto Residual/)
+assert.equal(nonlinear.match(/nlSolve\(/g)?.length, 1, 'Check the end of the residual excerpt in nlda.cpp')
+const python = '/user/latest/python/pyfeelpptoolboxes/index.html'
+assert.match(indexed(python), /def simulate\(toolbox/)
+const implementation = `https://github.com/feelpp/feelpp/blob/${ref}/toolboxes/python/feelpp/toolboxes/core/__init__.py`
+assert(read(python).includes(`href="${implementation}"`), 'Broken link to simulate()')
+assert(read('/user/latest/python/_attachments/pyfeelpptoolboxes/index.ipynb').includes(implementation),
+  'The notebook and the Python manual must link to the same implementation')
+const thermalFin = read('/user/latest/python/_attachments/pyfeelppmor/reducedbasis.ipynb')
+assert(thermalFin.includes(`/feelpp/feelpp/${ref}/mor/cases/thermal-fin/2d/thermal-fin.cfg`), 'Wrong thermal fin revision')
+assert(thermalFin.includes('convertToPetscVec(Fq_[0][0])'), 'The stationary model needs a flat list of load vectors')
+assert.doesNotMatch(thermalFin, /reducedbasis_timeOffline|feature\/pyrb|\.getSolutions(FE)?\(mu, k=/)
+
 const links = path => {
   const article = read(path).match(/<article\b[^>]*>([\s\S]*?)<\/article>/)?.[1]
   assert(article, `Missing article on ${path}`)
@@ -37,7 +68,11 @@ const links = path => {
     return url.pathname + url.hash
   }))
 }
-const guides = ['/user/latest/using/toolboxes/index.html', '/user/latest/install/compile.html'].map(links)
+const guideUrls = ['/user/latest/using/toolboxes/index.html', '/user/latest/install/compile.html']
+for (const url of guideUrls) {
+  assert.match(indexed(url), /feelpp_toolbox_fsi_2d or feelpp_toolbox_fsi_3d/)
+}
+const guides = guideUrls.map(links)
 const userMap = read('sitemap-user.xml')
 const toolboxMap = read('sitemap-toolboxes.xml')
 for (const { id, module, section } of commands) {

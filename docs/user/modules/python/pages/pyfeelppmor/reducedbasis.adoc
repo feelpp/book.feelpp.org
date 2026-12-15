@@ -4,105 +4,62 @@ include::user:ROOT:partial$header-macros.adoc[]
 
 == Import
 
-NOTE: The work has not yet been merged in `develop`. To include the module at current state, you need to checkout the branch https://github.com/feelpp/feelpp/tree/feature/pyrb[`feature/pyrb`].
+For the stationary thermal fin example, use the https://github.com/feelpp/feelpp/blob/{feelpp-git-tag}/mor/python/feelpp/mor/reducedbasis/reducedbasis.py[reduced basis module] from a build with MOR and Python bindings.
+The reduced basis solver also imports NumPy, SciPy, mpi4py, petsc4py and slepc4py.
+Use bindings built for the same MPI, PETSc and SLEPc installation as {feelpp}.
 
-Line to import the module :
-
-[source, python]
+[source,python]
 ----
-import feelpp.mor.reducedbasis.reducedbasis_timeOffline as mor_rb
-----
+from pathlib import Path
 
-NOTE: This import load the module for offline generation, associated to the time-dependent case. For the time-independent case, you can import `feelpp.mor.reducedbasis.reducedbasisOffline` instead.
-
-To set the environment, those module also need to be imported :
-
-[source, python]
-----
-import sys, os
-from feelpp.toolboxes.heat import * # <1>
-import feelpp.toolboxes.core as core # <2>
-from feelpp.operators import mass # <3>
-import feelpp.mor as mor # <4>
 import feelpp.core as fppc
+import feelpp.mor as mor
+import feelpp.mor.reducedbasis.reducedbasis as mor_rb
+import feelpp.toolboxes.core as core
+from feelpp.toolboxes.heat import heat
 ----
-<.> The toolbox heat is used to simulate the heat equation on the case studied.
-<.> The module `core` is used to set the environment.
-<.> The `mass` function is needed to create the mass matrix if we work on a time-dependent case.
-<.> The module `mor` is used to get the functions neededd by the toolbox mor.
-
 
 == Set the environment
 
-[source, python]
+Initialize the environment once.
+The example uses a local repository for results.
+To use the global repository instead, replace `localRepository` with `globalRepository` before running the cell.
+
+[source,python]
 ----
-config = feelpp.localRepository("reducedbasis")
-sys.argv = ["reducedbasis"]
-o = core.toolboxes_options("heat")
-o.add(mor.makeToolboxMorOptions())
-
-e = feelpp.Environment(sys.argv, opts=o, config=config)
+config = fppc.localRepository("reducedbasis")
+opts = core.toolboxes_options("heat")
+opts.add(mor.makeToolboxMorOptions())
+env = fppc.Environment(["reducedbasis"], opts=opts, config=config)
 ----
-
-
-== Set the environment
-
-[source, python]
-----
-config = feelpp.globalRepository("reducedbasis")
-sys.argv = ["reducedbasis"]
-o = core.toolboxes_options("heat")
-o.add(mor.makeToolboxMorOptions())
-
-e = feelpp.Environment(sys.argv, opts=o, config=config)
-----
-
 
 == Set the model
 
-=== Description of the model
-
-In this document, the cases used is `thermal-fin` in 2D, with a stem:[\mathbb{P}_1] discretization and stationnary.
-This model is described in xref:mor:thermalfin:index.adoc[this page].
-
-The usage would be the same for another case.
-
-
-=== Code
-
-Set the parameters nedded to the model :
-
-- `config_file` : path to the cfg file
-- `dim` : the dimension of the case
-- `order` : the order of discretization (`1` for stem:[\mathbb{P}_1], `2` for stem:[\mathbb{P}_2])
-- `time_depedent` : is the case stationnary or transient ? (for now always to `False`)
-- `name` : name of the CRB case
+Use the stationary 2D thermal fin model with first-order elements.
+Save the https://raw.githubusercontent.com/feelpp/feelpp/{feelpp-git-tag}/mor/cases/thermal-fin/2d/fin.geo[geometry file], https://raw.githubusercontent.com/feelpp/feelpp/{feelpp-git-tag}/mor/cases/thermal-fin/2d/thermal-fin.cfg[CFG file] and https://raw.githubusercontent.com/feelpp/feelpp/{feelpp-git-tag}/mor/cases/thermal-fin/2d/thermal-fin.json[JSON file] in the same directory.
+Set `config_file` to the absolute path of the CFG file.
 
 [source,python]
 ----
-config_file = "thermal-fin.cfg"
+config_file = str(Path("thermal-fin.cfg").resolve())
 dim = 2
 order = 1
-
 time_dependent = False
-name = "thermalfin-2d"
 ----
 
-The configuration files for this case are available on github : https://raw.githubusercontent.com/feelpp/feelpp/develop/mor/cases/thermal-fin/2d/fin.geo[geometry file], https://raw.githubusercontent.com/feelpp/feelpp/develop/mor/cases/thermal-fin/2d/thermal-fin.cfg[cfg file], and https://raw.githubusercontent.com/feelpp/feelpp/develop/mor/cases/thermal-fin/2d/thermal-fin.json[json file].
-
-Then, we can create the model :
+Read the configuration and select it for the Heat toolbox.
 
 [source,python]
 ----
-cfg = feelpp.readCfg(config_file)
-feelpp.Environment.setConfigFile(config_file)
+cfg = fppc.readCfg(config_file)
+fppc.Environment.setConfigFile(config_file)
 ----
 
 
 [source,python]
 ----
-model_path = feelpp.Environment.expand(cfg['heat']['filename'])
-j = feelpp.readJson(model_path)
+model_path = fppc.Environment.expand(cfg['heat']['filename'])
+j = fppc.readJson(model_path)
 try:
     j.pop('PostProcess')
 except KeyError as e:
@@ -114,13 +71,13 @@ Now we load the crb parameters, the path has to be set as the option `toolboxmor
 
 [source,python]
 ----
-crb_model_file = feelpp.Environment.expand(cfg['toolboxmor']['filename'])
+crb_model_file = fppc.Environment.expand(cfg['toolboxmor']['filename'])
 crb_model_file
 ----
 
 [source,python]
 ----
-crb_model_properties = mor.CRBModelProperties(worldComm=feelpp.Environment.worldCommPtr())
+crb_model_properties = mor.CRBModelProperties(worldComm=fppc.Environment.worldCommPtr())
 crb_model_properties.setup(crb_model_file)
 crb_model_outputs = crb_model_properties.outputs()
 
@@ -151,7 +108,7 @@ default_parameter = modelParameters.toParameterValues()
 
 [source, python]
 ----
-model = mor.toolboxmor(name=name, dim=dim, time_dependent=time_dependent)
+model = mor.toolboxmor(dim=dim, time_dependent=time_dependent)
 model.setFunctionSpaces( Vh=heatBox.spaceTemperature() )
 
 def assembleDEIM(mu):
@@ -214,8 +171,8 @@ Information about the parameter space stem:[D^\mu]
 ----
 Dmu = model.parameterSpace()
 print(Dmu.parameterNames())
-print(Dmu.mumin())
-print(Dmu.mumax())
+print(Dmu.min())
+print(Dmu.max())
 ----
 
 [%collapsible.result]
@@ -231,7 +188,7 @@ print(Dmu.mumax())
 [source, python]
 ----
 mubar = Dmu.element(True, False)
-mubar.setParameters(default_parameter)
+mubar.setParameters({key: default_parameter[key] for key in Dmu.parameterNames()})
 print("mubar =")
 mubar.view()
 ----
@@ -249,40 +206,21 @@ k_4	0.1
 ----
 ====
 
-Get affine decomposition stem:[A(\mu) = \displaystyle\sum_q \beta^q_A(\mu) A^q], stem:[F(\mu)=\displaystyle\sum_p \beta_F^p(\mu) F^(\mu)].
-To use the matrices and vector in the class, we need to convert themn to `petsc4py` objects, using the functions `convertToPetscMat` and `convertToPetscVec`.
+The stationary model returns the affine terms for the operator and the outputs.
+Use the first group of right-hand side vectors for the compliant output, as in the https://github.com/feelpp/feelpp/blob/{feelpp-git-tag}/mor/python/tests/test_reducedbasis.py[thermal fin test].
 
-[source, python]
+[source,python]
 ----
-affineDecomposition = model.getAffineDecomposition()
-Aq_ = affineDecomposition[0]
-Fq_ = affineDecomposition[1]
-
+Aq_, Fq_ = model.getAffineDecomposition()
 Aq = mor_rb.convertToPetscMat(Aq_[0])
-Fq = []
-for f in Fq_:
-    Fq.append(mor_rb.convertToPetscVec(f[0]))
-
-print("Aq", Aq)
-print("Fq", Fq)
+Fq = mor_rb.convertToPetscVec(Fq_[0][0])
 ----
-
-
-[%collapsible.result]
-.Results
-====
-----
-Aq [<petsc4py.PETSc.Mat object at 0x7f5f693abba0>, <petsc4py.PETSc.Mat object at 0x7f5f7000d210>, <petsc4py.PETSc.Mat object at 0x7f5f693fd3f0>, <petsc4py.PETSc.Mat object at 0x7f5f693fd3a0>, <petsc4py.PETSc.Mat object at 0x7f5f693fd210>, <petsc4py.PETSc.Mat object at 0x7f5f693fd260>]
-Fq [[<petsc4py.PETSc.Vec object at 0x7f5f693fd350>], [<petsc4py.PETSc.Vec object at 0x7f5f693fd2b0>], [<petsc4py.PETSc.Vec object at 0x7f5f693fd1c0>]]
-----
-====
 
 Now we create the object `reduced_basis`.
 
 [source, python]
 ----
-rb = mor_rb.reducedbasisOffline(Aq=Aq, Fq=Fq, model=model, mubar=mubar,
-                output_names=output_names, use_dual_norm=False)
+rb = mor_rb.reducedbasisOffline(Aq=Aq, Fq=Fq, model=model, mubar=mubar)
 ----
 
 [%collapsible.result]
@@ -304,7 +242,7 @@ Generation of the basis, using the greedy algorithm.
 ----
 Ntrain = 1000
 s = Dmu.sampling()
-s.sampling(Ntrain, "random")
+s.sample(Ntrain, "random")
 Xi_train = s.getVector()
 ----
 
@@ -361,35 +299,15 @@ k_4	3.47058
 ----
 ====
 
-The function `getSolutions` returns the solutions of the model and the reduced model, the parameter `k` gives the index of the output wanted, `-1` standing for the compliant output.
+Evaluate the reduced solution and the finite element solution at the same parameter.
+Both calls return a solution vector and the compliant output.
+Compare the two scalar outputs, since the solution vectors belong to different spaces.
 
-[source, python]
+[source,python]
 ----
-rb.getSolutions(mu, k=0)
-----
-
-[%collapsible.result]
-.Results
-====
-----
-(array([1.75329542e-03, 8.16719018e-10]), 3.2730508127626815e-06)
-----
-====
-
-We can compare it to the finite element solution :
-
-[source, python]
-----
-rb.getSolutionsFE(mu, k=0)
+u_N, s_N = rb.getSolutions(mu)
+u, s = rb.getSolutionsFE(mu)
+print(abs(s_N - s))
 ----
 
-[%collapsible.result]
-.Results
-====
-----
-(<petsc4py.PETSc.Vec at 0x7f5f3d97eac0>, 3.273050812763351e-06)
-----
-====
-
-The two functions `getSolutions` (resp. `getSolutionsFE`) return the solution stem:[u_N(\mu)] (resp. stem:[u(\mu)]) and the value of the output stem:[s_N^k(\mu)] (res. stem:[s^k(\mu)]).
 See xref:pyfeelppmor/parameters.adoc[the dedicated page] for the API of `ParameterSpaceElement`.
