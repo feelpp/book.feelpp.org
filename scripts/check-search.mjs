@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { gunzipSync } from 'node:zlib'
+import { commands } from './toolbox-commands.js'
 
 const site = process.argv[2] || 'build/site'
 const index = join(site, 'pagefind')
@@ -17,6 +19,55 @@ for (const folder of ['filter', 'index']) {
 
 const fragments = readdirSync(join(index, 'fragment')).filter(name => name.endsWith('.pf_fragment'))
 assert.equal(fragments.length, english.page_count, 'Incomplete Pagefind page fragments')
+
+// Inspect what Pagefind actually indexed, including builds with archived editions.
+const pages = fragments.map(name => {
+  const data = gunzipSync(readFileSync(join(index, 'fragment', name))).toString()
+  const prefix = 'pagefind_dcd'
+  assert(data.startsWith(prefix), 'Unsupported Pagefind fragment format')
+  const { url, meta } = JSON.parse(data.slice(prefix.length))
+  return { url, title: meta.title }
+})
+const read = path => readFileSync(join(site, path), 'utf8')
+const links = path => {
+  const article = read(path).match(/<article\b[^>]*>([\s\S]*?)<\/article>/)?.[1]
+  assert(article, `Missing article on ${path}`)
+  return new Set(Array.from(article.matchAll(/<a [^>]*href="([^"]+\.html(?:#[^"]*)?)"/g), match => {
+    const url = new URL(match[1], `https://docs.feelpp.org${path}`)
+    return url.pathname + url.hash
+  }))
+}
+const guides = ['/user/latest/using/toolboxes/index.html', '/user/latest/install/compile.html'].map(links)
+const userMap = read('sitemap-user.xml')
+const toolboxMap = read('sitemap-toolboxes.xml')
+for (const { id, module, section } of commands) {
+  const command = `/toolboxes/latest/${module}/${id}.html`
+  const bookmark = `/user/latest/using/toolboxes/${id}.html`
+  const manual = `/toolboxes/latest/${module}/manual.html` + (section ? '#' + section : '')
+  for (const guide of guides) {
+    assert(guide.has(command) && guide.has(manual) && !guide.has(bookmark), `Wrong guide links for ${id}`)
+  }
+  assert(links(command).has(manual), `Missing model manual link on ${command}`)
+  const matches = pages.filter(page => page.url === command)
+  assert.equal(matches.length, 1, `Expected one Pagefind entry for ${command}`)
+  assert.match(matches[0].title, /Command Reference$/, `Untitled command: ${id}`)
+  assert(!pages.some(page => page.url === bookmark), `Indexed redirect: ${bookmark}`)
+  assert(toolboxMap.includes(command) && !userMap.includes(bookmark), `Incorrect sitemap for ${id}`)
+
+  const redirect = read(bookmark)
+  assert(redirect.includes('content="noindex"'), `Indexable redirect: ${bookmark}`)
+  assert.match(redirect, /location\.replace\(.*location\.search.*location\.hash\)/, bookmark)
+  const fallback = redirect.match(/<a [^>]*href="([^"]+)"/)?.[1]
+  assert(fallback && new URL(fallback, `https://docs.feelpp.org${bookmark}`).pathname === command,
+    `Missing fallback link to ${command}`)
+
+  const html = read(command)
+  assert(!/:manmanual:|:man-linkstyle:/.test(html), `Unprocessed manual header in ${command}`)
+  for (const anchor of ['preamble', `_feelpp_toolbox_${id}1`, '_name', '_synopsis', '_description',
+    '_options', '_examples', '_resources', '_see_also', '_copying']) {
+    assert(html.includes(`id="${anchor}"`), `Missing bookmark: ${command}#${anchor}`)
+  }
+}
 
 for (const [page, root] of [['home/index.html', '..'], ['user/latest/cpp/laplacian.html', '../../..']]) {
   const html = readFileSync(join(site, page), 'utf8')
