@@ -216,6 +216,7 @@ class Installation(unittest.TestCase):
         original = path.read_text()
         for before, after in [
             ('id="list-output"', 'id="old-list"'),
+            ("fpp run fluid cfd3-start", "fpp run fluid cfd3"),
             ("[y/N]", "[Y/n]"),
             ("image download needed", "image ready"),
             ("docker run --rm --pull=never", "docker run --rm --pull=always"),
