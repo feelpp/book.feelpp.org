@@ -319,494 +319,105 @@ Gitter forum</a>. New contributors are always welcome!</p>
 </div>
 <div class="imageblock related thumb right">
 <div class="content">
-<img src="../_images/clusters/atlas.jpg" alt="atlas">
+<img src="../_images/clusters/atlas.jpg" alt="Atlas cluster">
 </div>
 </div>
 <div class="paragraph">
-<p>The proper ressources cluster of the
-<a href="http://irma.math.unistra.fr/">Research Institute Advanced Mathematics (IRMA - UMR7501)</a>.</p>
+<p>Use this guide to prepare a small Feel++ job on Atlas.
+The available modules, partitions and permitted runtimes depend on the cluster configuration.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
 <h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>1. Prerequisites</h2>
 <div class="sectionbody">
-<div class="ulist">
-<ul>
-<li>
-<p>You have to own an account on the machine. External user can ask for an account
-if they are related to an institute research project.</p>
-</li>
-<li>
-<p>To learn how to use the cluster, we recommend reading the
-<a href="https://gitlab.math.unistra.fr/atlas/cluster-doc/wikis/home">official documentation</a></p>
-</li>
-<li>
-<p>To use differents libraries version that match your need, the cluster uses <a href="http://modules.sourceforge.net/">environment modules</a>
-You should familiarize first to know how to load specific softwares.</p>
-</li>
-<li>
-<p>The cluster use <a href="https://slurm.schedmd.com/quickstart.html">slurm</a> job supervisor.
-You should be familiar with job creation and job submission before going further.</p>
-</li>
-</ul>
-</div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-tip" title="Tip"></i>
-</td>
-<td class="content">
-We provide on the cluster Feel++ profile modules which loads all Feel++ dependencies
-and that are guaranty to works!
-you can type <code>module avail 2&gt;&amp;1 | grep profile</code> to list all profiles.
-</td>
-</tr>
-</table>
+<div class="paragraph">
+<p>You need a cluster account and a writable directory visible from the compute nodes.
+Check the <a href="https://gitlab.math.unistra.fr/atlas/cluster-doc/wikis/home">Atlas documentation</a> for access, allocations, quotas and data retention.
+Use the <a href="../../user/latest/install/start.html" class="xref page">first simulation guide</a> to install the <code>fpp</code> launcher in your user environment.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_atlas_feel_configuration"><a class="anchor" href="#_atlas_feel_configuration"></a>2. Atlas Feel++ configuration</h2>
+<h2 id="_atlas_feel_configuration"><a class="anchor" href="#_atlas_feel_configuration"></a>2. Check the environment</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The cluster mount points with different filesystems with more or less fast read/write
-operations.</p>
-</div>
-<table class="tableblock frame-ends grid-all stretch">
-<caption class="title">Table 1. Atlas main mount points</caption>
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Mountpoint</th>
-<th class="tableblock halign-left valign-top">Description</th>
-<th class="tableblock halign-left valign-top">Usage</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">/data/,</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Normal I/O operations (Hard Drive),</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Store your computed data</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">/ssd/,</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Fast I/O operations (Solid state drives),</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Compute</p></td>
-</tr>
-</tbody>
-<tfoot>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">/home/,</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Slow I/O operations (NFS file system),</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Network stored data (documents)</p></td>
-</tr>
-</tfoot>
-</table>
-<div class="admonitionblock important">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-important" title="Important"></i>
-</td>
-<td class="content">
-<code>/ssd</code>, <code>/scratch</code>, and <code>/data/scratch</code> and more generally
-"scratch" named directories are not backup!
-</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>Set the <strong>FEELPP_WORKDIR</strong> environment variable to the working directory path.
-By default, this variable point to</p>
+<p>On the login node, inspect the available modules and scheduler clients.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">export FEELPP_WORKDIR=/ssd/${USER}/feel</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">module avail
+command -v srun
+command -v sbatch
+fpp info</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>If your application generate an high amount of data, you should use <code>/data/scratch/{USER}/feel</code> instead.</p>
-</div>
-<div class="admonitionblock important">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-important" title="Important"></i>
-</td>
-<td class="content">
-For heavy computations, please consider using one or several cluster computing nodes.
-See <a href="https://gitlab.math.unistra.fr/atlas/cluster-doc/wikis/slurm">the official documentation</a>
-for more information.
-</td>
-</tr>
-</table>
+<p>If your site provides a Feel++ or Apptainer module, load the version recommended by the administrators and repeat <code>fpp info</code>.
+The launcher reports what it finds in the current shell.
+Check the same environment in your allocation before running a simulation.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_atlas_feel_usage"><a class="anchor" href="#_atlas_feel_usage"></a>3. Atlas Feel++ usage</h2>
+<h2 id="_atlas_feel_usage"><a class="anchor" href="#_atlas_feel_usage"></a>3. Run a simulation</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>In this section, we will learn basic usage of Feel++ on the cluster.</p>
-</div>
-<div class="paragraph">
-<p>There are three main methods to use Feel++ on Atlas cluster.
-from the simplest to the hardest:</p>
-</div>
-<div class="olist arabic">
-<ol class="arabic">
-<li>
-<p><a href="#singularity">Using <strong>Feel++ containers</strong></a>,</p>
-</li>
-<li>
-<p><a href="#compile_app">Compiling a <strong>Feel++ application only</strong></a>,</p>
-</li>
-<li>
-<p><a href="#compile_all">Compiling the <strong>Feel++ library</strong></a>.</p>
-</li>
-</ol>
-</div>
-<div class="paragraph">
-<p>For the second methods <strong>2.</strong>, a module is used for the Feel++ library,
-you do not need to recompile Feel++ from the sources.
-The next subsections details how to prepare the cluster environment to use
-these three methods.</p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-You should also consult the
-<a href="../../user/latest/install/index.html" class="xref page">Feel++ installation</a> documentation
-(<a href="../../user/latest/install/containers.html" class="xref page">1.</a>,
-<a href="../../user/latest/install/sources.html" class="xref page">2.</a> and
-<a href="../../user/latest/install/sources.html" class="xref page">3.</a>) before going further.
-</td>
-</tr>
-</table>
+<p>Choose a working directory on a shared filesystem.
+The cantilever example uses <code>./feelppdb/toolboxes/solid/cantilever</code> by default.
+Use <code>--output</code> with a fresh path for each additional run.</p>
 </div>
 <div class="sect2">
-<h3 id="_using_feel_containers_on_atlas"><a class="anchor" href="#_using_feel_containers_on_atlas"></a>3.1. Using Feel++ containers on Atlas</h3>
+<h3 id="_using_feel_containers_on_atlas"><a class="anchor" href="#_using_feel_containers_on_atlas"></a>3.1. Containers on Atlas</h3>
 <div class="sect3">
-<h4 id="singularity"><a class="anchor" href="#singularity"></a>3.1.1. Singularity (recommended)</h4>
+<h4 id="singularity"><a class="anchor" href="#singularity"></a>3.1.1. Apptainer</h4>
 <div class="paragraph">
-<p>Singularity is the recommended method for Feel++ containers.
-Singularity is installed by default on the cluster.
-To retrieve the current version of the singularity software, just type
-<code>singularity --version</code></p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-<div class="paragraph">
-<p>For singularity container compatibility reason, you might want to use
-an older or newer version of singularity. Different versions are available
-via modules. To retrieve all available modules</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">module av 2&gt;&amp;1 | grep singularity</code></pre>
-</div>
-</div>
-</td>
-</tr>
-</table>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-<div class="paragraph">
-<p>To get informations about a container (for example which singularity version
-was used to build the container), just type</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">singularity inspect &lt;container_name&gt;</code></pre>
-</div>
-</div>
-</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>First of all, download a Feel++ singularity image from our official
-<a href="https://girder.math.unistra.fr/<mark>collection/5a293e32b0e9571d65b9ec50/folder/5a4fa90ab0e9571f842931e5">data management tool</a>
-on the cluster. To download from the command line directly, you can use the <a href="https://girder.math.unistra.fr/api/v1</mark>!/file/file_download">girder webAPI</a> using
-the file identifier (ID).</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">curl -o feelpp-toolboxes-latest.simg https://girder.math.unistra.fr/api/v1/item/5b299c97b0e9570499f67169/download</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Finally, run a shell inside the image</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">singularity shell -B ${FEELPP_WORKDIR}:/feel feelpp-toolboxes.simg</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>You are now in the container, you should have the bash prompt looking like this:</p>
-</div>
-<div class="imageblock text-center">
-<div class="content">
-<img src="../_images/shell/singularity/singularity-prompt1.png" alt="singularity prompt1">
-</div>
-</div>
-<div class="admonitionblock important">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-important" title="Important"></i>
-</td>
-<td class="content">
-Since singularity 2.4.0, images are immutables, thus can&#8217;t be edited.
-The option <strong>-B</strong> is used to mount a directory from the host inside the container. By
-default, singularity shares home directory from the host.
-</td>
-</tr>
-</table>
+<p>Check that Apptainer is available on the compute nodes.
+See the <a href="../../user/latest/install/containers.html" class="xref page">container guide</a> for images and the <a href="../../user/latest/install/start.html" class="xref page">launcher guide</a> for the first download.
+Follow local transfer rules if compute nodes have no network access.</p>
 </div>
 <div class="sect4">
-<h5 id="_job_slurm_with_feel_singularity_containers"><a class="anchor" href="#_job_slurm_with_feel_singularity_containers"></a>Job slurm with Feel++ singularity containers</h5>
-<div class="paragraph">
-<p>An example of slurm batch script using singularity.</p>
-</div>
-<div class="listingblock">
-<div class="title">myjob.slurm</div>
+<h5 id="_job_slurm_with_feel_singularity_containers"><a class="anchor" href="#_job_slurm_with_feel_singularity_containers"></a>Preview a Slurm batch job</h5>
+<div id="atlas-apptainer" class="listingblock wrap">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">#! /bin/bash
-#SBATCH -p public
-#SBATCH --export=ALL
-#SBATCH -n 8
-#SBATCH -N 1
-#SBATCH -t 00:30:00
-#SBATCH -D /data/scratch/${USER}/slurm
-#SBATCH -o slurm.%j.%N.out
-#SBATCH -e slurm.%j.%N.err
-#SBATCH -v
-
-source /etc/profile.d/modules.sh
-
-mpirun --bind-to core \
-    singularity exec \
-    -B ${FEELPP_WORKDIR}/feel:/feel \
-    feelpp-toolboxes \
-    /usr/local/bin/feelpp_qs_laplacian_2d \
-    --config-file=/usr/local/share/feelpp/testcases/quickstart/laplacian/feelpp2d/feelpp2d.cfg</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run solid cantilever --runtime apptainer --slurm sbatch --dry-run</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>To send the job, just run the command</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sbatch myjob.slurm</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>To view your job</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">squeue -u ${USER}</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>For more info about slurm, consult <a href="https://gitlab.math.unistra.fr/atlas/cluster-doc/wikis/slurm">atlas wiki slurm</a>
-or <a href="https://slurm.schedmd.com/quickstart.html">official slurm documentation</a>.</p>
+<p>Check the generated job, its resource requests and its paths.
+Remove <code>--dry-run</code> only when the image is accessible and you are ready to submit.
+Use the job identifier returned by Slurm to track the run.</p>
 </div>
 </div>
 </div>
 <div class="sect3">
 <h4 id="docker"><a class="anchor" href="#docker"></a>3.1.2. Docker</h4>
-<div class="admonitionblock important">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-important" title="Important"></i>
-</td>
-<td class="content">
-Due to security issues, only whitelisted users can have access to it.
-Please contact atlas admins if docker is required.
-</td>
-</tr>
-</table>
+<div class="paragraph">
+<p>Use <a href="../../user/latest/using/docker.html" class="xref page">Docker on a workstation</a> to try the case locally.
+On Atlas, use a runtime explicitly permitted by the site.</p>
 </div>
 </div>
 </div>
 <div class="sect2">
-<h3 id="compile_app"><a class="anchor" href="#compile_app"></a>3.2. Feel++ via modules</h3>
+<h3 id="compile_app"><a class="anchor" href="#compile_app"></a>3.2. Native Feel++ modules</h3>
 <div class="paragraph">
-<p>This section details an easy way to try a native installed version of Feel++.
-Several modules are proposed for compiled version of the Feel++ library
-, the toolboxes or the quickstart.</p>
+<p>For an allocation with the matching native solver and case data, preview the command below.</p>
 </div>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 2. Feel++ compiled component modules (2018/04)</caption>
-<colgroup>
-<col style="width: 100%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">feelpp-lib/develop_gcc830_openmpi402</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">feelpp-quickstart/develop_gcc830_openmpi402</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">feelpp-toolboxes/develop_gcc830_openmpi402</p></td>
-</tr>
-</tbody>
-</table>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-Please find all current available modules using
-<code>module av 2&gt;&amp;1 | grep "feelpp-*"</code>
-</td>
-</tr>
-</table>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Load the Feel++ library via the module.</p>
-</li>
-</ul>
-</div>
-<div class="listingblock">
+<div id="atlas-native" class="listingblock wrap">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">module load feelpp-lib/develop_gcc830_openmpi402</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run solid cantilever --runtime native --slurm --dry-run</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Feel++ is now available in the system</p>
-</div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-tip" title="Tip"></i>
-</td>
-<td class="content">
-the module set the environment variable <strong>FEELPP_DIR</strong> for the path to the Feel++ installation
-<code>echo ${FEELPP_DIR}</code>.
-</td>
-</tr>
-</table>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Load a Feel++ profile to have access to all Feel++ requirements for compiling
-your application.</p>
-</li>
-</ul>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">module load feelpp.profile_gcc640_openmpi1107</code></pre>
-</div>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-The profile should be the same used for the feel++ module to avoid
-mismatch setup for the compilation
-</td>
-</tr>
-</table>
-</div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-tip" title="Tip"></i>
-</td>
-<td class="content">
-From here you can go to Quickstart section.
-</td>
-</tr>
-</table>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Place yourself in a directory and create a cmake file named
-<code>CMakeLists.txt</code> containing the following code.</p>
-</li>
-</ul>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-cmake hljs" data-lang="cmake">cmake_minimum_required(VERSION 2.8)
-
-find_package(Feel++
-  PATHS $ENV{FEELPP_DIR}/share/feel/cmake/modules
-  /usr/share/feel/cmake/modules
-  /usr/local/share/feel/cmake/modules
-  /opt/share/feel/cmake/modules
-  )
-if(NOT FEELPP_FOUND)
-  message(FATAL_ERROR "Feel++ was not found on your system. Make sure to install it and specify the FEELPP_DIR to reference the installation directory.")
-endif()
-
-feelpp_add_application(youApplication SRCS yourCode.cpp)</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>This file describes to cmake how to find the Feel++ library in the given directories.
-By default, cmake will search in the system default path.</p>
-</div>
-<div class="olist arabic">
-<ol class="arabic">
-<li>
-<p>Create a C++ file named <code>yourCode.cpp</code>  where you will write your first Feel++ code.</p>
-</li>
-<li>
-<p>Generate the Makefiles with cmake or using the configure script.
-<code>/path/to/feelpp-sources/configure</code></p>
-</li>
-<li>
-<p>Compile you Feel++ application <code>make</code></p>
-</li>
-</ol>
+<p>Verify that the executable, configuration file and output directory are visible from the allocation.
+Run without <code>--dry-run</code> inside the allocation.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="compile_all"><a class="anchor" href="#compile_all"></a>3.3. Feel++ from scratch</h3>
+<h3 id="compile_all"><a class="anchor" href="#compile_all"></a>3.3. Build from source</h3>
 <div class="paragraph">
-<p>To compile Feel++ from scratch, just load a Feel++ profile module
-and follow the user manual
-<a href="../../user/latest/install/sources.html" class="xref page">install Feel++ from sources</a>.</p>
+<p>If you need to build the solver, follow the <a href="../../user/latest/install/compile.html" class="xref page">build instructions</a> with the compiler and MPI implementation supplied by the site.
+Use the resources allocated for builds.</p>
 </div>
 </div>
 </div>
@@ -815,135 +426,36 @@ and follow the user manual
 <h2 id="_post_processing"><a class="anchor" href="#_post_processing"></a>4. Post-processing</h2>
 <div class="sectionbody">
 <div class="sect2">
-<h3 id="_paraview"><a class="anchor" href="#_paraview"></a>4.1. Paraview</h3>
+<h3 id="_paraview"><a class="anchor" href="#_paraview"></a>4.1. ParaView</h3>
 <div class="sect3">
 <h4 id="_downloading_the_data"><a class="anchor" href="#_downloading_the_data"></a>4.1.1. Downloading the data</h4>
 <div class="paragraph">
-<p>You can retrieve your data on you local machine using rsync.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">paraview</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>and open the <code>.case</code> file</p>
+<p>Copy the whole export directory to your workstation, including the files referenced by the dataset.
+For the default single-process cantilever run, open the dataset in <code>np_1/solid.exports</code>.
+Keep the input files and the job log with the exported data.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="pvserver"><a class="anchor" href="#pvserver"></a>4.1.2. Distant connection (pvserver)</h4>
+<h4 id="pvserver"><a class="anchor" href="#pvserver"></a>4.1.2. Remote visualization</h4>
 <div class="paragraph">
-<p>Open a terminal and connect to atlas server. The paraview
-Run the paraview server</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">module load paraview/5.1.0
-pvserver</code></pre>
-</div>
-</div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-tip" title="Tip"></i>
-</td>
-<td class="content">
-use <code>pvserver --multi-clients</code> to connect with several users at the same
-time! See <code>pvserver --help</code> for all options.
-</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>On you machine, run paraview and connect to the server
-<code>[file]&#8594;[connect]</code>.
-A should pop out. Configure the server
-with the given address displayed in the terminal
-where you run <code>pvserver</code>. It should looks like <code>cs://irma-atlas:11111</code>.</p>
-</div>
-<div class="admonitionblock important">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-important" title="Important"></i>
-</td>
-<td class="content">
-Paraview and pvserver must be the same version!
-</td>
-</tr>
-</table>
+<p>Check whether the site provides a ParaView server and a supported connection method.
+Use matching client and server versions and follow the cluster instructions for scheduling the server.</p>
 </div>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_containers"><a class="anchor" href="#_containers"></a>4.2. Containers</h3>
 <div class="sect3">
-<h4 id="postprocessdocker"><a class="anchor" href="#postprocessdocker"></a>4.2.1. Docker containers</h4>
+<h4 id="postprocessdocker"><a class="anchor" href="#postprocessdocker"></a>4.2.1. Process results locally</h4>
 <div class="paragraph">
-<p>Feel++ provides paraview directly in the docker image.
-First, you have to run a new container on atlas.
-Don&#8217;t forget to mount the volume <code>/feel</code> for Feel++ applications.
-We have to add an option to use the same network than irma-atlas
-<code>--network=host</code></p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">docker run --rm -it --network=host -v ${HOME}/feel:/feel feelpp/feelpp-toolboxes:develop-ubuntu-16.10</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Then you can proceed with paraview server <code>pvserver</code> like in <a href="#pvserver">Distant connection (pvserver)</a>
-section.</p>
+<p>When using a container locally, mount the exported directory so that the visualization program can read all the data files.
+Keep generated figures on a writable host mount.</p>
 </div>
 <div class="sect4">
-<h5 id="insitudocker"><a class="anchor" href="#insitudocker"></a>Distant connection (In-situ)</h5>
+<h5 id="insitudocker"><a class="anchor" href="#insitudocker"></a>In situ visualization</h5>
 <div class="paragraph">
-<p>Feel++ is compatible with insitu thanks to <a href="http://www.paraview.org/in-situ/">kitware catalyst</a>.
-First be sure to follow previous steps <a href="#postprocessdocker">Docker containers</a> to run a docker container.</p>
-</div>
-<div class="paragraph">
-<p>In the container, start a paraview server in the background.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">pvserver &amp;</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Keep in mind the printed address.</p>
-</div>
-<div class="paragraph">
-<p>On you machine, run paraview and connect to this server like explained in section
-<a href="#pvserver">Distant connection (pvserver)</a>.
-Connect to catalyst via paraview menu <code>[catalyst]&#8594;[connect]</code>. A prompt message
-should inform you that paraview accept catalyst connections.
-Set catalyst to pause <code>[catalyst]&#8594;[pause]</code> in the menu before launching a Feel++
-application.</p>
-</div>
-<div class="paragraph">
-<p>Now in the container, chose an application you wish to execute. For example,
-let&#8217;s take <code>~/Testcases/FSI/wavepressure2d</code> Run your application with insitu
-options.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">mpirun -np 8 feelpp_toolbox_fsi_2d --config-file wavepressure2d.cfg --exporter.format=vtk --exporter.vtk.insitu.enable=1</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>The simulation will stop after the initialisation step waiting for you to
-resume catalyst.</p>
-</div>
-<div class="paragraph">
-<p>Click on the icon to expand the object, then click on the "eye" icon to make the
-object visible.</p>
-</div>
-<div class="paragraph">
-<p>At this time, you can add all filters as usual for post-processing.</p>
-</div>
-<div class="paragraph">
-<p>Once you&#8217;re ready, resume catalyst <code>[catalyst]&#8594;[continue]</code></p>
+<p>In situ processing requires a compatible solver build and visualization pipeline.
+Confirm their availability with the site before requesting resources.</p>
 </div>
 </div>
 </div>

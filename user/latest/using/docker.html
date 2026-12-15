@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Quick Start with Docker :: Feel++ Docs</title>
+    <title>Run Feel++ with Docker :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/user/latest/using/docker.html">
     <link rel="prev" href="index.html">
     <link rel="next" href="expr.html">
@@ -598,178 +598,90 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Quick Start with Docker</h1>
+<h1 class="page">Run Feel++ with Docker</h1>
 <div class="sect1">
-<h2 id="installation"><a class="anchor" href="#installation"></a>1. Installation Quick Start</h2>
+<h2 id="installation"><a class="anchor" href="#installation"></a>1. Before you start</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Using Feel++ inside Docker is the recommended and fastest way to use Feel++.</p>
-</div>
-<div class="paragraph">
-<p>We strongly encourage you to follow the <a href="../install/containers.html#_docker" class="xref page">Docker installation steps</a> if you begin with Feel++ in particular as an end-user.</p>
+<p>Use a Linux x86-64 machine with Docker running.
+For the first example, <a href="../install/start.html" class="xref page">install the fpp launcher</a> and run <code>fpp info</code>.
+For direct Docker commands, see <a href="../install/start.html#manual" class="xref page">Run without the launcher</a> or try the Laplacian below.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="usage"><a class="anchor" href="#usage"></a>2. Usage Quick Start</h2>
+<h2 id="usage"><a class="anchor" href="#usage"></a>2. Run the Solid cantilever</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Start the main Feel++ Docker container feelpp/feelpp-toolboxes` as follows</p>
+<p>Open a terminal in a directory where you can write files.</p>
 </div>
-<div class="listingblock">
-<div class="title">Command line to start the docker container</div>
+<div id="docker-solid" class="listingblock wrap">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">$ docker run -it --rm -e LOCAL_USER_ID=`id -u $USER`  -v $HOME/feel:/feel feelpp/feelpp-toolboxes</code></pre>
-</div>
-</div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-tip" title="Tip"></i>
-</td>
-<td class="content">
-simply copy-paste the command line in your terminal to start the <code>feelpp/feelpp-toolboxes</code> container.
-</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>Here are some explanations about the different parts in the command line</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">$ docker <i class="conum" data-value="1"></i><b>(1)</b>
-  run <i class="conum" data-value="2"></i><b>(2)</b>
-  -it <i class="conum" data-value="3"></i><b>(3)</b>
-  --rm <i class="conum" data-value="4"></i><b>(4)</b>
-  -e LOCAL_USER_ID=`id -u`<i class="conum" data-value="5"></i><b>(5)</b>
-  -v $HOME/feel:/feel <i class="conum" data-value="6"></i><b>(6)</b>
-  feelpp/feelpp-toolboxes <i class="conum" data-value="7"></i><b>(7)</b></code></pre>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td><code>docker</code> is the application that allows to create and execute Containers</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td><code>run</code> allows to execute the image <code>feelpp/feelpp-toolboxes</code></td>
-</tr>
-<tr>
-<td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>the option <code>-it</code> runs Docker in interactive mode;</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="4"></i><b>4</b></td>
-<td>the option <code>--rm</code> makes sure that the container is deleted after the user exits Docker</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="5"></i><b>5</b></td>
-<td>we need to pass your user id to Docker so that the data you generate from Docker belongs to you;</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="6"></i><b>6</b></td>
-<td>maps the directory <code>$HOME/feel</code> on your host to <code>/feel</code> in Docker, Feel++ write in <code>/feel</code> the results of the simulations. Passing your id, <em>i.e</em> <code>LOCAL_USER_ID</code>, allows to ensure that the generated data on Feel++ belongs to you on your host system;</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="7"></i><b>7</b></td>
-<td>execute the image <code>feelpp/feelpp-toolboxes</code> and create the associated container .</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>Then run <em>e.g.</em> the <a href="https://github.com/feelpp/feelpp/blob/develop/feelpp/quickstart/laplacian/qs_laplacian.cpp">Quickstart Laplacian</a> that solves the Laplacian problem in <a href="#lap-seq">Running the quickstart Laplacian in sequential</a> or in <a href="#lap-par">Quickstart Laplacian on 4 cores in parallel</a>.</p>
-</div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-tip" title="Tip"></i>
-</td>
-<td class="content">
-Several testcases (configuration files) have been installed in <code>/feel/testcases</code> (in Docker container) or <code>$HOME/feel/testcases</code> once you have executed the command line above.
-</td>
-</tr>
-</table>
-</div>
-<div id="lap-seq" class="listingblock">
-<div class="title">Running the quickstart Laplacian in sequential</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">$ feelpp_qs_laplacian_2d --config-file /feel/testcases/quickstart/laplacian/feelpp2d/feelpp2d.cfg</code></pre>
-</div>
-</div>
-<div id="lap-seq-explanations" class="listingblock">
-<div class="title">Explanations about running the quickstart Laplacian in sequential</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">&gt; feelpp_qs_laplacian_2d <i class="conum" data-value="1"></i><b>(1)</b>
---config-file /feel/testcases/quickstart/laplacian/feelpp2d/feelpp2d.cfg<i class="conum" data-value="2"></i><b>(2)</b></code></pre>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>executable to run</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>configuration file (text) to setup the problem : mesh, material properties and boundary conditions</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>The results are stored in Docker in</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre>/feel/qs_laplacian/feelpp2d/np_1/exports/ensightgold/qs_laplacian/</pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run solid cantilever --runtime docker</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>and on your computer</p>
+<p>The first run asks before downloading the image.
+Open <code>./feelppdb/toolboxes/solid/cantilever/np_1/solid.exports/</code> on the host to inspect the results.
+The files remain there after Docker removes the container.</p>
 </div>
-<div class="listingblock">
+<div class="paragraph">
+<p>To see the Docker command without running the solver, add <code>--dry-run</code>.
+For a second calculation, use a fresh directory, for example <code>--output ./second-run</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="lap-seq"><a class="anchor" href="#lap-seq"></a>3. Solve the Laplacian with one process</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This example uses the packaged Quickstart executable directly.
+Docker downloads the Ubuntu 24.04 image for Feel++ 0.112.0 if it is missing.
+Choose a new value for <code>out</code> if you have run this example before.</p>
+</div>
+<div id="laplacian-docker-one" class="listingblock wrap">
 <div class="content">
-<pre>$HOME/feel/qs_laplacian/feelpp2d/np_1/exports/ensightgold/qs_laplacian/</pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">out="$PWD/feelppdb/qs_laplacian/feelpp2d"
+mkdir -p "$(dirname "$out")" &amp;&amp; mkdir "$out" &amp;&amp; \
+  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/results \
+    -v "$out:/results" -w /results ghcr.io/feelpp/feelpp@sha256:72273ed482e3fa5fd02b943fd42812db63b8f763687b0c4265f0e80326a08015 \
+    feelpp_qs_laplacian_2d --config-file /usr/share/feelpp/data/testcases/quickstart/cases/feelpp2d/feelpp2d.cfg \
+    --checker.script /usr/share/feelpp/data/testcases/python/laplacian.py \
+    --directory /results</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="lap-seq-explanations"><a class="anchor" href="#lap-seq-explanations"></a>3.1. Find the output on the host</h3>
+<div class="paragraph">
+<p>The configuration file lives inside the image.
+The packaged checker script is installed under <code>testcases/python</code>, so both commands specify its absolute path.
+The volume option maps the new host directory to <code>/results</code> inside the container.
+The solver writes there because it receives <code>--directory /results</code>.
+Look for the results under <code>$out/np_1/</code>. The <code>--user</code> option supplies your numeric user and group IDs.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="lap-par"><a class="anchor" href="#lap-par"></a>4. Solve the same problem with four processes</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Use a host with four CPU slots available to Docker.
+This command starts MPI inside the container and writes the results under <code>$out/np_4/</code>.</p>
+</div>
+<div id="laplacian-docker-four" class="listingblock wrap">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">out="$PWD/feelppdb/qs_laplacian/feelpp2d-parallel"
+mkdir -p "$(dirname "$out")" &amp;&amp; mkdir "$out" &amp;&amp; \
+  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/results \
+    -v "$out:/results" -w /results ghcr.io/feelpp/feelpp@sha256:72273ed482e3fa5fd02b943fd42812db63b8f763687b0c4265f0e80326a08015 \
+    mpirun -np 4 feelpp_qs_laplacian_2d --config-file /usr/share/feelpp/data/testcases/quickstart/cases/feelpp2d/feelpp2d.cfg \
+    --checker.script /usr/share/feelpp/data/testcases/python/laplacian.py \
+    --directory /results</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The mesh and solutions can be visualized using <em>e.g.</em> Paraview or Visit.</p>
-</div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-tip" title="Tip"></i>
-</td>
-<td class="content">
-<div class="dlist">
-<dl>
-<dt class="hdlist1"><a href="http://www.paraview.org">ParaView (recommended)</a></dt>
-<dd>
-<p>is an open-source, multi-platform data analysis and visualization application.</p>
-</dd>
-<dt class="hdlist1"><a href="https://wci.llnl.gov/simulation/computer-codes/visit">Visit</a></dt>
-<dd>
-<p>is a distributed, parallel visualization and graphical analysis tool for data defined on two- and three-dimensional (2D and 3D) meshes</p>
-</dd>
-</dl>
-</div>
-</td>
-</tr>
-</table>
-</div>
-<div id="lap-par" class="listingblock">
-<div class="title">Quickstart Laplacian on 4 cores in parallel</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">&gt; mpirun -np 4 feelpp_qs_laplacian_2d --config-file /feel/testcases/quickstart/laplacian/feelpp2d/feelpp2d.cfg</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>The results are stored in a simular place as above: just replace <code>np_1</code> by <code>np_4</code> in the paths above. The results should look like</p>
+<p>Open the exported solution and mesh in <a href="https://www.paraview.org/">ParaView</a>.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -778,8 +690,8 @@ Several testcases (configuration files) have been installed in <code>/feel/testc
 </colgroup>
 <tbody>
 <tr>
-<td class="tableblock halign-center valign-top"><p class="tableblock"><span class="image"><img src="../cpp/_images/laplacian/TestCases/Feelpp2d/ufeelpp2d.png" alt="ufeelpp2d"></span></p></td>
-<td class="tableblock halign-center valign-top"><p class="tableblock"><span class="image"><img src="../cpp/_images/laplacian/TestCases/Feelpp2d/meshfeelpp2d.png" alt="meshfeelpp2d"></span></p></td>
+<td class="tableblock halign-center valign-top"><p class="tableblock"><span class="image"><img src="../cpp/_images/laplacian/TestCases/Feelpp2d/ufeelpp2d.png" alt="Solution"></span></p></td>
+<td class="tableblock halign-center valign-top"><p class="tableblock"><span class="image"><img src="../cpp/_images/laplacian/TestCases/Feelpp2d/meshfeelpp2d.png" alt="Mesh"></span></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-center valign-top"><p class="tableblock">Solution</p></td>
@@ -790,16 +702,14 @@ Several testcases (configuration files) have been installed in <code>/feel/testc
 </div>
 </div>
 <div class="sect1">
-<h2 id="syntax"><a class="anchor" href="#syntax"></a>3. Syntax Start</h2>
+<h2 id="syntax"><a class="anchor" href="#syntax"></a>5. How the Laplacian example works</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Here are some  excerpts from <a href="https://github.com/feelpp/feelpp/blob/develop/feelpp/quickstart/laplacian/qs_laplacian.cpp">Quickstart Laplacian</a> that solves the Laplacian problem. It shows some of the features of Feel++ and in particular the domain specific language for Galerkin methods.</p>
-</div>
-<div class="paragraph">
-<p>First we load the mesh, define the function space define some expressions</p>
+<p>The <a href="../cpp/laplacian.html" class="xref page">Laplacian tutorial</a> explains the weak formulation.
+The following excerpts show how Feel++ loads the mesh, defines the function space and solves the linear system.</p>
 </div>
 <div class="listingblock">
-<div class="title">Laplacian problem in an arbitrary geometry, loading mesh and defining spaces</div>
+<div class="title">Mesh and function space</div>
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-cpp hljs" data-lang="cpp">    tic();
     auto mesh = loadMesh(_mesh=new Mesh&lt;Simplex&lt;FEELPP_DIM,1&gt;&gt;);
@@ -819,11 +729,8 @@ Several testcases (configuration files) have been installed in <code>/feel/testc
     toc("Vh");</code></pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Second we define the linear and bilinear forms to solve the problem</p>
-</div>
 <div class="listingblock">
-<div class="title">Laplacian problem in an arbitrary geometry, defining forms and solving</div>
+<div class="title">Linear and bilinear forms</div>
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-cpp hljs" data-lang="cpp">    tic();
     auto l = form1( _test=Vh );
@@ -847,9 +754,6 @@ Several testcases (configuration files) have been installed in <code>/feel/testc
         a+=on(_range=boundaryfaces(mesh), _rhs=l, _element=u, _expr=g );
     toc("a");</code></pre>
 </div>
-</div>
-<div class="paragraph">
-<p>More explanations are available in <a href="../cpp/laplacian.html" class="xref page">the Laplacian example</a>.</p>
 </div>
 </div>
 </div>

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Expériences numériques :: Feel++ Docs</title>
+    <title>Numerical experiments in linear elasticity :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/math/fem/elasticity/numerical-experiments.html">
     <link rel="prev" href="implementation.html">
     <link rel="next" href="../coercivity-loss.html">
@@ -579,11 +579,14 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Expériences numériques</h1>
+<h1 class="page">Numerical experiments in linear elasticity</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>Ce document présente des expériences numériques en élasticité linéaire.</p>
+<p>These two experiments use the same two-dimensional rectangular beam.
+The first bends a clamped beam under a distributed load. The second isolates a rigid rotation.
+Install <code>feelpp-quickstart</code> and <code>feelpp-data</code> using the <a href="../../../user/latest/install/get.html#apt" class="xref page">Debian or Ubuntu instructions</a>.
+For a container, choose a <a href="https://docs.feelpp.org/user/latest/install/containers.html">release image</a> with Quickstart installed and work in a writable host mount.</p>
 </div>
 </div>
 </div>
@@ -591,108 +594,93 @@ MathJax.Hub.Config({
 <h2 id="_cantilever"><a class="anchor" href="#_cantilever"></a>1. Cantilever</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>We consider a 2D <a href="https://en.wikipedia.org/wiki/Cantilever">Cantilever</a> structure which is clamped on one side and free of constraints otherwise.</p>
+<p>The domain is \(0 \leq x \leq 10\), \(0 \leq y \leq 1\).
+Young&#8217;s modulus is \(E=10^6\,\mathrm{Pa}\) and Poisson&#8217;s ratio is \(\nu=0.3\).
+Clamp the left edge at \(x=0\) and leave the other edges traction free.</p>
 </div>
 <div class="paragraph">
-<p>The dimensions are \(\Omega=[0,L]\times[0,1] \subset \RR^2\) with \(L=10\).</p>
+<p>The file <code>cantilever.cfg</code> prescribes the body force \(\mathbf f=(0,-9.81)\) throughout the beam.
+The <a href="../../../user/latest/install/start.html" class="xref page">first Solid simulation</a> uses a three-dimensional beam with a surface load at its tip.
+The two displacement fields correspond to different problems.</p>
 </div>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Young Modulus and Poisson Ratio values</caption>
-<colgroup>
-<col style="width: 50%;">
-<col style="width: 50%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(E\) (Pa)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\nu\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1e06</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0.3</p></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>The external forces are set to be the gravity, \(\mathbf{f}=-9.81 \vec\jmath\)</p>
-</div>
-<div class="paragraph">
-<p>The boundary conditions read:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>at \(x=0\), \(\disp{d} = \disp{0}\)</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>It means that on \(\partial \Omega \backslash
-x=0\), we have \(\stresst{\disp{d}} \normal = \disp{0}\).</p>
-</div>
-<div class="paragraph">
-<p>The command line reads:</p>
-</div>
-<div class="listingblock">
+<div id="elasticity-cantilever" class="listingblock wrap">
 <div class="content">
-<pre>./feelpp_qs_elasticity_2d --config-file /feel/testcases/quickstart/elastivity/cantilever/cantilever.cfg</pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">feelpp_qs_elasticity_2d \
+  --config-file /usr/share/feelpp/data/testcases/quickstart/elasticity/cases/cantilever/cantilever.cfg \
+  --directory "$PWD/feelppdb/qs_elasticity/cantilever"</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The results on Paraview</p>
+<p>Open the displacement field in ParaView.
+Check that the left edge stays fixed and the right edge deflects downwards.</p>
 </div>
-<div class="stretchy-wrapper-16_9">
-<div id="vtkVisuSection2" style="margin: auto; width: 100%; height: 100%;      padding: 10px;"></div>
+<div style="width: 100%; aspect-ratio: 16 / 9; min-height: 15rem">
+<div id="vtkVisuSection2" role="group" aria-label="Beam deflection" style="height: 100%; padding: 10px"></div>
 </div>
 <script type="text/javascript">
-feelppVtkJs.createSceneImporter( vtkVisuSection2, {
-                                 fileURL: "https://girder.math.unistra.fr/api/v1/file/5aef723db0e9574027047f6c/download",
-                                 objects: { "deformation":[ { scene:"u", name:"displacement" } ],
-                                            "geometry":[ { scene:"geometry", name:"cantilever" } ] }
-                               } );
+feelppVtkJs.createSceneImporter("vtkVisuSection2", {
+  fileURL: "https://girder.math.unistra.fr/api/v1/file/5aef723db0e9574027047f6c/download",
+  objects: {
+    "Bending": [{ scene: "u", name: "Displacement" }],
+    "Initial position": [{ scene: "geometry", name: "Beam" }]
+  }
+});
 </script>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_cantilever_with_pure_traction"><a class="anchor" href="#_cantilever_with_pure_traction"></a>2. Cantilever with Pure Traction</h2>
+<h2 id="_cantilever_with_pure_traction"><a class="anchor" href="#_cantilever_with_pure_traction"></a>2. Cantilever with pure traction</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>We now consider a cantilever in  <a href="pure-traction.html" class="xref page">pure traction</a>.
-To ensure well-posedness, we add constraints on the translation and rotation of the cantilever, namely in 2D and 3D respectively</p>
+<p>In a <a href="pure-traction.html" class="xref page">pure traction problem</a>, no edge is clamped.
+To select a unique rigid motion, prescribe the mean displacement and the mean curl.
+For constant data the constraints are</p>
 </div>
 <div class="stemblock">
-<div class="title">Constraints on translation and rotation in 2D</div>
 <div class="content">
-\[\int_\Omega \disp{d} = \disp{\tau}, \quad \int_\Omega \nabla \times \disp{d} = 2 \omega \disp{k}\]
+\[\begin{aligned}
+\frac{1}{|\Omega|}\int_\Omega \mathbf{d}\,dx &amp;= \boldsymbol{\tau}, \\
+\frac{1}{|\Omega|}\int_\Omega \nabla\times\mathbf{d}\,dx &amp;= \omega.
+\end{aligned}\]
 </div>
 </div>
 <div class="paragraph">
-<p>where \(\disp{k}\) is the unit vector orthogonal to the 2D plane and \(\omega\) is the angular speed of \(d\).</p>
+<p>Use <code>--functions.tau</code> for the mean displacement and <code>--functions.omega</code> for the mean curl.
+The curl is a scalar in 2D and a vector in 3D.
+In two dimensions its magnitude is twice the magnitude of the infinitesimal rotation angle.</p>
 </div>
-<div class="stemblock">
-<div class="title">Constraints in translation and rotation in 3D.</div>
+<div class="paragraph">
+<p>Set the body force, boundary traction and mean displacement to zero.
+For an angle of 0.01 radians about the centre, prescribe a curl of 0.02.</p>
+</div>
+<div id="elasticity-rotation" class="listingblock wrap">
 <div class="content">
-\[\int_\Omega \disp{d} = \disp{\tau}, \quad \int_\Omega \nabla \times \disp{d} = \disp{\omega}\]
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">feelpp_qs_elasticity_pure_traction_2d \
+  --config-file /usr/share/feelpp/data/testcases/quickstart/elasticity/cases/cantilever/cantilever.cfg \
+  --functions.g="{0,0}" --functions.f="{0,0}" \
+  --functions.tau="{0,0}" --functions.omega=0.02 \
+  --directory "$PWD/feelppdb/qs_elasticity/pure-traction"</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>We first display a case of pure rigid rotation, the translation is set to 0.
-The domain outlined in black is the reference cantilever domain, the arrows display the rigid rotation and the rotated cantilever is in grey.</p>
+<p>The expected displacement is \(\mathbf d(x,y)=0.01\,(-(y-0.5),x-5)\).
+It vanishes at the centre, has zero linearized strain and gives a vertical displacement of 0.05 at the midpoint of the right edge.</p>
 </div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">feelpp_qs_elasticity_pure_traction_2d --config-file cantilever.cfg --functions.g="{0,0}" --functions.f="{0,0}"</code></pre>
+<div class="paragraph">
+<p>The black outline shows the original position.
+The scene exaggerates the rotation for visibility. Use your exported displacement field to check the values.</p>
 </div>
-</div>
-<div class="stretchy-wrapper-16_9">
-<div id="vtkVisuSection3" style="margin: auto; width: 100%; height: 100%;      padding: 10px;"></div>
+<div style="width: 100%; aspect-ratio: 16 / 9; min-height: 15rem">
+<div id="vtkVisuSection3" role="group" aria-label="Beam rotation" style="height: 100%; padding: 10px"></div>
 </div>
 <script type="text/javascript">
-feelppVtkJs.createSceneImporter( vtkVisuSection3, {
-                                 fileURL: "https://girder.math.unistra.fr/api/v1/file/5affc155b0e9574027048059/download",
-                                 objects: { "reference":[ { scene:"cantilever-pure-traction", name:"Cantilever" }, { scene:"displacement", name:"Displacement" } ],
-                                            "deformed":[ { scene:"deformed", name:"Cantilever Rotated" } ] }
-                               } );
+feelppVtkJs.createSceneImporter("vtkVisuSection3", {
+  fileURL: "https://girder.math.unistra.fr/api/v1/file/5affc155b0e9574027048059/download",
+  objects: {
+    "Initial position": [{ scene: "cantilever-pure-traction", name: "Beam" }, { scene: "displacement", name: "Displacement" }],
+    "Rotation": [{ scene: "deformed", name: "Beam" }]
+  }
+});
 </script>
 </div>
 </div>
