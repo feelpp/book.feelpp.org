@@ -611,7 +611,7 @@ You can also <a href="#manual">run the case without the launcher</a>.</p>
 <div class="content">
 <div class="paragraph">
 <p>Use Python 3.10 or later and choose one installer.
-Each method installs the <a href="https://github.com/feelpp/feelpp/tree/c40fc87257eb09cf01d0f1f1baa7fe1602a6875a/ops/cli#run-a-first-simulation">feelpp-cli package</a> from the same Feel++ source archive.
+Each method installs the <a href="https://github.com/feelpp/feelpp/tree/1d85bd7bbd14ed169e6b53e44345241510cd5891/ops/cli#run-a-first-simulation">feelpp-cli package</a> from the same Feel++ source archive.
 The launcher was added after v0.112.0. It runs the separately installed Feel++ 0.112.0 solver.</p>
 </div>
 <div class="tabset is-loading">
@@ -635,11 +635,11 @@ The launcher was added after v0.112.0. It runs the separately installed Feel++ 0
 You can then use <code>fpp</code> from any working directory.</p>
 </div>
 <div class="paragraph">
-<p>If <code>uv tool list</code> shows that an older <code>feelpp-ops</code> provides <code>fpp</code>, follow the <a href="https://github.com/feelpp/feelpp/tree/c40fc87257eb09cf01d0f1f1baa7fe1602a6875a/ops/cli#install-the-launcher">upgrade instructions</a> first.</p>
+<p>If <code>uv tool list</code> shows that an older <code>feelpp-ops</code> provides <code>fpp</code>, follow the <a href="https://github.com/feelpp/feelpp/tree/1d85bd7bbd14ed169e6b53e44345241510cd5891/ops/cli#install-the-launcher">upgrade instructions</a> first.</p>
 </div>
 <div id="install-launcher" class="listingblock wrap">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">uv tool install 'https://github.com/feelpp/feelpp/archive/c40fc87257eb09cf01d0f1f1baa7fe1602a6875a.zip#subdirectory=ops/cli'
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">uv tool install 'https://github.com/feelpp/feelpp/archive/1d85bd7bbd14ed169e6b53e44345241510cd5891.zip#subdirectory=ops/cli'
 fpp list</code></pre>
 </div>
 </div>
@@ -653,7 +653,7 @@ fpp list</code></pre>
 </div>
 <div id="install-launcher-pipx" class="listingblock wrap">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">pipx install 'https://github.com/feelpp/feelpp/archive/c40fc87257eb09cf01d0f1f1baa7fe1602a6875a.zip#subdirectory=ops/cli'
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">pipx install 'https://github.com/feelpp/feelpp/archive/1d85bd7bbd14ed169e6b53e44345241510cd5891.zip#subdirectory=ops/cli'
 fpp list</code></pre>
 </div>
 </div>
@@ -666,7 +666,7 @@ fpp list</code></pre>
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">python3 -m venv "$HOME/.venvs/feelpp-cli"
 . "$HOME/.venvs/feelpp-cli/bin/activate"
-python -m pip install 'https://github.com/feelpp/feelpp/archive/c40fc87257eb09cf01d0f1f1baa7fe1602a6875a.zip#subdirectory=ops/cli'
+python -m pip install 'https://github.com/feelpp/feelpp/archive/1d85bd7bbd14ed169e6b53e44345241510cd5891.zip#subdirectory=ops/cli'
 fpp list</code></pre>
 </div>
 </div>
@@ -681,7 +681,16 @@ fpp list</code></pre>
 <div class="content">
 <div id="list-output" class="listingblock wrap">
 <div class="content">
-<pre>fpp run solid cantilever</pre>
+<pre>fpp run solid cantilever
+fpp run solid le1
+fpp run fluid cfd1
+fpp run fluid cfd3-start
+fpp run cfpdes bratu
+fpp run cfpdes advection-skew
+fpp run heat thermo2d
+fpp run electric quarter-turn
+fpp run thermoelectric test
+fpp run heatfluid cavity</pre>
 </div>
 </div>
 </div>
@@ -730,6 +739,14 @@ On this mesh the von Mises stress peaks at 31.75 MPa near the clamp on the left.
 <div class="title">Figure 1. Solid cantilever in 0.112.0. The side view shows the 3D solution with displacements magnified 75 times.</div>
 </div>
 <div class="paragraph">
+<p>Rotate the beam to inspect the clamped end.
+Switch from vertical displacement in millimetres to von Mises or Tresca stress in megapascals.
+Set the deformation multiplier to zero to see the unloaded geometry with the same field values.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://girder.math.unistra.fr/api/v1/file/6b20c6952db54981c18bb9ba/download" class="vtk-scene">Download the interactive cantilever scene (.vtkjs)</a></p>
+</div>
+<div class="paragraph">
 <p><a href="https://girder.math.unistra.fr/api/v1/file/6b1fff6c2db54981c18bb9b1/download">Download the reference case (2.9 MB ZIP)</a> to explore the solution without running the solver.
 Extract the archive and open <code>solid.exports/Export.case</code> in ParaView.
 The <code>inputs/</code> folder contains the geometry, JSON model and CFG file.
@@ -751,7 +768,7 @@ It verifies local SIF files and asks before downloading an image.</p>
 </div>
 </div>
 <details class="result">
-<summary class="title">Example output with Docker running</summary>
+<summary class="title">Excerpt with Docker running</summary>
 <div class="content">
 <div id="info-output" class="listingblock wrap">
 <div class="content">
@@ -760,13 +777,15 @@ solid cantilever
   Native      solver not found
   Docker      running, image download needed
   Apptainer   not found
+…
   Slurm       no clients found (no allocation)</pre>
 </div>
 </div>
 </div>
 </details>
 <div class="paragraph">
-<p>In this example Docker is available and the first run needs to download the image.
+<p>The excerpt omits the other nine cases. Slurm availability is reported once, at the end.
+In this example Docker is available and the first run needs to download the image.
 <code>fpp info</code> checks local tools and files without pulling images or submitting jobs.</p>
 </div>
 <div class="paragraph">
@@ -823,16 +842,18 @@ The launcher refuses to reuse an existing directory, even an empty one.</p>
 </div>
 </div>
 </details>
-<details>
+<details id="run-on-slurm">
 <summary class="title">Run on a cluster with Slurm</summary>
 <div class="content">
 <div class="paragraph">
-<p>On the login node, load your site&#8217;s modules and run <code>fpp info</code>.
+<p>On a cluster, load your site&#8217;s modules and run <code>fpp info</code>.
+It reports the available Slurm clients and whether you already have an allocation.
+Select Slurm explicitly with <code>--slurm</code>. The launcher handles the job step for you.
 Use a shared working directory. The compute node needs access to the output path and either the native installation and its data or the Apptainer image.
 The following commands only preview the job. Choose one and remove <code>--dry-run</code> when you are ready.</p>
 </div>
 <div class="paragraph">
-<p>For native Feel++, use <a href="https://slurm.schedmd.com/srun.html">srun</a> to wait for the calculation.
+<p>For a short interactive calculation, <code>--slurm</code> starts <a href="https://slurm.schedmd.com/srun.html">srun</a> and waits for completion.
 If you loaded a module, check the solver version and make sure <code>feelpp_toolbox_solid</code> is on <code>PATH</code>.
 Set <code>FEELPP_DATADIR</code> if the data is outside the installation&#8217;s <code>share/feelpp/data</code> directory.</p>
 </div>
@@ -842,7 +863,8 @@ Set <code>FEELPP_DATADIR</code> if the data is outside the installation&#8217;s 
 </div>
 </div>
 <div class="paragraph">
-<p>For Apptainer, use <a href="https://slurm.schedmd.com/sbatch.html">sbatch</a> to queue a job.
+<p>For a longer run, <code>--slurm sbatch</code> submits a <a href="https://slurm.schedmd.com/sbatch.html">batch job</a> and returns immediately.
+Both modes support native Feel++ and Apptainer. Here is a batch preview with Apptainer.
 If your site provides a shared release image, set <code>FEELPP_SIF</code> to its path. The launcher checks its checksum.</p>
 </div>
 <div id="slurm-apptainer" class="listingblock wrap">
@@ -851,9 +873,15 @@ If your site provides a shared release image, set <code>FEELPP_SIF</code> to its
 </div>
 </div>
 <div class="paragraph">
-<p>Both modes request one task on one node. Add <code>--partition</code>, <code>--account</code> or <code>--time</code> if your site requires them.
+<p>Both modes currently request one task on one node.
+Start with one CPU for these examples. Requesting more CPUs alone will not start additional MPI ranks.
+Add <code>--partition</code>, <code>--account</code> or <code>--time</code> if your site requires them.
+For example, the reference cantilever job used one allocated CPU and finished in 23 s.
+Wall time varies by system. Allow a margin when choosing a time limit.
 For a batch job, the job ID confirms submission. The job starts the solver with <code>srun</code> on the compute node.
 Check <code>slurm-&lt;job-id&gt;.out</code> in the case directory for completion.
+If accounting is available, check the job state and exit code with <code>sacct</code>.
+A time limit can interrupt a job even if the parent exit code is zero.
 Use <code>--output</code> to choose a fresh directory for each run.</p>
 </div>
 </div>
