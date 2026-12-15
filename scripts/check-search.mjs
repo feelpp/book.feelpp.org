@@ -26,9 +26,15 @@ const pages = fragments.map(name => {
   const data = gunzipSync(readFileSync(join(index, 'fragment', name))).toString()
   const prefix = 'pagefind_dcd'
   assert(data.startsWith(prefix), 'Unsupported Pagefind fragment format')
-  const { url, meta, content } = JSON.parse(data.slice(prefix.length))
-  return { url, title: meta.title, content }
+  const { url, meta, content, filters } = JSON.parse(data.slice(prefix.length))
+  return { url, title: meta.title, content, filters }
 })
+// The unversioned home component replaced feelpp. Its old Atlas page still has a public URL.
+const atlas = pages.find(page => page.url === '/home/infra/atlas.html')
+assert.deepEqual(atlas?.filters.release, ['current'], 'Missing current Atlas guide')
+for (const page of pages.filter(page => page.url.startsWith('/feelpp/'))) {
+  assert.deepEqual(page.filters.release, ['archive'], `Retired component in current search: ${page.url}`)
+}
 const read = path => readFileSync(join(site, path), 'utf8')
 const release = JSON.parse(readFileSync(new URL('./containers/release.json', import.meta.url))).release
 const ref = sourceRef()

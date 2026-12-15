@@ -113,6 +113,46 @@ INSTALL = Path("user/latest/install")
 
 
 @unittest.skipUnless((SITE / INSTALL / "start.html").is_file(), "Build the Antora site first")
+class Examples(unittest.TestCase):
+    """Check complete commands against independently mutated build outputs."""
+
+    def test_rendered_examples(self) -> None:
+        """Reject unsafe job submission, missing mounts and incorrect case inputs."""
+        check.check_examples(SITE)
+        cases = [
+            ("home/infra/atlas", "--slurm sbatch --dry-run", "--slurm sbatch"),
+            (
+                "dev/latest/tutorial/01-OutputDirectories",
+                "--output ./another-run",
+                "--directory ./another-run",
+            ),
+            ("user/latest/using/docker", "$out:/results", "$out:/discarded"),
+            ("user/latest/using/docker", "mpirun -np 4", "mpirun -np 2"),
+            ("user/latest/using/docker", "python/laplacian.py", "cases/python/laplacian.py"),
+            (
+                "math/fem/elasticity/numerical-experiments",
+                "--functions.omega=0.02",
+                "--functions.omega=0.01",
+            ),
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            site = Path(folder)
+            for page in {name for name, _, _ in cases}:
+                dest = site / f"{page}.html"
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes((SITE / f"{page}.html").read_bytes())
+            for page, before, after in cases:
+                with self.subTest(page=page, before=before):
+                    path = site / f"{page}.html"
+                    original = (SITE / f"{page}.html").read_text()
+                    self.assertIn(before, original)
+                    path.write_text(original.replace(before, after))
+                    with self.assertRaises(ValueError):
+                        check.check_examples(site)
+                    path.write_text(original)
+
+
+@unittest.skipUnless((SITE / INSTALL / "start.html").is_file(), "Build the Antora site first")
 class Installation(unittest.TestCase):
     """Mutate private copies of three rendered pages after the site build."""
 

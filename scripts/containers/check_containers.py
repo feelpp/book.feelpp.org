@@ -255,7 +255,7 @@ class _Instructions(HTMLParser):
 
 
 def _instructions(site: Path, page: str) -> dict[str, list[str]]:
-    path = site / f"user/latest/install/{page}.html"
+    path = site / f"{page}.html"
     html = path.read_text(encoding="utf-8")
     if "{fpp-" in html:
         raise ValueError(f"Unresolved catalog attribute in {path}")
@@ -273,8 +273,8 @@ def _check_commands(blocks: dict[str, list[str]], section: str, *expected: str) 
 
 
 def _check_platforms(site: Path) -> None:
-    platforms = _instructions(site, "get")
-    containers = _instructions(site, "containers")
+    platforms = _instructions(site, "user/latest/install/get")
+    containers = _instructions(site, "user/latest/install/containers")
     versions = set()
     for name, profile in CATALOG["profiles"].items():
         image = REGISTRY + ":" + profile["docker"]
@@ -398,6 +398,47 @@ def _check_first_run(blocks: dict[str, list[str]]) -> None:
     )
 
 
+def check_examples(site: Path) -> None:
+    """Check the rendered tutorial, cluster and Quickstart commands without running them."""
+    run = "fpp run solid cantilever"
+    tutorial = _instructions(site, "dev/latest/tutorial/01-OutputDirectories")
+    _check_commands(tutorial, "preview-directory", f"{run} --dry-run")
+    _check_commands(tutorial, "preview-custom-directory", f"{run} --output ./another-run --dry-run")
+    atlas = _instructions(site, "home/infra/atlas")
+    _check_commands(atlas, "atlas-apptainer", f"{run} --runtime apptainer --slurm sbatch --dry-run")
+    _check_commands(atlas, "atlas-native", f"{run} --runtime native --slurm --dry-run")
+
+    data = "/usr/share/feelpp/data/testcases"
+    docker = _instructions(site, "user/latest/using/docker")
+    _check_commands(docker, "docker-solid", f"{run} --runtime docker")
+    image = REGISTRY + "@" + CATALOG["profiles"]["noble"]["digest"]
+    for section, suffix, mpi in (("one", "", ""), ("four", "-parallel", "mpirun -np 4 ")):
+        _check_commands(
+            docker,
+            f"laplacian-docker-{section}",
+            f'out="$PWD/feelppdb/qs_laplacian/feelpp2d{suffix}"',
+            'mkdir -p "$(dirname "$out")" && mkdir "$out" && '
+            'docker run --rm --user "$(id -u):$(id -g)" -e HOME=/results '
+            f'-v "$out:/results" -w /results {image} '
+            f"{mpi}feelpp_qs_laplacian_2d --config-file {data}/quickstart/cases/feelpp2d/feelpp2d.cfg "
+            f"--checker.script {data}/python/laplacian.py --directory /results",
+        )
+
+    beam = _instructions(site, "math/fem/elasticity/numerical-experiments")
+    cfg = f"--config-file {data}/quickstart/elasticity/cases/cantilever/cantilever.cfg"
+    _check_commands(
+        beam,
+        "elasticity-cantilever",
+        f'feelpp_qs_elasticity_2d {cfg} --directory "$PWD/feelppdb/qs_elasticity/cantilever"',
+    )
+    _check_commands(
+        beam,
+        "elasticity-rotation",
+        f"feelpp_qs_elasticity_pure_traction_2d {cfg} --functions.g={{0,0}} --functions.f={{0,0}} "
+        '--functions.tau={0,0} --functions.omega=0.02 --directory "$PWD/feelppdb/qs_elasticity/pure-traction"',
+    )
+
+
 def check_installation(site: Path) -> None:
     """Validate the rendered commands in each installation section.
 
@@ -413,7 +454,7 @@ def check_installation(site: Path) -> None:
 
     """
     _check_platforms(site)
-    start = _instructions(site, "start")
+    start = _instructions(site, "user/latest/install/start")
     _check_first_run(start)
     _check_output(start)
     setup = start.get("install-launcher", [])
@@ -447,6 +488,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         check_installation(args.site)
+        check_examples(args.site)
         report = audit(args.site)
     except (OSError, ValueError, KeyError) as error:
         parser.error(str(error))

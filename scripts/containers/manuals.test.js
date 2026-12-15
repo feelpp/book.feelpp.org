@@ -64,10 +64,13 @@ test('supply installation details to the current user guide and retain its other
   }
 })
 
-test('pin only the archived toolbox command includes', () => {
+test('pin only archived toolbox, FMU and mesh exporter command includes', () => {
   const base = 'include::{uri-github-feelpp-raw}/{feelpp-git-tag}/'
-  const source = base + 'toolboxes/solid/solid.adoc[]\n' + base + 'feelpp/tools/fmu/fmu.adoc[]'
-  const pinned = source.replace('{feelpp-git-tag}', '11fc3d2e60dc1b39369b4b59e6a83fb9b5c3ae28')
+  const commands = ['toolboxes/solid/solid', 'feelpp/tools/fmi/fmu', 'feelpp/tools/mesh/exporter']
+    .map(path => base + path + '.adoc[]').join('\n')
+  const other = '\n' + base + 'feelpp/tools/mesh/other.adoc[]'
+  const source = commands + other
+  const pinned = commands.replaceAll('{feelpp-git-tag}', '11fc3d2e60dc1b39369b4b59e6a83fb9b5c3ae28') + other
   const page = (component, version) => ({ src: { component, version }, contents: Buffer.from(source) })
   const archive = [page('toolboxes-old', 'latest'), page('user', '0.109'), page('toolboxes', '0.110')]
   const live = [page('user', 'latest'), page('toolboxes', 'latest'), page('cases', '0.110')]
