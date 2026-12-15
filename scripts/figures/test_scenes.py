@@ -1,0 +1,123 @@
+# SPDX-FileContributor: Christophe Prud'homme <christophe.prudhomme@feelpp.org>
+#
+# SPDX-FileCopyrightText: 2026 University of Strasbourg
+#
+# SPDX-License-Identifier: GPL-3.0-only
+
+"""Check the launch catalog, surface recipes and rendered pages offline."""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+from unittest.mock import patch
+
+import check_scenes as check
+
+SITE = Path("build/site")
+START = SITE / "user/latest/install/start.html"
+CATALOG = check.ROOT.parent / "containers/release.json"
+
+
+class SceneLinks(HTMLParser):
+    """Collect viewer links separately from ordinary file downloads."""
+
+    def __init__(self, page: str) -> None:
+        super().__init__()
+        self.scenes: list[str] = []
+        self.downloads: list[str] = []
+        self.feed(page)
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        if tag != "a":
+            return
+        link = dict(attrs)
+        if "vtk-scene" in link.get("class", "").split():
+            self.scenes.append(link["href"])
+        elif "href" in link:
+            self.downloads.append(link["href"])
+
+
+class Scenes(unittest.TestCase):
+    """Match one independently downloadable surface to each packaged example."""
+
+    def setUp(self) -> None:
+        self.manifest = json.loads(check.RESULTS.read_text())
+        self.results = self.manifest["examples"]
+        self.views = json.loads(check.SCENES.read_text())
+        self.catalog = json.loads(CATALOG.read_text())
+
+    def test_inventory(self) -> None:
+        """Reject a missing example, a reused file or a mismatched solver release."""
+        keys = {key.replace(" ", "-") for key in self.catalog["examples"]}
+        self.assertEqual(self.manifest["solver"], self.catalog["commit"])
+        self.assertRegex(self.manifest["launcher"], r"^[a-f0-9]{40}$")
+        self.assertEqual(set(self.results), keys)
+        self.assertEqual(set(self.views), keys)
+        files = set()
+        for key, record in self.results.items():
+            with self.subTest(key=key):
+                self.assertEqual(record["folder"].split("/")[-2], self.catalog["release"])
+                self.assertRegex(record["folder_id"], r"^[0-9a-f]{24}$")
+                for kind in ("archive", "recipe", "scene"):
+                    file_id = record[kind + "_id"]
+                    self.assertRegex(file_id, r"^[0-9a-f]{24}$")
+                    self.assertNotIn(file_id, files)
+                    files.add(file_id)
+                    self.assertRegex(record[kind + "_sha256"], r"^[0-9a-f]{64}$")
+                fields = self.views[key]["fields"]
+                self.assertTrue(fields)
+                self.assertEqual(len({f["name"] for f in fields}), len(fields))
+                for field in fields:
+                    self.assertIn(field["association"], {"point", "cell"})
+                    self.assertIsInstance(field["unit"], str)
+
+    def test_reference_frames(self) -> None:
+        """Preserve the measured end times and the independent cantilever figure."""
+        self.assertEqual(self.views["heat-thermo2d"]["time"], 9.975)
+        self.assertEqual(self.views["fluid-cfd3-start"]["time"], 0.1)
+        key = "solid-cantilever"
+        recipe = (check.ROOT / "cantilever.json").read_bytes()
+        self.assertEqual(hashlib.sha256(recipe).hexdigest(), self.results[key]["recipe_sha256"])
+        beam = json.loads(recipe)
+        self.assertEqual(self.results[key]["archive_sha256"], beam["sha256"])
+        self.assertEqual(self.results[key]["archive_id"], beam["girder_file_id"])
+        self.assertEqual(self.views[key]["warp"]["factor"], beam["view"]["deformation_scale"])
+        fields = {field["source"]: field["association"] for field in self.views[key]["fields"]}
+        self.assertEqual(fields["solid.displacement"], "point")
+        self.assertEqual(fields["solid.von_mises_criterion"], "cell")
+
+    def test_wrong_digest(self) -> None:
+        """Stop before parsing a damaged remote file."""
+        with (
+            patch.object(check, "urlopen", return_value=io.BytesIO(b"wrong file")),
+            self.assertRaisesRegex(ValueError, "digest"),
+        ):
+            check.fetch(self.results["solid-cantilever"], "scene")
+
+    @unittest.skipUnless(START.is_file(), "Build the Antora site first")
+    def test_published_examples(self) -> None:
+        """Keep the rendered command and downloads together in the correct case."""
+        guide = START.read_text()
+        self.assertIn(f"/archive/{self.manifest['launcher']}.zip#subdirectory=ops/cli", guide)
+        beam = self.results["solid-cantilever"]
+        self.assertEqual(SceneLinks(guide).scenes, [check.download_url(beam, "scene")])
+        for key, record in self.results.items():
+            with self.subTest(key=key):
+                module = record["folder"].split("/")[0]
+                page = (SITE / "toolboxes/latest" / module / "manual.html").read_text()
+                section = page.split(f'id="{key}"', 1)
+                self.assertEqual(len(section), 2)
+                body = section[1].split("<h3", 1)[0].split("<h2", 1)[0]
+                self.assertIn("fpp run " + key.replace("-", " ", 1) + "</code>", body)
+                links = SceneLinks(body)
+                self.assertEqual(links.scenes, [check.download_url(record, "scene")])
+                self.assertIn(check.download_url(record, "archive"), links.downloads)
+                self.assertIn(check.download_url(record, "recipe"), links.downloads)
+                if "time" in self.views[key]:
+                    self.assertIn(f"{key}.svg", body)
+                    self.assertIn("Time mean", body)

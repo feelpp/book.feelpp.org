@@ -327,6 +327,7 @@ def _check_output(blocks: dict[str, list[str]]) -> None:
             "Native      solver not found",
             "Docker      running, image download needed",
             "Apptainer   not found",
+            "…",
             "Slurm       no clients found (no allocation)",
         ],
         "download-output": [

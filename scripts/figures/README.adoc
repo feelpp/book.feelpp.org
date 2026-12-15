@@ -1,7 +1,7 @@
-= Refreshing the Solid cantilever figure
+= Reproducing Toolbox figures and interactive results
 
 The first simulation guide shows a side view of the 3D Solid example.
-The https://girder.math.unistra.fr/#collection/5a293e32b0e9571d65b9ec50/folder/6b1fff6c2db54981c18bb9ae[reference folder on Girder] contains the case archive, the PNG and the JSON recipe.
+The https://girder.math.unistra.fr/#collection/5a293e32b0e9571d65b9ec50/folder/6b1fff6c2db54981c18bb9ae[reference folder on Girder] contains the case archive, the PNG, its JSON recipe and the interactive surface.
 The book serves a local copy of the PNG even when Girder is offline.
 The historical 2D Quickstart beam has a different load and geometry.
 
@@ -47,6 +47,47 @@ It uses the original tetrahedral connectivity on the face at `z = 0`.
 Displacement is a nodal field. Each triangle takes its stress from the adjacent tetrahedron.
 The deformation scale affects only the displayed geometry.
 
+== Check the interactive results
+
+`results.json` records the solver and launcher revisions, Girder folders, file IDs and SHA-256 digests.
+The launcher is newer than the solver. The original cantilever recipe still identifies the launcher used for that calculation.
+`scenes.json` describes the surface fields, their point or cell association, conversions to display units, deformation factors and exported times.
+The book tests compare the launch catalog with both files, the first simulation guide and the corresponding Toolbox pages.
+The documentation build never runs the solver or downloads the scenes.
+
+Run this separate check to download the public files anonymously and compare the recipes with the archived results.
+
+[source,bash]
+----
+python3 -IS scripts/figures/check_scenes.py
+----
+
+== Rebuild a scene
+
+Use the ZIP recorded in `results.json` for the chosen case and verify its digest before extraction.
+The scene generator reads the final stored frame from a trusted single-rank EnSight Gold export.
+The reference scenes used Python 3.12, NumPy 1.26.4 and VTK 9.2.20220823 on Ubuntu 24.04.
+For example, from a book checkout with the cantilever ZIP extracted into `case/`, run
+
+[source,bash]
+----
+python3 scripts/figures/scene.py solid-cantilever case/solid.exports/Export.case cantilever.vtkjs
+----
+
+Use a new output filename. The generator prints the point and triangle counts and the archive digest.
+Compare the values with the reference. VTK writer versions can affect the byte representation.
+For a volume mesh only the exterior triangles are displayed. Stresses remain on cells and displacements on points.
+The deformation multiplier changes the displayed geometry without changing the values or units.
+
+For transient cases, use the CSV in the `*.measures/` directory for time plots and statistics.
+The CFD3 start-up run stops at 0.1 s and contains 11 samples. Heat has 400 samples through 9.975 s.
+The ZIP stores one EnSight frame, with its original file number and saved time.
+The signal history is in the CSV. Average by integrating consecutive samples with the trapezoidal rule and dividing by the observed duration.
+Check the sampling interval and any restarts before integrating.
+
+Use the `vtk-scene` role on a standalone download link in AsciiDoc.
+The UI loads the viewer near the viewport. Keep a static interpretation and the ZIP link available independently of WebGL.
+
 == Publish a new revision
 
 Keep the existing Girder path and file IDs available to older editions.
@@ -56,11 +97,12 @@ For example, the first revision for this model is
 Use `r02` for a correction to that release and start at `r01` for a new solver release.
 
 . Run the command in `cantilever.json` in a fresh directory with the specified packages. Wait for the job to complete.
-. Verify the input files, numerical values, mesh and units independently. Package only the model inputs, their license and the EnSight files, preserving the directory layout.
+. Verify the input files, numerical values, mesh and units independently. Package the inputs, their license, selected EnSight data and any numerical measurements. Exclude logs and private paths.
 . Upload the ZIP as one new file. Download it anonymously by file ID and compare its SHA-256 with the local archive.
 . Record its ID, hash, folder, launcher source, solver version, options and reference values in the recipe. Review the plot limits if the results change.
 . Refresh the figure, check the page text and download URL in `docs/user/modules/install/pages/start.adoc`, then build and test the book.
 . Inspect the image before publishing the PNG and recipe alongside the ZIP. Commit the recipe and PNG together. Keep the ZIP on Girder.
+. Publish the checked scene, record the new file IDs and digests, then test the matching page in both Antora builds.
 
 PNG bytes can vary across platforms. Use the same environment for official refreshes.
 Keep publication of new data separate from routine book builds.
