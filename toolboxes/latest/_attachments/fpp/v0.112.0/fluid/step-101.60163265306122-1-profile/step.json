@@ -1,0 +1,141 @@
+{
+  "Name": "Isothermal backward-facing step",
+  "ShortName": "isothermal_step",
+  "Models": {
+    "fluid": {
+      "setup": {
+        "equation": "Navier-Stokes"
+      }
+    }
+  },
+  "Meshes": {
+    "fluid": {
+      "Import": {
+        "filename": "$cfgdir/step.geo"
+      }
+    }
+  },
+  "Parameters": {
+    "ubar": 0.14217239090758255
+  },
+  "Materials": {
+    "Fluid": {
+      "rho": 1.23,
+      "mu": 1.79e-05
+    }
+  },
+  "BoundaryConditions": {
+    "fluid": {
+      "velocity": {
+        "inlet": {
+          "expr": "{6*ubar*(y-0.0049)*(0.0101-y)/(0.0052*0.0052),0}:ubar:y"
+        },
+        "wall": {
+          "expr": "{0,0}"
+        }
+      },
+      "pressure": {
+        "outlet": {
+          "expr": 0
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "fluid": {
+      "Exports": {
+        "fields": [
+          "velocity",
+          "pressure",
+          "pid"
+        ]
+      },
+      "Measures": {
+        "Points": {
+          "wall1": {
+            "over_geometry": {
+              "segment": {
+                "point1": "{0.001225,2.45e-05}",
+                "point2": "{0.1176,2.45e-05}",
+                "n_points": 476
+              }
+            },
+            "fields": "velocity",
+            "include_coordinates": 1,
+            "output": {
+              "type": "table"
+            }
+          },
+          "wall2": {
+            "over_geometry": {
+              "segment": {
+                "point1": "{0.001225,4.9e-05}",
+                "point2": "{0.1176,4.9e-05}",
+                "n_points": 476
+              }
+            },
+            "fields": "velocity",
+            "include_coordinates": 1,
+            "output": {
+              "type": "table"
+            }
+          },
+          "wall4": {
+            "over_geometry": {
+              "segment": {
+                "point1": "{0.001225,9.8e-05}",
+                "point2": "{0.1176,9.8e-05}",
+                "n_points": 476
+              }
+            },
+            "fields": "velocity",
+            "include_coordinates": 1,
+            "output": {
+              "type": "table"
+            }
+          },
+          "entrance": {
+            "over_geometry": {
+              "segment": {
+                "point1": "{-0.2,0.0049}",
+                "point2": "{-0.2,0.0101}",
+                "n_points": 81
+              }
+            },
+            "fields": "velocity",
+            "include_coordinates": 1,
+            "output": {
+              "type": "table"
+            }
+          },
+          "exit": {
+            "over_geometry": {
+              "segment": {
+                "point1": "{0.5,0}",
+                "point2": "{0.5,0.0101}",
+                "n_points": 81
+              }
+            },
+            "fields": "velocity",
+            "include_coordinates": 1,
+            "output": {
+              "type": "table"
+            }
+          }
+        }
+      }
+    }
+  },
+  "InitialConditions": {
+    "fluid": {
+      "velocity": {
+        "Expression": {
+          "inflow": {
+            "markers": "Fluid",
+            "expr": "{(y>0.0049)*6*ubar*(y-0.0049)*(0.0101-y)/(0.0052*0.0052),0}:ubar:y"
+          }
+        }
+      }
+    }
+  }
+}

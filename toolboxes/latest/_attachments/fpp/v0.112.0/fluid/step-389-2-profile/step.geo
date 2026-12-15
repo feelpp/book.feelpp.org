@@ -1,0 +1,47 @@
+// SI dimensions. Use step.py to set the refinement factor for all blocks.
+factor = 2;
+S = 0.0049;
+H = 0.0101;
+Point(1) = {-0.20,S,0};
+Point(2) = {0,S,0};
+Point(3) = {0.12,S,0};
+Point(4) = {0.50,S,0};
+Point(5) = {-0.20,H,0};
+Point(6) = {0,H,0};
+Point(7) = {0.12,H,0};
+Point(8) = {0.50,H,0};
+Point(9) = {0,0,0};
+Point(10) = {0.12,0,0};
+Point(11) = {0.50,0,0};
+Line(1) = {1,2};
+Line(2) = {2,3};
+Line(3) = {3,4};
+Line(4) = {5,6};
+Line(5) = {6,7};
+Line(6) = {7,8};
+Line(7) = {9,10};
+Line(8) = {10,11};
+Line(9) = {1,5};
+Line(10) = {2,6};
+Line(11) = {3,7};
+Line(12) = {4,8};
+Line(13) = {9,2};
+Line(14) = {10,3};
+Line(15) = {11,4};
+Curve Loop(21) = {1,10,-4,-9};
+Curve Loop(22) = {2,11,-5,-10};
+Curve Loop(23) = {3,12,-6,-11};
+Curve Loop(24) = {7,14,-2,-13};
+Curve Loop(25) = {8,15,-3,-14};
+For i In {21:25}
+  Plane Surface(i) = {i};
+EndFor
+Transfinite Curve {1,4} = 60*factor+1 Using Progression 0.96^(1/factor);
+Transfinite Curve {2,5,7} = 120*factor+1;
+Transfinite Curve {3,6,8} = 70*factor+1 Using Progression 1.036^(1/factor);
+Transfinite Curve {9:15} = 10*factor+1;
+Transfinite Surface {21:25};
+Physical Surface("Fluid") = {21:25};
+Physical Curve("wall") = {1,4,5,6,7,8,13};
+Physical Curve("inlet") = {9};
+Physical Curve("outlet") = {12,15};
