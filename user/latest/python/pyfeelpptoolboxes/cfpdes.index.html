@@ -621,48 +621,9 @@ The resulting system of linear equations is then solved to obtain the numerical 
 <h2 id="_what_are_coefficient_form_pdes"><a class="anchor" href="#_what_are_coefficient_form_pdes"></a>2. What are Coefficient Form PDEs?</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Coefficient forms in PDE (Partial Differential Equation) toolboxes refer to the representation of the PDE problem in terms of its coefficient functions. In the context of PDEs, the coefficients represent the properties and characteristics of the equation, such as the diffusion coefficient, convection coefficient, reaction coefficient, and others.</p>
-</div>
-<div class="paragraph">
-<p>Different types of PDEs, such as elliptic, parabolic, or hyperbolic equations, have specific coefficient forms associated with them.
-These coefficient forms capture the behavior and physical properties of the underlying phenomena being modeled.</p>
-</div>
-<div class="paragraph">
-<p>For example, in the context of the Poisson equation, a commonly encountered elliptic equation, the coefficient form is often written as:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[-\nabla \cdot (c \nabla u) + a u = f\]
-</div>
-</div>
-<div class="paragraph">
-<p>Here,</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>\(c\) represents the diffusion coefficient,</p>
-</li>
-<li>
-<p>\(a\) represents the reaction coefficient,</p>
-</li>
-<li>
-<p>\(u\) is the unknown function, and</p>
-</li>
-<li>
-<p>\(f\) is the source term.</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>The coefficient form provides a structured way to express the PDE problem and allows for efficient numerical solution techniques.</p>
-</div>
-<div class="paragraph">
-<p>PDE toolboxes, such as those available in Feel++, provide functionality to handle coefficient forms of various PDEs.
-They offer tools for defining the coefficient functions, setting boundary conditions, discretizing the problem, and solving it numerically using appropriate algorithms and methods.</p>
-</div>
-<div class="paragraph">
-<p>By utilizing coefficient forms in PDE toolboxes, researchers and engineers can conveniently formulate and solve complex PDE problems with the necessary coefficients and boundary conditions, enabling the analysis and simulation of a wide range of physical phenomena.</p>
+<p>The toolbox assembles one partial differential equation for each named unknown.
+For example, the stationary model \(-\nabla\cdot(c\nabla u)+a u=f\) requires a diffusion coefficient <code>c</code>, a reaction factor <code>a</code> and a source <code>f</code>.
+To model two interacting species, give each equation its own unknown and let the reaction factors depend on the other field.</p>
 </div>
 </div>
 </div>
@@ -670,88 +631,28 @@ They offer tools for defining the coefficient functions, setting boundary condit
 <h2 id="_system_of_pdes"><a class="anchor" href="#_system_of_pdes"></a>3. System of PDEs</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>A lot of PDE(s) can be writen in a generic form, and depends mainly on the definition of coefficients.
-The generic form that we use is describe by the next equation, find \(u: \Omega \subset \mathbb{R}^d \longrightarrow \mathbb{R}^n\) with \(d=2,3\) and \(n=1\) (\(u\) is a scalar field) or \(n=d\)(\(u\) is a vector field) such that</p>
+<p>Use <code>Models.cfpdes.equations</code> to select one equation or a list of equation names.
+Each name identifies an entry under <code>Models</code> with its own <code>setup.unknown</code> and <code>setup.coefficients</code>.
+The <a href="../../../../toolboxes/latest/cfpdes/theory.html#scalar-balance" class="xref page">scalar balance</a> defines the signs of diffusion, advection, reaction and source terms.</p>
 </div>
-<div class="stemblock">
+<div class="paragraph">
+<p>For the <a href="../../../../toolboxes/latest/cfpdes/prey-predator/index.html" class="xref page">two populations</a>, <code>equation1_u</code> refers to prey, <code>equation2_v</code> to predators.
+Use the same symbols in the expressions and in their dependency lists after the colon.
+For example, the following part of the predator equation depends on both populations.</p>
+</div>
+<div class="listingblock">
 <div class="content">
-\[\begin{eqnarray*}
-d \frac{\partial u}{\partial t} + \nabla \cdot \left( -c \nabla u - \alpha u + \gamma \right) + \beta \cdot \nabla u + a u = f \quad \text{ in } \Omega
-\end{eqnarray*}\]
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "a": "-((thebeta*equation1_u)/(equation1_u+thealpha)-thegamma):thebeta:thealpha:thegamma:equation1_u",
+  "c": "thedelta:thedelta",
+  "d": "1"
+}</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>We call this generic form by Coefficient Form PDE and the coefficients are</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>\(d\) : damping or mass coefficient</p>
-</li>
-<li>
-<p>\(c\) : diffusion coefficient</p>
-</li>
-<li>
-<p>\(\alpha\) : conservative flux convection coefficient</p>
-</li>
-<li>
-<p>\(\gamma\) : conservative flux source term</p>
-</li>
-<li>
-<p>\(\beta\) : convection coefficient</p>
-</li>
-<li>
-<p>\(a\) : absorption or reaction coefficient</p>
-</li>
-<li>
-<p>\(f\) : source term</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>All the coefficient may depend on the unknown \(u\) and on the space variable \(x\), time \(t\), parameters \(\mu\) and other unknowns \(u_1, \dots, u_N\).</p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-parameters \(\mu\) may depend on the unknown \(u\) and on the space variable \(x\), time \(t\) and other unknowns \(u_1, \dots, u_N\).
-</td>
-</tr>
-</table>
-</div>
-<div class="admonitionblock important">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-important" title="Important"></i>
-</td>
-<td class="content">
-<div class="paragraph">
-<p>Many problems are multiphysics (i.e. several unknowns) and the generic form can be extended naturally into a system of generic PDE.</p>
-</div>
-<div class="paragraph">
-<p>The system of \(N\) equations reads then:</p>
-</div>
-<div class="paragraph">
-<p>For \(i=1\dots N\), find \(u_i: \Omega \subset \mathbb{R}^d \longrightarrow \mathbb{R}^{n_i}\) with \(d=2,3\) and \(n_i=1\) (\(u_i\) is a scalar field) or \(n_i=d\)(\(u_i\) is a vector field) such that</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{eqnarray*}
-d_i \frac{\partial u_i}{\partial t} + \nabla \cdot \left( -c_i \nabla u_i - \alpha_i u_i + \gamma_i \right) + \beta_i \cdot \nabla u_i + a_i u_i = f_i \quad \text{ in } \Omega
-\end{eqnarray*}\]
-</div>
-</div>
-<div class="paragraph">
-<p>The coefficients of each equation can be defined by an expression that depends of the current unknown or unknowns of other equations.</p>
-</div>
-</td>
-</tr>
-</table>
+<p>The coefficient <code>a</code> depends on prey density. The solver multiplies it by the predator unknown.
+Adding that unknown to the expression a second time would change the reaction law.
+Use the Coefficient form PDE <a href="../../../../toolboxes/latest/cfpdes/theory.html#boundary-map" class="xref page">weak form</a> to check the sign and units of boundary loads.</p>
 </div>
 </div>
 </div>
@@ -759,192 +660,70 @@ d_i \frac{\partial u_i}{\partial t} + \nabla \cdot \left( -c_i \nabla u_i - \alp
 <h2 id="_coefficients"><a class="anchor" href="#_coefficients"></a>4. Coefficients</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>We need also to respect some constraint on the coefficient shape as described in the next table.</p>
+<p>Match the coefficient shapes to the unknown and the dimension. The following table covers the scalar balance in the <a href="#theory.adoc#scalar-balance" class="xref unresolved">theory</a>.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Shape required by the coefficients</caption>
 <colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
+<col style="width: 18.1818%;">
+<col style="width: 36.3636%;">
+<col style="width: 45.4546%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Coefficient</th>
-<th class="tableblock halign-left valign-top">Shape if Scalar Unknown</th>
-<th class="tableblock halign-left valign-top">Shape if Vectorial Unknown</th>
+<th class="tableblock halign-left valign-top">Key</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+<th class="tableblock halign-left valign-top">Example</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(d\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">scalar</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">scalar</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>d</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Scalar storage</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"d":"1"</code> for both populations</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(c\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">scalar or matrix</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">scalar or matrix</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>c</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Diffusion</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"c":1e-4</code> for the oblique transport problem</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\alpha\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">vectorial</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">scalar or matrix</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>beta</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Transport vector</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"beta":"{0.15,0.1}"</code> in two dimensions</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\gamma\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">vectorial</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">matrix</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>a</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reaction factor multiplying the unknown</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"a":1</code> in reaction–diffusion</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\beta\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">vectorial</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">vectorial</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>f</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Source with the shape of the unknown</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"f":1</code> for a unit scalar load</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(a\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">scalar</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">scalar</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(f\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">scalar</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">vectorial</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>alpha</code>, <code>gamma</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Conservative terms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">For scalar \(u\), both enter the flux as vectors. Check the signs in the weak form.</p></td>
 </tr>
 </tbody>
 </table>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-In the following, <code>mu</code> is a parameter defined e.g. in the <code>Parameters</code> section.
-</td>
-</tr>
-</table>
+<div class="paragraph">
+<p>For the <a href="#advection-skew/index.adoc" class="xref unresolved">oblique advection example</a>, the following fragment belongs inside <code>Models.equation1.setup</code>.
+The transport vector is prescribed directly. The angle parameter in the input file affects only the commented alternative.</p>
 </div>
-<div id="ex:scalar" class="sidebarblock examp">
-<div class="content">
-<div class="title">Examples of coefficients for scalar unknowns</div>
-<div class="listingblock">
+<div id="ex:scalar" class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
-    "Models":
-    {
-        "cfpdes":
-        {
-            "equations":["myscalarpde"] <i class="conum" data-value="1"></i><b>(1)</b>
-        },
-        "myscalarpde": <i class="conum" data-value="2"></i><b>(2)</b>
-        {
-            "setup":
-            {
-                "unknown":
-                {
-                    "basis":"Pch1", // the unknown is a scalar field <i class="conum" data-value="3"></i><b>(3)</b>
-                    "name":"u", <i class="conum" data-value="4"></i><b>(4)</b>
-                    "symbol":"u" <i class="conum" data-value="4"></i><b>(4)</b>
-                },
-                "coefficients": <i class="conum" data-value="5"></i><b>(5)</b>
-                {
-                    "d": "1",
-                    "c": "x+y:x:y",
-                    "c": "{x+y,x,y,x-y}:t:x:y", // 2D matrix
-                    "c": "{x+y,x,z,x,y,x-y,z,y,z*mu}:t:x:y:mu", // 3D matrix
-                    "alpha": "{x,y}:x:y",
-                    "gamma": "{x,y}:x:y",
-                    "beta": "{t+x,y}:x:y:t",
-                    "a": "x+y:x:y",
-                    "f": "x+y*t:x:y:t"
-                }
-            }
-        }
-    },
-    "Parameters": <i class="conum" data-value="6"></i><b>(6)</b>
-    {
-        "mu": 0.5
-    }
+  "unknown": {"basis": "Pch1", "name": "solution", "symbol": "u"},
+  "coefficients": {"beta": "{0.15,0.1}", "c": 1e-4, "a": 0}
 }</code></pre>
 </div>
 </div>
-</div>
-</div>
-<div id="ex:vectorial" class="sidebarblock examp">
-<div class="content">
-<div class="title">Examples of coefficients for vectorial unknowns</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
-    "Models":
-    {
-        "cfpdes":
-        {
-            "equations":["myvectorialpde"] <i class="conum" data-value="1"></i><b>(1)</b>
-        },
-        "myvectorialpde": <i class="conum" data-value="2"></i><b>(2)</b>
-        {
-            "setup":
-            {
-                "unknown":
-                {
-                    "basis":"Pch1v", // the unknown is a vector field <i class="conum" data-value="3"></i><b>(3)</b>
-                    "name":"u", <i class="conum" data-value="4"></i><b>(4)</b>
-                    "symbol":"u" <i class="conum" data-value="4"></i><b>(4)</b>
-                },
-                "coefficients": <i class="conum" data-value="5"></i><b>(5)</b>
-                {
-                    "d": "1",
-                    "c": "x+y:x:y",
-                    "c": "{x+y,x,y,x-y}:t:x:y", // 2D matrix
-                    "c": "{x+y,x,z,x,y,x-y,z,y,z*mu}:t:x:y:mu", // 3D matrix
-                    "alpha": "x*y*mu:x:y:mu", // scalar
-                    "alpha": "{x,y,y,x*mu}:x:y:mu", // 2D matrix
-                    "gamma": "{x,y,y,x}:x:y", // 2D matrix
-                    "beta": "{t+x,y}:x:y:t",
-                    "a": "x+y:x:y",
-                    "f": "{x,x+y*t}:x:y:t"
-                }
-            }
-        }
-    },
-    "Parameters": <i class="conum" data-value="6"></i><b>(6)</b>
-    {
-        "mu": 0.5
-    }
-}</code></pre>
-</div>
-</div>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>The name of the equation to be considered, if many equations are defined, they must be listed here.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>The name of the equation for definition.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>Functional space used in the discretization of the equation.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="4"></i><b>4</b></td>
-<td>The name, and symbol of the unknown.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="5"></i><b>5</b></td>
-<td>Definition of the coefficients involved in the equation.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="6"></i><b>6</b></td>
-<td>Definition of parameters involved in the equation.</td>
-</tr>
-</table>
+<div id="ex:vectorial" class="paragraph">
+<p>For a vector field, use as many components as spatial dimensions for the source.
+The <a href="#beam/index.adoc" class="xref unresolved">elasticity model</a> builds the stress from the displacement gradient, while the <a href="#stokes-cavity/index.adoc" class="xref unresolved">cavity</a> couples a vector velocity to a scalar pressure.
+Do not apply a scalar diffusion example unchanged to a system with a different flux law.</p>
 </div>
 </div>
 </div>
@@ -952,73 +731,28 @@ In the following, <code>mu</code> is a parameter defined e.g. in the <code>Param
 <h2 id="_initial_conditions"><a class="anchor" href="#_initial_conditions"></a>5. Initial Conditions</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Initial condition specify the initial conditions for each unknown variable in the equations. Either expressions or fields can be used to define the initial conditions, see more details in <a href="../../../../toolboxes/latest/modeling-analysis-using-json-files.html#_initialconditions" class="xref page">the json specifications</a>.</p>
+<p>Supply initial values under <code>InitialConditions.&lt;equation&gt;.&lt;unknown&gt;</code>. Use the unknown&#8217;s <code>name</code> as the key. Its <code>symbol</code> identifies it in expressions.
+For the <a href="#prey-predator/index.adoc" class="xref unresolved">population pair</a>, <code>ustar</code> and <code>vstar</code> are equilibrium parameters and <code>Omega</code> is the surface marker.
+The suffix on each expression lists the symbols that must be bound at evaluation time.</p>
 </div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-the shape of the initial condition must be the same as the unknown shape.
-</td>
-</tr>
-</table>
-</div>
-<div id="ex:initialconditions" class="sidebarblock examp">
+<div id="ex:initialconditions" class="listingblock">
 <div class="content">
-<div class="title">Examples of initial conditions using an expression</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">"InitialConditions": <i class="conum" data-value="1"></i><b>(1)</b>
-{
-    "mypde": <i class="conum" data-value="2"></i><b>(2)</b>
-    {
-        "u": <i class="conum" data-value="3"></i><b>(3)</b>
-        {
-            "Expression":
-            {
-                "myic": <i class="conum" data-value="4"></i><b>(4)</b>
-                {
-                    "markers": "Omega", <i class="conum" data-value="5"></i><b>(5)</b>
-                    "expr": "2*cos(t)*sin(x)*cos(y):t:x:y" <i class="conum" data-value="6"></i><b>(6)</b>
-                }
-            }
-        }
-    }
-},</code></pre>
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "InitialConditions": {
+    "equation1": {"prey": {"Expression": {"myic": {
+      "markers": "Omega",
+      "expr": "ustar-(2e-7)*(x-0.1*y-225)*(x-0.1*y-675):ustar:x:y"
+    }}}},
+    "equation2": {"predator": {"Expression": {"myic": {
+      "markers": "Omega",
+      "expr": "vstar-(3e-5)*(x-450)-(1.2e-4)*(y-150):vstar:x:y"
+    }}}}
+  }
+}</code></pre>
 </div>
 </div>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Keyword for initial conditions</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>The name of the equation</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>The name of the unknown</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="4"></i><b>4</b></td>
-<td>The name of the initial condition</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="5"></i><b>5</b></td>
-<td>The physical entity (associated to the mesh) to which the condition is applied.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="6"></i><b>6</b></td>
-<td>The expression of the initial condition. See more details in <a href="../../../../toolboxes/latest/modeling-analysis-using-json-files.html#_initialconditions" class="xref page">the json specifications</a>.</td>
-</tr>
-</table>
+<div class="paragraph">
+<p>Check the first exported state before interpreting later patterns. For an imported field, see the <a href="#forced-convection/index.adoc" class="xref unresolved">mesh and velocity dependencies</a>.</p>
 </div>
 </div>
 </div>
@@ -1026,233 +760,67 @@ the shape of the initial condition must be the same as the unknown shape.
 <h2 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>6. Boundary Conditions</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Here are supported boundary conditions</p>
+<p>Use the equation identifier directly below <code>BoundaryConditions</code>. It matches the name in <code>Models.cfpdes.equations</code>.
+Use <code>markers</code> to group several mesh entities under one entry. With no explicit list, check the entry name against the mesh.
+The <a href="../../../../toolboxes/latest/cfpdes/theory.html#boundary-map" class="xref page">weak form</a> uses \(\boldsymbol B=c\nabla u+\boldsymbol\alpha u-\boldsymbol\gamma\) and the exterior unit normal \(\boldsymbol n\).</p>
 </div>
 <div class="sect2">
 <h3 id="_dirichlet"><a class="anchor" href="#_dirichlet"></a>6.1. Dirichlet</h3>
-<div class="paragraph">
-<p>Dirichlet boundary condition is a type of boundary condition commonly used in partial differential equations.
-It specifies the value of the solution at the boundary of the domain.
-In other words, it prescribes the behavior of the solution at the boundary.</p>
+<div id="def:dirichlet" class="paragraph def">
+<p>A Dirichlet condition fixes the trace \(u=u_D\). Set <code>expr</code> to the prescribed value.</p>
 </div>
-<div class="paragraph">
-<p>The condition may depend on the space variable \(x\), time \(t\), parameters \(\mu\) and other unknowns \(u_1, \dots, u_N\) than the current one.</p>
+<div id="ex:boudaryconditions:dirichlet" class="paragraph examp">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.json">Bratu square</a> groups all four edges in a single entry.</p>
 </div>
-<div class="paragraph">
-<p>For example, in a heat transfer problem, a Dirichlet boundary condition may specify the temperature at the boundary of the domain.
-In a fluid flow problem, a Dirichlet boundary condition may specify the velocity or pressure at the boundary.</p>
-</div>
-<div class="paragraph">
-<p>The Dirichlet boundary condition is essential in determining a unique solution to a PDE problem. Without it, the solution would be underdetermined, and there would be an infinite number of solutions that satisfy the PDE.</p>
-</div>
-<div class="paragraph">
-<p>The shape of the Dirichlet condition is the same as the unknown shape.</p>
-</div>
-<div id="def:dirichlet" class="sidebarblock def">
-<div class="content">
-<div class="title">Dirichlet condition</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{eqnarray*}
-u_i = g_i(x,t,\mu), \quad i=1,\dots,N
-\end{eqnarray*}\]
-</div>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>The user provides the expression for \((g_i)_{i=1\dots N}\) in the <code>.json</code> file only if Dirichlet conditions are used.</p>
-</div>
-<div id="ex:boudaryconditions:dirichlet" class="sidebarblock examp">
-<div class="content">
-<div class="title">Examples of Dirichlet boundary condition</div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">"Dirichlet": <i class="conum" data-value="1"></i><b>(1)</b>
-{
-    "Gamma0": <i class="conum" data-value="2"></i><b>(2)</b>
-    {
-        "markers": ["Bottom","Right","Bottom-Left","Top-Right"], <i class="conum" data-value="3"></i><b>(3)</b>
-        "expr": "0" <i class="conum" data-value="4"></i><b>(4)</b>
-    }
-}</code></pre>
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{"BoundaryConditions":{"equation1":{"Dirichlet":{"mybc":{
+  "markers":["Left","Bottom","Right","Top"],"expr":"0"
+}}}}}</code></pre>
 </div>
-</div>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Keyword for Dirichlet conditions.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>The physical entity (associated to the mesh) to which the condition is applied.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>The markers of the boundary where the Dirichlet condition is applied.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="4"></i><b>4</b></td>
-<td>The expression for the Dirichlet \(g_i\). See more details in <a href="../../../../toolboxes/latest/modeling-analysis-using-json-files.html#_boundaryconditions" class="xref page">the json specifications</a>.</td>
-</tr>
-</table>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_neumann"><a class="anchor" href="#_neumann"></a>6.2. Neumann</h3>
-<div class="paragraph">
-<p>Neumann boundary condition is another type of boundary condition commonly used in partial differential equations.
-It specifies the normal derivative of the solution at the boundary of the domain.
-In other words, it prescribes the flux of the solution across the boundary.</p>
+<div id="def:neumann" class="paragraph def">
+<p>A Neumann condition sets \(\boldsymbol B\cdot\boldsymbol n=g_N\). Put <code>expr</code> on the right-hand side with the sign of the <strong>inward</strong> flux.</p>
 </div>
-<div class="paragraph">
-<p>For example, in a heat transfer problem, a Neumann boundary condition may specify the heat flux at the boundary of the domain.
-In a fluid flow problem, a Neumann boundary condition may specify the normal stress or shear stress at the boundary.</p>
+<div id="ex:boudaryconditions:neumann" class="paragraph examp">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d.json">CFPDE plate</a> sets two edges to zero flux.</p>
 </div>
-<div class="paragraph">
-<p>The Neumann boundary condition is also essential in determining a unique solution to a PDE problem.
-It provides additional information about the behavior of the solution at the boundary, which complements the Dirichlet boundary condition. Together, the Dirichlet and Neumann boundary conditions form a complete set of boundary conditions that fully specify the PDE problem.</p>
-</div>
-<div class="paragraph">
-<p>The Neumann conditions may depend on the space variable \(x\), time \(t\), parameters \(\mu\) and the unknowns \(u_1, \dots, u_N\).</p>
-</div>
-<div class="paragraph">
-<p>The shape of the Neumann condition is the same as the unknown shape.</p>
-</div>
-<div id="def:neumann" class="sidebarblock def">
-<div class="content">
-<div class="title">Neumann condition</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{eqnarray*}
-- c \frac{\partial u_i}{\partial n} = g_i(u_j,\frac{\partial u_j}{\partial x_k},x,t,\mu), \quad i=1,\dots,N, \quad j=1,\dots,N \quad k=0,\dots,d-1
-\end{eqnarray*}\]
-</div>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>The user provides the expression for \((g_i)_{i=1\dots N}\) in the <code>.json</code> file only if Neumann conditions are used.</p>
-</div>
-<div id="ex:boudaryconditions:neumann" class="sidebarblock examp">
-<div class="content">
-<div class="title">Examples of Neumann boundary condition</div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">"Neumann": <i class="conum" data-value="1"></i><b>(1)</b>
-{
-    "top": <i class="conum" data-value="2"></i><b>(2)</b>
-    {
-        "expr":"-h_top*(heat_T-T0_top):h_top:heat_T:T0_top" <i class="conum" data-value="3"></i><b>(3)</b>
-    }
-}</code></pre>
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{"BoundaryConditions":{"heat":{"Neumann":{"MarkerNeumann":{
+  "markers":["MarkerNeumann_1","MarkerNeumann_2"],"expr":"0"
+}}}}}</code></pre>
 </div>
 </div>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Keyword for Robin conditions.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>The physical entity (associated to the mesh) to which the condition is applied.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>Expression of \(g_i\). See more details in <a href="../../../../toolboxes/latest/modeling-analysis-using-json-files.html#_boundaryconditions" class="xref page">the json specifications</a>.</td>
-</tr>
-</table>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-Because of the presence of <code>heat_T</code> in the expression, this will be considered as a non-linear condition.
-</td>
-</tr>
-</table>
+<div class="paragraph">
+<p>A pure Neumann solution may require a compatibility check and a constraint on its mean.
+For heat diffusion, a positive prescribed outward heat loss of 30 W/m² would require <code>"expr":"-30"</code>.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_robin"><a class="anchor" href="#_robin"></a>6.3. Robin</h3>
-<div class="paragraph">
-<p>Robin boundary condition is a type of boundary condition that combines both Dirichlet and Neumann boundary conditions.
-It specifies a linear combination of the solution and its normal derivative at the boundary of the domain.
-In other words, it prescribes both the value and the flux of the solution at the boundary.</p>
+<div id="def:robin" class="paragraph def">
+<p>A Robin condition has the form \(\boldsymbol B\cdot\boldsymbol n+r u=g_R\). The solver adds <code>expr1</code> times the unknown to the left-hand side and <code>expr2</code> to the right-hand side.</p>
 </div>
-<div class="paragraph">
-<p>For example, in a heat transfer problem, a Robin boundary condition may specify a heat transfer coefficient that relates the temperature difference between the boundary and the surrounding medium to the heat flux at the boundary.
-In a fluid flow problem, a Robin boundary condition may specify a slip coefficient that relates the velocity difference between the boundary and the surrounding medium to the shear stress at the boundary.</p>
+<div id="ex:boudaryconditions:robin" class="paragraph examp">
+<p>For the <a href="../../../../toolboxes/latest/cfpdes/heat/ISO_10211_2007/index.html" class="xref page">thermal bridge</a>, set \(r=h\) and \(g_R=hT_e\). The resulting <strong>outward</strong> heat flow density is \(h(T-T_e)\).</p>
 </div>
-<div class="paragraph">
-<p>The Robin boundary condition is useful in modeling situations where the boundary is in contact with a medium that has a different thermal or mechanical behavior than the domain. It provides a more realistic and accurate description of the physical problem than using only Dirichlet or Neumann boundary conditions.</p>
-</div>
-<div class="paragraph">
-<p>The Robin conditions may depend on the space variable \(x\), time \(t\), parameters \(\mu\).</p>
-</div>
-<div class="paragraph">
-<p>The shape of the Robin condition is the same as the unknown shape.</p>
-</div>
-<div id="def:robin" class="sidebarblock def">
-<div class="content">
-<div class="title">Robin condition</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{eqnarray*}
-- c \frac{\partial u_i}{\partial n} = \eta_i + \zeta_i u_i, \quad i=1,\dots,N
-\end{eqnarray*}\]
-</div>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>The user provides the expression for \((\eta_i)_{i=1\dots N}\) and \((\zeta_i)_{i=1\dots N}\) in the <code>.json</code> file only if Robin conditions are used.</p>
-</div>
-<div id="ex:boudaryconditions:robin" class="sidebarblock examp">
-<div class="content">
-<div class="title">Examples of Robin boundary condition</div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">"Robin": <i class="conum" data-value="1"></i><b>(1)</b>
-{
-    "top": <i class="conum" data-value="2"></i><b>(2)</b>
-    {
-        "expr1": "h_top:h_top", <i class="conum" data-value="3"></i><b>(3)</b>
-        "expr2": "h_top*T0_top:h_top:T0_top" <i class="conum" data-value="4"></i><b>(4)</b>
-    }
-}</code></pre>
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{"BoundaryConditions":{"heat":{"Robin":{
+  "top":{"expr1":"h_top:h_top","expr2":"h_top*T0_top:h_top:T0_top"},
+  "bottom":{"expr1":"h_bottom:h_bottom",
+            "expr2":"h_bottom*T0_bottom:h_bottom:T0_bottom"}
+}}}}</code></pre>
 </div>
 </div>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Keyword for Robin conditions.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>The physical entity (associated to the mesh) to which the condition is applied.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>Expression of \(\eta_i\). See more details in <a href="../../../../toolboxes/latest/modeling-analysis-using-json-files.html#_boundaryconditions" class="xref page">the json specifications</a>.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="4"></i><b>4</b></td>
-<td>Expression of \(\zeta_i\).</td>
-</tr>
-</table>
+<div class="paragraph">
+<p>In the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/ThermalBridgesENISO10211/thermo2dCase2.json">complete JSON</a>, the two exchange coefficients are 1/0.06 and 1/0.11 W/(m²·K), with ambient temperatures of 0 and 20 °C respectively.
+On the top face <code>expr2</code> vanishes while <code>expr1</code> still enforces exchange.
+For the <a href="#heat-plate/index.adoc" class="xref unresolved">CFPDE plate</a>, use the exterior temperature of 297 K at the Robin edge.</p>
 </div>
 </div>
 </div>
@@ -1261,235 +829,157 @@ In a fluid flow problem, a Robin boundary condition may specify a slip coefficie
 <h2 id="_finite_element_approximation"><a class="anchor" href="#_finite_element_approximation"></a>7. Finite Element Approximation</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The following table summarizes the supported finite element approximation for each type of unknown.
-Here&#8217;s an example of an asciidoc table with a list of finite elements supported by the Coefficient form PDE toolbox:</p>
+<p>Set <code>Models.&lt;equation&gt;.setup.unknown.basis</code> for each unknown.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/CMakeLists.txt#L6-L24">CFPDE build definition</a> registers these names.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
+<col style="width: 22.2222%;">
 <col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
+<col style="width: 44.4445%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Finite Element</th>
-<th class="tableblock halign-left valign-top">polynomial order</th>
-<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">JSON value</th>
+<th class="tableblock halign-left valign-top">Space</th>
+<th class="tableblock halign-left valign-top">Example</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Pch&lt;k&gt;</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0,1,2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Piecewise continuous scalar functions of arbitrary degree \(k\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Pch1</code>, <code>Pch2</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Continuous scalar, degree 1 or 2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#two-spaces/index.adoc" class="xref unresolved">Two scalar fields</a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Pchv&lt;k&gt;</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0,1,2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Piecewise continuous vectorial functions of arbitrary degree \(k\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Pchv1</code>, <code>Pchv2</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Continuous vector, degree 1 or 2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#stokes-cavity/index.adoc" class="xref unresolved">Velocity</a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>RT&lt;k&gt;</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">k=0</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Raviart-Thomas element of degree \(k\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Pdh1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Discontinuous scalar, degree 1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#rotating-hill/index.adoc" class="xref unresolved">Rotating hill</a>, discontinuous variant</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>NED&lt;k&gt;</code></p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Nedelec&#8217;s first family of curl-conforming elements</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Ned1h0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">First-family Nédélec edge elements, lowest order</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#magnetic/index.adoc" class="xref unresolved">Magnetic potential</a></p></td>
 </tr>
 </tbody>
 </table>
-<div class="paragraph">
-<p>This table lists various finite elements supported by Coefficient form PDE, along with a brief description of each element.</p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-Feel++ supports a wider range of finite elements, including piecewise arbitrary order polynomials, as well as mixed finite elements such as Raviart-Thomas and Brezzi-Douglas-Marini elements or Nedelec&#8217;s first families.
-</td>
-</tr>
-</table>
-</div>
 </div>
 </div>
 <div class="sect1">
 <h2 id="_time_scheme"><a class="anchor" href="#_time_scheme"></a>8. Time scheme</h2>
 <div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/options.cpp#L112-L121">equation options</a> default to <code>BDF</code>. Choose the scheme in the CFG section for each evolving field.
+Use <code>[ts]</code> for the shared time interval. The output frequency counts solver steps.
+For example, the following settings reproduce the time grid of the <a href="#prey-predator/index.adoc" class="xref unresolved">early growth study</a>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">[cfpdes.equation1]
+time-stepping=Theta
+time-stepping.theta.value=0.5
+
+[cfpdes.equation2]
+time-stepping=Theta
+time-stepping.theta.value=0.5
+
+[ts]
+time-initial=0
+time-final=50
+time-step=0.25
+
+[exporter]
+freq=2</code></pre>
+</div>
+</div>
 <div class="sect2">
 <h3 id="_backward_differences_formula"><a class="anchor" href="#_backward_differences_formula"></a>8.1. Backward Differences Formula</h3>
 <div class="paragraph">
-<p>The backward difference formula scheme is a numerical method for approximating the derivative of a function. It is commonly used in numerical analysis and is defined as:</p>
-</div>
-<div class="paragraph">
-<p>\(f'(x_n) ≈ \frac{1}{\Delta t} \left(\alpha f(x_n) + \beta f(x_{n-1}) + \gamma f(x_{n-2}) + \dots\right)\)</p>
-</div>
-<div class="paragraph">
-<p>where \(\Delta t\) is the time step size, \(x_n\) is the point at which the derivative is approximated, and \(\alpha\), \(\beta\), \(\gamma\), etc. are coefficients that depend on the order of the scheme.</p>
-</div>
-<div class="paragraph">
-<p>For example, the first-order backward difference formula scheme is:</p>
-</div>
-<div class="paragraph">
-<p>\(f'(x_n) ≈ (f(x_n) - f(x_{n-1})) / \Delta t\)</p>
-</div>
-<div class="paragraph">
-<p>whereas the second-order backward difference formula scheme is:</p>
-</div>
-<div class="paragraph">
-<p>\(f'(x_n) ≈ (3f(x_n) - 4f(x_{n-1}) + f(x_{n-2})) / (2 \Delta t)\)</p>
-</div>
-<div class="paragraph">
-<p>and so on. The backward difference formula scheme is useful when the function is only known at discrete points and its derivative needs to be approximated at those points.</p>
+<p>For a uniform time step \(\Delta t\), backward Euler approximates \(\partial_t u\) by \((u^{n+1}-u^n)/\Delta t\).
+Once two previous states are available, second-order BDF uses \((3u^{n+1}-4u^n+u^{n-1})/(2\Delta t)\).
+To request the latter, set <code>time-stepping=BDF</code> and <code>bdf.order=2</code> in the equation section.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_theta_scheme"><a class="anchor" href="#_theta_scheme"></a>8.2. Theta scheme</h3>
 <div class="paragraph">
-<p>The theta scheme is a numerical method for solving partial differential equations. It is a finite difference scheme that combines the forward and backward difference formulas to obtain a weighted average of the solutions at the current and previous time steps. The theta scheme is defined as:</p>
+<p>For a semidiscrete system \(M\dot u+F(u,t)=0\), with mass matrix \(M\) and spatial residual \(F\), the method solves</p>
 </div>
 <div class="stemblock">
 <div class="content">
-\[\frac{u_i^{n+1} - u_i^n}{\Delta t} = \theta f(u_{i}^{n+1}) + (1-\theta)f(u_{i}^{n})\]
+\[ M\frac{u^{n+1}-u^n}{\Delta t}+
+ \theta F(u^{n+1},t^{n+1})+(1-\theta)F(u^n,t^n)=0 .\]
 </div>
 </div>
 <div class="paragraph">
-<p>where \(u_i^n\) is the numerical solution at the \(i\)-th spatial point and \(n\)-th time step, \(\Delta t\) and \(\Delta x\) are the time and spatial step sizes, and \(\theta\) is a parameter that determines the weighting between the current and previous time steps.</p>
+<p>The formula gives backward Euler at \(\theta=1\) and forward Euler at \(\theta=0\).
+The default weight for <code>Theta</code> is 0.5, which averages both residuals (Crank–Nicolson).
+== Stabilized finite element methods</p>
 </div>
 <div class="paragraph">
-<p>When \(\theta=0\), the scheme reduces to the backward difference formula, whereas when \(\theta=1\), it reduces to the forward difference formula.</p>
+<p>Start with the <a href="#theory.adoc" class="xref unresolved">Galerkin form</a>. The equation option <code>stabilization</code> defaults to false.
+The <a href="#advection-skew/index.adoc" class="xref unresolved">oblique advection study</a> switches it on for <code>equation1</code>.</p>
 </div>
-<div class="paragraph">
-<p>For \(\theta=0.5\), the scheme is known as the <strong>Crank-Nicolson scheme</strong>, which is a popular choice due to its stability and accuracy. The theta scheme is widely used in numerical simulations of heat transfer, fluid flow, and other physical phenomena.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_stabilized_finite_element_methods"><a class="anchor" href="#_stabilized_finite_element_methods"></a>9. Stabilized finite element methods</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>Stabilized finite element methods are a class of numerical methods used to solve partial differential equations (PDEs).
-These methods are designed to overcome the limitations of traditional finite element methods, which can suffer from numerical instabilities and inaccuracies when applied to certain types of PDEs, such as those with convection-dominated or highly oscillatory solutions.</p>
-</div>
-<div class="paragraph">
-<p>Stabilized finite element methods introduce additional terms to the weak form of the PDE, which act as stabilizers to improve the accuracy and stability of the numerical solution.
-These terms are typically chosen to balance the effects of convection, diffusion, and reaction in the PDE, and to ensure that the numerical solution satisfies certain physical and mathematical constraints.</p>
-</div>
-<div class="paragraph">
-<p>There are several types of stabilized finite element methods, including <strong>streamline diffusion</strong>, <strong>Petrov-Galerkin</strong>, and <strong>least-squares</strong> methods.
-Each method has its own strengths and weaknesses, and the choice of method depends on the specific problem being solved.</p>
-</div>
-<div class="paragraph">
-<p>Stabilized finite element methods have been successfully applied to a wide range of PDE problems, including fluid dynamics, heat transfer, and structural mechanics.
-They have also been used in the development of advanced simulation tools for engineering and scientific applications.</p>
-</div>
-<div class="paragraph">
-<p>Coefficient form PDE toolbox provides the possibility to use stabilized finite element methods (GaLS and SUPG) for equations such as the advection diffusion reaction equation.</p>
-</div>
-<div class="sect2">
-<h3 id="_gals"><a class="anchor" href="#_gals"></a>9.1. GaLS</h3>
-<div class="paragraph">
-<p>The Galerkin least squares formulation is a stabilized finite element method used to solve partial differential equations. The variational formulation of the Galerkin least squares method is given by:</p>
-</div>
-<div class="paragraph">
-<p>Find \(u \in V\) such that</p>
-</div>
-<div class="stemblock">
+<div class="listingblock">
 <div class="content">
-\[a(u,v) = l(v) \quad \forall v \in V\]
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">[cfpdes.equation1]
+stabilization=1
+stabilization.type=unusual-gls</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>where \(V\) is a finite element space, \(a\) is the bilinear form defined by, for \((u,v) \in V \times V)\)</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[a(u,v) = \int_{\Omega} \left( \epsilon \nabla u \cdot \nabla v + \beta \nabla u \cdot v + \gamma u v \right) dx + \int_{\partial \Omega} \alpha u v ds\]
-</div>
-</div>
-<div class="paragraph">
-<p>and \(l\) is the linear form defined by</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[l(v) = \int_{\Omega} f v dx\]
-</div>
-</div>
-<div class="paragraph">
-<p>Here, \(\epsilon\), \(\beta\), and \(\gamma\) are positive constants that control the balance between diffusion, convection, and reaction in the PDE, and \(\alpha\) is a positive constant that controls the strength of the stabilization term on the boundary.
-The Galerkin least squares method introduces additional terms to the bilinear form that act as stabilizers to improve the accuracy and stability of the numerical solution.
-These terms are chosen to minimize the residual of the PDE in a least squares sense, and are typically expressed in terms of the gradient of the solution and its higher-order derivatives.
-The Galerkin least squares method has been shown to be effective in solving a wide range of PDE problems, including convection-dominated and highly oscillatory problems.</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[a_{\text{GLS}}(u,v) = a(u,v) + \tau \int_{\Omega} \left( \epsilon \nabla u - \beta u \right) \cdot \left( \epsilon \nabla v - \beta v \right) dx + \tau \int_{\Omega} \gamma u v dx\]
-</div>
-</div>
-<div class="paragraph">
-<p>where \(\tau\) is a positive constant that controls the strength of the stabilization term.
-The first term in the additional terms is a diffusion term that penalizes the gradient of the solution, while the second term is a convection term that penalizes the solution itself.
-The third term is a reaction term that ensures that the numerical solution satisfies certain physical and mathematical constraints.
-The Galerkin least squares method with these additional terms has been shown to be effective in improving the accuracy and stability of the numerical solution for a wide range of PDE problems.</p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_supg"><a class="anchor" href="#_supg"></a>9.2. SUPG</h3>
-<div class="paragraph">
-<p>The Streamline Upwind Petrov Galerkin (SUPG) method is a stabilized finite element method used to solve partial differential equations. The additional terms in the SUPG method are given by:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[a_{\text{SUPG}}(u,v) = a(u,v) + \tau \left( \mathbf{\beta} \cdot \nabla u - \frac{1}{2} \Delta u \right) \left( \mathbf{b} \cdot \nabla v - \frac{1}{2} \Delta v \right)\]
-</div>
-</div>
-<div class="paragraph">
-<p>where \(\tau\) is a positive constant that controls the strength of the stabilization term, \(\beta\) is a vector field that represents the direction and magnitude of the convection term in the PDE, and \(\Delta\) is the Laplace operator. The SUPG method introduces an additional term that penalizes the gradient of the solution in the direction of the convection term, which improves the accuracy and stability of the numerical solution for convection-dominated problems. The SUPG method has been shown to be effective in solving a wide range of PDE problems, including fluid dynamics and heat transfer.</p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_coefficient_form_pde_toolbox"><a class="anchor" href="#_coefficient_form_pde_toolbox"></a>9.3. Coefficient form PDE toolbox</h3>
-<div class="paragraph">
-<p>Given a <code>cfpdes</code> equation named <code>myeq</code>, SUPG and GaLS can be used as stabilisation methods.
-In the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.cfg">advection example</a>, set <code>stabilization=1</code> and <code>stabilization.type=unusual-gls</code> under <code>[cfpdes.equation1]</code>. Replace <code>equation1</code> with the name in your <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.json">JSON model</a>.</p>
+<p>For constant scalar diffusion and stationary advection–diffusion–reaction, define the element residual
+\(R_K(u_h)=-c\Delta u_h+\boldsymbol\beta\cdot\nabla u_h+a u_h-f\).
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/coefficientformpdeassemblystabilizationgls.hpp#L169-L366">assembly</a> adds a weighted residual term
+\(\sum_K \tau_K(R_K(u_h),P_K(w_h))_K\) to the weak equation.
+Here \(\tau_K\) is an element weight, and the test operator in this setting is
+\(P_K(w_h)=\boldsymbol\beta\cdot\nabla w_h+s(-c\Delta w_h+a w_h)\).</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 2. Stabilisation methods</caption>
 <colgroup>
-<col style="width: 50%;">
-<col style="width: 50%;">
+<col style="width: 25%;">
+<col style="width: 12.5%;">
+<col style="width: 62.5%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">type</th>
-<th class="tableblock halign-left valign-top"></th>
+<th class="tableblock halign-left valign-top"><code>stabilization.type</code></th>
+<th class="tableblock halign-left valign-top">\(s\)</th>
+<th class="tableblock halign-left valign-top">Effect</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>gls</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">default option</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Galerkin least squares. This is the default type when stabilization is enabled.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>supg</code></p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Test along the streamline direction. See <a href="#skew-supg/index.adoc" class="xref unresolved">transport on a skew mesh</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>unusual-gls</code></p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reverse the sign of the diffusion and reaction terms in the test operator.</p></td>
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>On affine triangles the element Laplacian vanishes for <code>Pch1</code>. The reaction term still matters in <a href="#reaction-diffusion/index.adoc" class="xref unresolved">reaction and diffusion</a>, which has zero transport velocity.
+Check the nodal range as well as an integral. Stabilization does not guarantee a discrete maximum principle.</p>
+</div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_next_steps"><a class="anchor" href="#_next_steps"></a>10. Next steps</h2>
+<h2 id="_next_steps"><a class="anchor" href="#_next_steps"></a>9. Next steps</h2>
 <div class="sectionbody">
 <div class="ulist">
 <ul>
