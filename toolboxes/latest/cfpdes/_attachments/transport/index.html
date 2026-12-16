@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Taylor–Green transport | Feel++</title>
+    <link rel="stylesheet" href="../phase/phase.css" />
+    <link rel="stylesheet" href="transport.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <div class="overline">
+            Feel++ &nbsp; / &nbsp; Coefficient form PDEs
+          </div>
+          <h1>Tracer transport</h1>
+        </div>
+        <label id="choice"
+          >Compare<select id="dataset">
+            <option value="2">2D · Square</option>
+            <option value="3">3D · Cube</option>
+            <option value="check">3D · Mesh check</option>
+          </select></label
+        >
+      </header>
+      <p id="status" role="status">Reading the saved fields…</p>
+      <noscript
+        >Enable JavaScript to play the recorded fields. The study also links to
+        the figures and data.</noscript
+      >
+      <section id="display" hidden>
+        <div id="volume" hidden>
+          <label
+            >View
+            <select id="mode">
+              <option value="cube">Cutaway</option>
+              <option value="slice">XY section</option>
+            </select></label
+          >
+          <label
+            ><span id="level">z = 1</span
+            ><input
+              id="depth"
+              type="range"
+              min="0"
+              max="16"
+              step="1"
+              value="16"
+              aria-label="Height in the cube"
+          /></label>
+          <label id="rotation"
+            >Rotate<input
+              id="azimuth"
+              type="range"
+              min="-180"
+              max="180"
+              value="-53"
+              step="1"
+              aria-label="Viewing angle in degrees"
+          /></label>
+        </div>
+        <div class="pair">
+          <figure>
+            <figcaption>
+              <label
+                ><span id="left-name">A · Pe</span
+                ><select id="left-pe" aria-label="Péclet number left">
+                  <option>10</option>
+                  <option>30</option>
+                  <option>50</option>
+                </select></label
+              >
+            </figcaption>
+            <div
+              class="field"
+              id="left"
+              role="img"
+              aria-label="Tracer concentration on the left"
+            ></div>
+            <div class="legend" id="left-scale"></div>
+            <div class="ticks" id="left-labels"></div>
+            <div class="range" id="left-range"></div>
+            <div class="score"><strong id="left-mass"></strong> retained</div>
+            <a id="left-csv">CSV</a>
+          </figure>
+          <figure>
+            <figcaption>
+              <label
+                ><span id="right-name">B · Pe</span
+                ><select id="right-pe" aria-label="Péclet number right">
+                  <option>10</option>
+                  <option>30</option>
+                  <option>50</option>
+                </select></label
+              >
+            </figcaption>
+            <div
+              class="field"
+              id="right"
+              role="img"
+              aria-label="Tracer concentration on the right"
+            ></div>
+            <div class="legend" id="right-scale"></div>
+            <div class="ticks" id="right-labels"></div>
+            <div class="range" id="right-range"></div>
+            <div class="score"><strong id="right-mass"></strong> retained</div>
+            <a id="right-csv">CSV</a>
+          </figure>
+        </div>
+        <div class="options">
+          <button id="mesh" aria-pressed="false">Mesh</button>
+          <label
+            ><input id="contrast" type="checkbox" /> Rescale both fields at each
+            time</label
+          >
+          <span id="space"></span>
+        </div>
+        <div class="controls">
+          <div class="timebar">
+            <output id="timestamp" for="time"></output>
+            <span id="counter"></span>
+          </div>
+          <input
+            type="range"
+            id="time"
+            aria-label="Recorded model time"
+            min="0"
+            max="0"
+            step="1"
+            value="0"
+          />
+          <div class="toolbar">
+            <button id="first" title="First frame" aria-label="First frame">
+              |‹
+            </button>
+            <button
+              id="prev"
+              title="Previous frame"
+              aria-label="Previous frame"
+            >
+              ‹
+            </button>
+            <button id="play">Play</button>
+            <button id="next" title="Next frame" aria-label="Next frame">
+              ›
+            </button>
+            <button id="last" title="Last frame" aria-label="Last frame">
+              ›|
+            </button>
+            <select id="speed" aria-label="Playback speed">
+              <option value="2">2 fps</option>
+              <option value="8" selected>8 fps</option>
+              <option value="16">16 fps</option>
+            </select>
+          </div>
+        </div>
+        <section class="graph">
+          <div class="keys">
+            <label
+              ><select id="quantity" aria-label="Quantity on the graph">
+                <option value="2">Mass retained (%)</option>
+                <option value="5">Minimum at vertices</option>
+                <option value="6">Maximum at vertices</option>
+                <option value="3">L² norm</option>
+                <option value="4">Outward flux</option>
+              </select></label
+            ><span id="lineA"></span><span id="lineB"></span>
+          </div>
+          <canvas
+            id="chart"
+            role="img"
+            aria-label="Two runs at matching times"
+          ></canvas>
+          <footer>
+            <span id="readingA"></span><span id="readingB"></span>
+          </footer>
+        </section>
+        <p class="note">
+          Select a time on the graph or use the slider. Both fields share a
+          color scale. The displayed extrema refer to the full mesh.
+        </p>
+      </section>
+    </main>
+    <script type="module" src="transport.js"></script>
+  </body>
+</html>

@@ -32,7 +32,7 @@ const colors = {
 }
 const label = (x) => String(Number(x.toPrecision(3)))
 
-export function fieldView(name) {
+export function fieldView(name, palette = colors[name]) {
   const node = document.getElementById(name)
   const win = vtkGenericRenderWindow.newInstance({
     background: [0.965, 0.98, 1],
@@ -54,7 +54,6 @@ export function fieldView(name) {
   mapper.setScalarModeToUsePointFieldData()
   mapper.setColorByArrayName(name)
   mapper.setInterpolateScalarsBeforeMapping(true)
-  const palette = colors[name]
   document.getElementById(name + '-scale').style.background =
     'linear-gradient(90deg,' + palette.join(',') + ')'
   const lut = vtkColorTransferFunction.newInstance()
