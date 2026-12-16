@@ -1,0 +1,89 @@
+{
+  "Name": "Cahn–Hilliard spinodal decomposition in 3D",
+  "ShortName": "spinodal-3d",
+  "Models": {
+    "cfpdes": {
+      "equations": [
+        "equation1",
+        "equation2"
+      ]
+    },
+    "equation1": {
+      "setup": {
+        "unknown": {
+          "basis": "Pch1",
+          "name": "c",
+          "symbol": "c"
+        },
+        "coefficients": {
+          "d": "1",
+          "gamma": "{-M*equation2_grad_mu_0,-M*equation2_grad_mu_1,-M*equation2_grad_mu_2}:equation2_grad_mu_0:equation2_grad_mu_1:equation2_grad_mu_2:M"
+        }
+      }
+    },
+    "equation2": {
+      "setup": {
+        "unknown": {
+          "basis": "Pch1",
+          "name": "mu",
+          "symbol": "mu"
+        },
+        "coefficients": {
+          "gamma": "{lambda*equation1_grad_c_0,lambda*equation1_grad_c_1,lambda*equation1_grad_c_2}:equation1_grad_c_0:equation1_grad_c_1:equation1_grad_c_2:lambda",
+          "a": "1",
+          "f": "2*A*equation1_c*(1-equation1_c)*(1-2*equation1_c):A:equation1_c"
+        }
+      }
+    }
+  },
+  "Parameters": {
+    "M": 1,
+    "lambda": 0.01,
+    "A": 10
+  },
+  "Meshes": {
+    "cfpdes": {
+      "Import": {
+        "filename": "$cfgdir/cube.geo",
+        "hsize": 0.0625
+      }
+    }
+  },
+  "Materials": {
+    "mixture": {
+      "markers": "Omega"
+    }
+  },
+  "BoundaryConditions": {},
+  "InitialConditions": {
+    "equation1": {
+      "c": {
+        "Expression": {
+          "seed": {
+            "markers": "Omega",
+            "expr": "0.5+0.001*(cos(1*pi*x)*cos(3*pi*y)*cos(6*pi*z)-cos(2*pi*x)*cos(6*pi*y)*cos(3*pi*z)+cos(4*pi*x)*cos(2*pi*y)*cos(5*pi*z)+cos(6*pi*x)*cos(2*pi*y)*cos(1*pi*z)-cos(3*pi*x)*cos(4*pi*y)*cos(5*pi*z)-cos(1*pi*x)*cos(6*pi*y)*cos(2*pi*z)-cos(5*pi*x)*cos(4*pi*y)*cos(2*pi*z)+cos(5*pi*x)*cos(1*pi*y)*cos(5*pi*z)+cos(2*pi*x)*cos(3*pi*y)*cos(5*pi*z)-cos(3*pi*x)*cos(5*pi*y)*cos(2*pi*z)):x:y:z"
+          }
+        }
+      }
+    },
+    "equation2": {
+      "mu": {
+        "Expression": {
+          "initial": {
+            "markers": "Omega",
+            "expr": "0"
+          }
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "cfpdes": {
+      "Exports": {
+        "fields": [
+          "all"
+        ]
+      }
+    }
+  }
+}
