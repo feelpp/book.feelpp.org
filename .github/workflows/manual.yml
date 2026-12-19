@@ -16,7 +16,7 @@ jobs:
   build:
     runs-on: self-ubuntu-24.04
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with:
         fetch-depth: 0
     - name: Python Install
@@ -24,13 +24,15 @@ jobs:
         python -m venv --system-site-packages .venv
         source .venv/bin/activate
         pip install -I -r requirements.txt
-    - uses: actions/setup-node@v5
+    - uses: actions/setup-node@v7
       with:
-        node-version: '22'
+        node-version: '^22.12.0'
     - name: Npm Install
       run: |
         npm ci
         echo "${{ github.workspace }}/node_modules/.bin" >> $GITHUB_PATH
+    - name: Check citations with current and archived Toolbox editions
+      run: node --test scripts/cited-by.test.js
     - name: Build
       run: |
         source .venv/bin/activate

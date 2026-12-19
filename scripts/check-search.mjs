@@ -44,6 +44,22 @@ const indexed = url => {
   return page.content
 }
 
+// A build may still aggregate a Toolbox revision predating the bibliography.
+const study = '/toolboxes/latest/cfpdes/cahn-hilliard/index.html'
+const works = '/toolboxes/latest/cited-by.html'
+if (pages.some(page => page.url === works) || read(study).includes('class="citation"')) {
+  for (const url of [study, works]) {
+    assert.match(indexed(url), /Acta Metallurgica/)
+    assert.doesNotMatch(indexed(url), /↩|Return to citation|Occurrence 1/)
+  }
+  assert(read(works).includes('cfpdes/cahn-hilliard/index.html#cite-cahnHilliard1958-2"'), 'Missing repeated citation')
+}
+for (const asset of ['_/js/site.js', '_/css/site.css']) {
+  assert(read(asset).includes('citation-preview'), `Missing citation previews in ${asset}`)
+}
+assert(!readdirSync(site, { recursive: true }).some(name => /(^|[/\\])references\.(csl|lock)\.json$/.test(name)),
+  'The bibliography and key registry must stay out of public assets')
+
 // Check what readers can actually find. A missing remote include can leave an empty code block.
 for (const url of ['/dev/latest/tutorial/index.html', '/user/latest/using/toolboxes/index.html']) {
   const content = indexed(url)
