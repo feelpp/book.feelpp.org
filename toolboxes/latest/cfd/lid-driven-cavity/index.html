@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Lid-driven cavity flow from Re = 100 to 20,000 :: Feel++ Docs</title>
+    <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/cfd/lid-driven-cavity/index.html">
+    <link rel="prev" href="../stokes_boundary_layer/index.html">
+    <link rel="next" href="../backwardstep/index.html">
+    <meta name="description" content="Move the lid of a square or a cube. Track the main vortex as viscosity falls, check velocity profiles and follow startup at Re = 10,000.">
+    <meta name="generator" content="Antora 3.1.12">
+<link rel="stylesheet" href="../../../../_/css/site.css">
+
+<!-- Font Awesome webfont CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link rel="stylesheet" href="../../../../_/css/listing.css">
+<link rel="icon" href="../../../../_/img/favicon.ico" type="image/x-icon">
+<script>!function(l,p){if(l.protocol!==p&&l.host=="docs.antora.org"){l.protocol=p}else if(/\.gitlab\.io$/.test(l.host)){l.replace(p+"//docs.antora.org"+l.pathname.substr(l.pathname.indexOf("/",1))+l.search+l.hash)}}(location,"https:")</script>
+
+
+
+<script type="text/x-mathjax-config">
+MathJax.Hub.Config({
+  messageStyle: "none",
+  tex2jax: {
+    inlineMath: [['$','$'], ['\\(','\\)']],
+    displayMath: [['$$','$$'], ['\\[','\\]']],
+    processEscapes: true,
+    processEnvironments: true,
+    ignoreClass: "nostem|nolatexmath"
+  },
+  asciimath2jax: {
+    delimiters: [["\\$", "\\$"]],
+    ignoreClass: "nostem|noasciimath"
+  },
+
+  TeX: {
+      Macros: {
+      bold: ["{\\bf #1}",1],
+      calTh: "{\\mathcal{T}_h}",
+      card: ["{\\operatorname{card}(#1)}",1],
+      card: ["{\\operatorname{card}(#1)}",1],
+      Ck: ["{\\mathcal{C}^{#1}}",1],
+      deformt: ["{\\mathbf{\\varepsilon(#1)}}",1],
+      diam: "{\\operatorname{diam}}",
+      dim: ["{\\operatorname{dim}(#1)}",1],
+      disp: ["{\\mathbf{#1}}",1],
+      domain: "{\\Omega}",
+      ds: "",
+      essinf: "{\\operatorname{ess}\\, \\operatorname{inf}}",
+      F:"{\\mathcal{F}}",
+      geo: "{\\mathrm{geo}}",
+      Ich: ["{\\mathcal{I}^{#1}_{c,h}#2}",2],
+      Id: "{\\mathcal{I}}",
+      Ilag: ["{\\mathcal{I}^{\\mathrm{lag}}_{#1}}",1],
+      jump: ["{[\\![ #1 ]\\!]}",1],
+      n:"{\\mathbf{n}}",
+      Ne: "{N_{\\mathrm{e}}}",
+      Next: "{\\mathrm{n}}",
+      nf: "{n_f}",
+      ngeo: "{n_{\\mathrm{geo}}}",
+      Nma: "{N_{\\mathrm{ma}}}",
+      NN: "{\\mathbb N}",
+      Nno: "{N_{\\mathrm{no}}}",
+      Nso: "{N_{\\mathrm{so}}}",
+      opdim: "{\\operatorname{dim}}",
+      p: "{\\mathrm{p}}",
+      P:"{\\mathcal{P}}",
+      Pch: ["{P^{#1}_{c,h}}",1],
+      Pcho: ["{P^{#1}_{c,h,0}}",1],
+      Pk: ["{\\mathcal{P}^{#1}}",1],
+      poly: ["{\\mathbb{#1}",1],
+      poly: ["{\\mathbb{#1}}",1],
+      prect: ["{\\left\\(#1\\right\\)}",1],
+      q:"{\\mathbf{q}}",
+      Qch: ["{Q^{#1}_{c,h}}",1],
+      Qk: ["{\\mathcal{Q}^{#1}}",1],
+      R: ["{\\mathbb{R}^{#1}}",1],
+      RR: "{\\mathbb R}",
+      set: ["{\\left\\{#1\\right\\}}",1],
+      stresst: ["{\\mathbf{\\sigma(#1)}}",1],
+      T:"{\\mathcal{T}}",
+      tr: "{\\operatorname{tr}}",
+      v:"{\\mathbf{v}}",
+      vertiii: ["\\left\\vert\\kern-0.25ex\\left\\vert\\kern-0.25ex\\left\\vert #1 \\right\\vert\\kern-0.25ex\\right\\vert\\kern-0.25ex\\right\\vert",1]
+  },
+  extensions: ["mhchem.js"] 
+  }
+});
+</script>
+<!--<script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.3/MathJax.js?config=TeX-MML-AM_CHTML"></script>-->
+<!-- <script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-MML-AM_CHTML' async></script> -->
+<script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-AMS_CHTML'></script>
+<!--<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.6.0/MathJax.js?config=TeX-MML-AM_HTMLorMML"></script>-->
+
+<!--<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.9.0/katex.min.css" integrity="sha384-TEMocfGvRuD1rIAacqrknm5BQZ7W7uWitoih+jMNFXQIbNl16bO8OZmylH/Vi/Ei" crossorigin="anonymous">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.9.0/katex.min.js" integrity="sha384-jmxIlussZWB7qCuB+PgKG1uLjjxbVVIayPJwi6cG6Zb4YKq0JIw+OMnkkEC7kYCq" crossorigin="anonymous"></script>-->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-65761593-1"></script>
+<script>function gtag(){dataLayer.push(arguments)};window.dataLayer=window.dataLayer||[];gtag('js',new Date());gtag('config','UA-65761593-1')</script>
+<script>var uiRootPath = '../../../../_'</script>
+
+<script type='text/javascript' src='https://platform-api.sharethis.com/js/sharethis.js#property=5f34e90f94876f0012457ea1&product=sop' async='async'></script>
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar  navbar-expand-sm bg-dark navbar-dark">
+    <div class="navbar-brand">
+      <div class="navbar-item feelpp-logo">
+        <a href="https://docs.feelpp.org"><img src="../../../../_/img/feelpp-logo.svg" alt="Feel++ logo"/></a>
+      </div>
+      <button class="navbar-burger" data-target="topbar-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <div class="navbar-item search hide-for-print">
+          <form class="search" role="search">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/>
+            </svg>
+            <input type="text" placeholder="Search Feel++ Docs" class="query" id="search-query" aria-label="Search documentation" autocomplete="off">
+          </form>
+        </div>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <div class="navbar-link">Manuals</div>
+          <div class="navbar-dropdown">
+            <a class="navbar-item" href="https://docs.feelpp.org/user/">User</a>
+            <a class="navbar-item" href="https://docs.feelpp.org/dev/">Developer</a>
+            <a class="navbar-item" href="https://docs.feelpp.org/toolbox/">Toolbox</a>
+          </div>
+        </div>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <div class="navbar-link" data-title="Support">
+            <span class="icon"><img src="../../../../_/img/octicons-24.svg#view-comment-discussion"></span>
+          </div>
+          <div class="navbar-dropdown is-right">
+            <a class="navbar-item has-icon" href="https://join.slack.com/t/feelpp/shared_invite/zt-2qe0q9hw-4pVbhohCXUE6Po9Ma8dbiQ" target="_blank" rel="noopener">
+              <span class="icon"><img src="../../../../_/img/slack-icon.svg"></span>
+              <span>Chat</span>
+            </a>
+            <a class="navbar-item has-icon" href="https://github.com/orgs/feelpp/discussions" target="_blank" rel="noopener">
+              <span class="icon"><img src="../../../../_/img/octicons-16.svg#view-discussion-closed"></span>
+              <span>Discussions</span>
+            </a>
+            <a class="navbar-item has-icon" href="https://github.com/feelpp/toolbox" target="_blank" rel="noopener">
+              <span class="icon"><img src="../../../../_/img/octicons-16.svg#view-mark-github"></span>
+              <span>Source</span>
+            </a>
+            <a class="navbar-item has-icon" href="https://linkedin.com/company/feelpp" target="_blank" rel="noopener">
+              <span class="icon"><img src="../../../../_/img/social-icon/LinkedIn_black.svg"></span>
+              <span>LinkedIn</span>
+            </a>
+            <a class="navbar-item has-icon" href="https://github.com/feelpp/toolbox/issues" target="_blank" rel="noopener">
+              <span class="icon"><img src="../../../../_/img/octicons-16.svg#view-bug"></span>
+              <span>Issues</span>
+            </a>
+          </div>
+        </div>
+        <div class="navbar-item has-dropdown is-hoverable download-item">
+            <div class="navbar-item"><a href="../../../../user/latest/install/index.html" class="download-btn">Get Feel++</a></div>
+        </div>
+        <div class="navbar-item">
+          <a class="navbar-brand"  href="https://www.cemosis.fr">
+            <img class="cemosis-logo"  src="../../../../_/img/cemosis-logo.svg" alt="Cemosis logo"/>
+          </a>
+        </div>
+        <div class="navbar-item">
+          <a class="navbar-brand" href="https://www.cnrs.fr">
+            <img class="cnrs-logo" src="../../../../_/img/logo-cnrs.svg" alt="CNRS logo"/>
+          </a>
+        </div>
+        <div class="navbar-item">
+          <a class="navbar-brand" href="https://www.unistra.fr">
+            <img class="unistra-logo" src="../../../../_/img/unistra-logo.svg" alt="Université de Strasbourg logo"/>
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<a href="#" class="menu-expand-toggle"></a>
+<div class="nav-container" data-component="toolboxes" data-version="latest">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <h3 class="title"><a href="../../index.html">Toolboxes Manual</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../examples.html">Examples by Toolbox</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../fpp-studies.html">Run a study with fpp</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../advection-examples.html">Advection</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../alemesh-examples.html">Moving meshes</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../levelset-examples.html">Level sets</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../generator-examples.html">Case generators</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../cited-by.html">Cited works</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../cfpdes/index.html">Coefficient Form PDEs (CFPDE)</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/theory.html">Theory</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/manual.html">JSON and CFG</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/coefficientformpdes.html">Command</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/case-catalog.html">All inputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/prey-predator/index.html">Prey and predator waves</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/taylor-green-vortex/index.html">Taylor–Green vortex</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/cahn-hilliard/index.html">Cahn–Hilliard phase separation</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/bratu/index.html">Bratu on a square</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/heat/ISO_10211_2007/index.html">Thermal bridge</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/advection-skew/index.html">Franca–Valentin oblique advection</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/reaction-diffusion/index.html">Reaction and diffusion</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/drift-diffusion-1/index.html">Drift and diffusion</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/rotating-hill/index.html">Rotating Gaussian hill</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/skew-supg/index.html">Oblique advection with SUPG and shock capturing</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/stokes-cavity/index.html">Stokes flow in a cavity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/cfd2/index.html">Cylinder and bar</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/forced-convection/index.html">Forced convection</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/heat-plate/index.html">Transient heat conduction</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/natural-convection/index.html">Buoyant flow in a tall cavity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/l-shaped/index.html">Reentrant corners</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/beam/index.html">Linear elasticity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/magnetic/index.html">Magnetostatic potential</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/harmonic/index.html">Harmonic mesh motion</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/p-laplacian/index.html">Regularized p-Laplacian</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/two-spaces/index.html">Two equations on one mesh</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/magnet/index.html">Magnet cooling</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/joule/index.html">Two-region Joule heating</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/unit-square.html">Compare the square problems</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cfpdes/toolbox.html">Bratu configuration</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Manuals</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/case-catalog.html">Examples of coefficient form PDEs</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/coefficientformpdes.html">Coefficient Form PDEs Command Reference</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/manual.html">Configure coefficient form PDEs</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/theory.html">Coefficient form PDEs and boundary conditions</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/toolbox.html">Bratu Model Configuration</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/fluid/index.html">Fluid models with CFPDE</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/heat/index.html">Heat models with CFPDE</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/solid/index.html">Solid models with CFPDE</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/heat/ISO_10211_2007/index.html">Thermal bridge</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/unit-square.html">Bratu and oblique advection on a unit square</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/beam/index.html">Linear elasticity</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/advection-skew/index.html">Franca–Valentin oblique advection</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/bratu/index.html">Bratu on a square</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/cahn-hilliard/index.html">Cahn–Hilliard phase separation in 2D and 3D</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/cfd2/index.html">Cylinder and bar</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/drift-diffusion-1/index.html">Drift and diffusion</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/forced-convection/index.html">Forced convection</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/harmonic/index.html">Harmonic mesh motion</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/heat-plate/index.html">Transient heat conduction</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/l-shaped/index.html">Reentrant corners</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/joule/index.html">Two-region Joule heating</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/magnet/index.html">Magnet cooling</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/magnetic/index.html">Magnetostatic potential</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/natural-convection/index.html">Buoyant flow in a tall cavity</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/p-laplacian/index.html">Regularized p-Laplacian</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/prey-predator/index.html">Spiral waves in a prey–predator system</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/reaction-diffusion/index.html">Reaction and diffusion</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/skew-supg/index.html">Oblique advection with SUPG and shock capturing</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/rotating-hill/index.html">Rotating Gaussian hill</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/stokes-cavity/index.html">Stokes flow in a cavity</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/taylor-green-vortex/index.html">Taylor–Green advection and diffusion in 2D and 3D</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/two-spaces/index.html">Two equations on one mesh</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../csm/index.html">Computational Solid Mechanics</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Manuals</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/case-catalog.html">Solid mechanics examples</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/manual.html">Computational Solid Mechanics</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/solid.html">Solid Mechanics Command Reference</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/theory.html">Theory of Solid Mechanics</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/NAFEMS-le1/index.html">NAFEMS LE1 plate in tension</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/NAFEMS-le10/index.html">NAFEMS LE10 thick plate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/TurekHron/index.html">Turek–Hron beam under gravity</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/solenoid/index.html">Radial displacement of a solenoid</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/cantilever/index.html">Cantilever bending in 2D and 3D</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/pendulum2D/index.html">Two-dimensional pendulum</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/pendulum3D/index.html">Three-dimensional pendulum</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/ribs/index.html">Stiffening an angle bracket with ribs</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/point-force/index.html">Point force on a clamped square</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/rotating-winch/index.html">Rigid rotation of a winch link</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/sensor/index.html">A strain gauge support under opposing loads</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/sheet-rounding/index.html">Rounding the inside corner of a gusset plate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/spring/index.html">Extension of a helical spring</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/t-beam/index.html">Bending of a clamped T-beam</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/suspension/index.html">A suspension arm under a sinusoidal traction</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/torsion-bar/index.html">Torsion of a square bar</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/vierendeel-truss/index.html">A Vierendeel frame under a parabolic load</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../index.html">Computational Fluid Mechanics</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../stokes_boundary_layer/index.html">Oscillating Stokes layer</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="index.html">Lid-driven cavity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../backwardstep/index.html">Backward-facing steps</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../laminar_isothermal_backward_facing_step/index.html">Isothermal step</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../backwardstep/elman.html">Planar channel and square duct</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Manuals</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../case-catalog.html">Fluid mechanics examples</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../fluid.html">Fluid Mechanics Command Reference</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../manual.html">Computational Fluid Dynamics</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../theory-turbulence.html">Theory of Turbulent Flows</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../theory.html">Theory of Laminar Flows</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../TurekHron/index.html">CFD Benchmarks</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../oscillating_cylinder/index.html">Oscillating cylinder</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../pipestokes/index.html">Stokes flow in a pipe</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../cyclone/index.html">Cyclone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../spring/index.html">Spring CFD</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../heat/index.html">Heat Transfer</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Manuals</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/case-catalog.html">Heat transfer examples</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/heat.html">Heat Transfer Command Reference</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/manual.html">Heat Transfer</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/modeling.html">Heat transfer Modeling and Theory</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/theory.html">Heat Transfer Theory</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/ISO_10211_2007/index.html">Thermal bridges in building construction</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/2Dbuilding/index.html">Example Toolboxes 2D building</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/3Dbuilding/index.html">3D Building</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/cell/index.html">Diffusion and Uptake into a Spherical Cell</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/motor/index.html">Heat Transfer in a BWM Motor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/opus/index.html">Example : Electronic component cooling</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/radiative_cavity/index.html">Radiative cavity examples</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/stent/index.html">Drug Delivery in a Coronary Stent</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../heatfluid/index.html">Heat &amp; Fluid</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Manuals</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heatfluid/case-catalog.html">Heat and fluid flow examples</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heatfluid/heatfluid.html">Coupled Heat and Fluid Flow Command Reference</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heatfluid/manual.html">Heat Transfer and Fluids</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heatfluid/theory.html">Theory of Heat Transfer and Fluid</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heatfluid/2Dbuilding_NS/index.html">2D building with natural convection</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heatfluid/TurekHron/index.html">Forced convection around a cylinder</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heatfluid/cabin/index.html">Aerothermal Flow in an Airplane Cabin</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heatfluid/channel_flow_with_viscous_heating/index.html">Channel flow with viscous heating benchmark</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../fsi/index.html">Fluid Structure Interaction</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Manuals</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/case-catalog.html">Fluid–structure interaction examples</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/fsi.html">Fluid–Structure Interaction Command Reference</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/manual.html">Fluid Structure Interaction</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/theory.html">Fluid Structure Interaction</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/TurekHron/index.html">Turek-Hron FSI Benchmark</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/box/index.html">Inflatable box</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/lid-driven-cavity/index.html">Lid-driven Cavity Flow benchmark</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/structure/index.html">Inflatable structure</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/wavepressure2d/index.html">Wave Pressure 2D</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/wavepressure3d/index.html">Wave Pressure 3D</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../electric/index.html">Electric</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Manuals</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/case-catalog.html">Electric conduction examples</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/electric.html">Electric Conduction Command Reference</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/manual.html">Electrostatics toolbox</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/theory.html">Electrostatics toolbox</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/busbar/index.html">BusBar</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/convergence-square/index.html">Convergence square</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/electromagnets/index.html">Electromagnets</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/quarterturn/index.html">Quarter-Turn</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../thermoelectric/index.html">Thermo-Electric</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Manuals</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../thermoelectric/case-catalog.html">Thermoelectricity examples</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../thermoelectric/manual.html">Thermo-Electric</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../thermoelectric/theory.html">Theory of Joule Heating</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../thermoelectric/thermoelectric.html">Thermoelectricity Command Reference</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../thermoelectric/quarterturn/index.html">QuarterTurn</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../thermoelectric/electromagnet/index.html">ElectroMagnet</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../thermoelectric/peltier/index.html">Thermoelectric Effects: Peltier Cooling and Thermoelectric Generation</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../maxwell/index.html">Maxwell</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../maxwell/manual.html">Theory and Formulations</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Maxwell.html">Modeling</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/resistive-magnets-coupling.html">Coupled \(A-V-J-E-T\) Resistive Magnet Model</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Strategy.html">Variational Formulations and Solver Strategy</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/benchmarking.html">Benchmarking and Validation</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../maxwell/mqs/index.html">Maxwell Quasi-Static Models</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/mqs/AV.html">\(A-V\) formulation</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Tws/index.html">TEAM Workshop 13</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Torus/index.html">Torus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Inductor/index.html">Inductor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Harmonic/index.html">Harmonic Content and Multipoles</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Manuals</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Maxwell.html">Maxwell modeling</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Strategy.html">Variational formulations and resolution strategy</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/benchmarking.html">Benchmarking and validation</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/case-catalog.html">Maxwell examples</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/manual.html">Maxwell Theory and Formulations</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/resistive-magnets-coupling.html">Coupled \(A-V-J-E-T\) model for resistive magnets</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Harmonic/index.html">Harmonic Content &amp; Multipoles magnets</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Inductor/index.html">Inductor Benchmark</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Torus/index.html">Torus Benchmark</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Tws/index.html">Team Workshop 13 Benchmark</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../multifluid/index.html">Multifluid Flow</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Manuals</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../multifluid/case-catalog.html">Multifluid flow examples</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../multifluid/manual.html">Multifluid toolbox manual</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../multifluid/theory.html">Theory of Multifluid Flows</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../multifluid/drop2d/index.html">2D Drops Benchmark</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../multifluid/drop3d/index.html">3D Drop benchmark</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../hdg/index.html">Hybrized Discontinuous Galerkin</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Manuals</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/case-catalog.html">HDG examples</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/hdg_coupledpoisson.html">HDG Coupled Poisson Command Reference</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/hdg_elasticity.html">HDG Elasticity Command Reference</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/hdg_poisson.html">HDG Poisson Command Reference</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/manual.html">Hybrid Discontinuous Galerkin User Manual</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/theory.html">Hybridizable Discontinuous Galerkin Methods</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/red/index.html">RED: floating-gate nMOS transistor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/usquare/index.html">Examples of 2D Darcy flows</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/2Dchannel/index.html">Darcy flow through a channel</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Toolboxes Manual</span>
+    <span class="version">latest</span>
+  </div>
+  <ul class="components">
+      <li class="component">
+        <a class="title" href="../../../../user/latest/index.html">User Manual</a>
+          <ul class="versions">
+              <li class="version is-latest">
+                <a href="../../../../user/latest/index.html">latest</a>
+              </li>
+              <li class="version">
+                <a href="../../../../user/0.110/index.html">0.110</a>
+              </li>
+              <li class="version">
+                <a href="../../../../user/0.109/index.html">0.109</a>
+              </li>
+          </ul>
+      </li>
+      <li class="component is-current">
+        <a class="title" href="../../index.html">Toolboxes Manual</a>
+          <ul class="versions">
+              <li class="version is-current is-latest">
+                <a href="../../index.html">latest</a>
+              </li>
+              <li class="version">
+                <a href="../../../0.110/index.html">0.110</a>
+              </li>
+              <li class="version">
+                <a href="../../../0.109/index.html">0.109</a>
+              </li>
+          </ul>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../mor/latest/index.html">Model Order Reduction Manual</a>
+          <ul class="versions">
+              <li class="version is-latest">
+                <a href="../../../../mor/latest/index.html">latest</a>
+              </li>
+              <li class="version">
+                <a href="../../../../mor/0.110/index.html">0.110</a>
+              </li>
+              <li class="version">
+                <a href="../../../../mor/0.109/index.html">0.109</a>
+              </li>
+          </ul>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../dev/latest/index.html">Developer manuals</a>
+          <ul class="versions">
+              <li class="version is-latest">
+                <a href="../../../../dev/latest/index.html">latest</a>
+              </li>
+              <li class="version">
+                <a href="../../../../dev/0.110/index.html">0.110</a>
+              </li>
+              <li class="version">
+                <a href="../../../../dev/0.109/index.html">0.109</a>
+              </li>
+          </ul>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../feelpp-project/index.html">Template Project</a>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../contribute/index.html">Toolboxes Contribution Guide</a>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../data/index.html">Data Manual</a>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../math/index.html">Feel++ Mathematics</a>
+      </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+  <button class="nav-toggle"></button>
+    <a href="../../../../home/index.html" class="home-link"></a>
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../../index.html">Toolboxes Manual</a></li>
+    <li><a href="../index.html">Computational Fluid Mechanics</a></li>
+    <li><a href="index.html">Lid-driven cavity</a></li>
+  </ul>
+</nav>
+
+  <div class="page-versions">
+  <button class="version-menu-toggle" title="Show other versions of page">latest</button>
+  <div class="version-menu">
+    <a class="version is-current" href="index.html">latest</a>
+    <a class="version is-missing" href="../../../0.110/index.html">0.110</a>
+    <a class="version is-missing" href="../../../0.109/index.html">0.109</a>
+  </div>
+</div>
+
+    <div class="edit-this-page"><a href="https://github.com/feelpp/toolbox/edit/develop/toolboxes/modules/cfd/pages/lid-driven-cavity/index.adoc">Edit this Page</a></div>
+  
+  <div class="page-downloads">
+  <span class="label">Download as</span>
+  <ul class="download-options">
+    <li>
+      <a onclick="print(this)" href="#" data-toggle="tooltip" data-placement="left" title="Print to PDF"
+         class="pdf-download">
+        <img class="pdf-file-icon icon" src="../../../../_/img/pdf.svg"/> .pdf
+      </a>
+    </li>
+  </ul>
+</div>
+</div>
+
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Lid-driven cavity flow from Re = 100 to 20,000</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="../index.html" class="xref page">← CFD gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../fluid.html" class="xref page">Fluid command</a> · <a href="../case-catalog.html#solver-lid-driven-cavity-cfd2d" class="xref page">Original case</a></p>
+</div>
+<div class="paragraph lead">
+<p>Slide the top wall to the right while keeping every other wall fixed.
+The fluid travels down the right side, returns along the floor and rises on the left.
+Where does this clockwise circulation turn, and how long does the lid take to set the interior in motion?</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/lid-driven-cavity/sweep.png"><img src="../_images/lid-driven-cavity/sweep.png" alt="At Reynolds numbers 100, 1000 and 10000 the vortex centres move from the upper right towards the middle of the square."></a>
+</div>
+<div class="title">Figure 1. The dots mark the main vortex on the same 4,766 triangles. Reducing the viscosity moves its centre down and to the left. Smaller vortices appear near the corners.</div>
+</div>
+<div class="paragraph">
+<p><a href="../_attachments/lid-driven-cavity/index.html" class="xref attachment">Open the flow explorer</a> · <a href="#run">Run with fpp</a> · <a href="#profiles">Compare centreline velocities</a> · <a href="#data">Download the data</a></p>
+</div>
+<div style="container-type:inline-size"><iframe src="../_attachments/lid-driven-cavity/index.html" title="Lid-driven cavity velocity, pressure and startup in a square and a cube" loading="lazy" style="border:0;width:100%;height:1050px;height:clamp(1120px,calc(1740px - 84cqw),1490px)"></iframe></div>
+<div class="paragraph">
+<p>Start with the steady square at Re = 100. Select <strong>Horizontal velocity</strong> to find the return flow.
+Increase Re, keeping the mesh fixed, then change the mesh while keeping Re fixed.
+In the steady profile chart, compare the computed line with circles from Ghia et al. <a class="citation" id="cite-ghia1982-1" href="#ref-ghia1982">[1, Tables I and II]</a> and triangles from Erturk et al. <a class="citation" id="cite-erturk2005-1" href="#ref-erturk2005">[2, Tables VI and VII]</a>.
+At Re = 10,000 both sets of reference points are available.
+For the startup runs, move the time slider to the end of lid acceleration at \(t=0.25\).
+In the cube, the middle plane shows the full speed. Its lines follow the instantaneous velocity projected onto that plane.
+A particle can move out of the plane.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="run"><a class="anchor" href="#run"></a>1. Run a Reynolds number sweep</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Follow the <a href="../../fpp-studies.html" class="xref page">launcher guide</a> first.
+Run in a fresh directory. The first command checks which inputs and solver the launcher will use.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid cavity-100 --dry-run
+fpp run fluid cavity-100</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Each run sets a constant viscosity. Continue the sweep on the same mesh with independent steady solves.
+Each output goes into a separate directory. A nonlinear iteration never advances the physical clock.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid cavity-400
+fpp run fluid cavity-coarse
+fpp run fluid cavity-3200-ramp
+fpp run fluid cavity-5000-ramp
+fpp run fluid cavity-7500-ramp
+fpp run fluid cavity-10000</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To repeat the spatial checks, run the additional steady meshes below.
+Both original Re = 1,000 inputs specify the same directory in their CFG files, so give the second one a separate destination.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid cavity-2d --output ./cavity-1000-fine
+fpp run fluid cavity-10000-fine</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To continue beyond the Ghia tables, switch to a denser mesh near the walls.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid cavity-15000-fine
+fpp run fluid cavity-20000-fine</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Finally start the square and the cube from rest at the same target Re = 10,000.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid cavity-start-2d
+fpp run fluid cavity-start-2d-fine
+fpp run fluid cavity-start-2d-finer
+fpp run fluid cavity-start-3d
+fpp run fluid cavity-start-3d-fine</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To schedule a case on a cluster with a native installation, use a shared working directory.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid cavity-start-3d --runtime native --slurm sbatch --time 00:10:00</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The reference calculations used the packaged Fluid solver on Ubuntu 24.04 with one MPI rank and one CPU per job.
+The two original Re = 1,000 jobs requested 4 GiB each. Other jobs requested 16 GiB each.
+The wall time limit was ten minutes. The <a href="../_attachments/lid-driven-cavity/comparison.csv" class="xref attachment">run table</a> gives elapsed times and requested memory. Peak memory was unavailable.</p>
+</div>
+<div class="paragraph">
+<p>Look under the directory displayed by the dry run in <code>feelppdb/toolboxes/fluid/lid-driven-cavity/</code> unless you supplied a new location with <code>--output</code>.
+Open <code>np_1/fluid.exports/Export.case</code> in ParaView.
+The solver stores measurements in <code>np_1/fluid.measures/</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="model"><a class="anchor" href="#model"></a>2. What drives the flow?</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Let \(L\) be the side length, \(U\) the final lid speed, \(\rho\) the density and \(\mu\) the dynamic viscosity.
+Divide coordinates by \(L\), velocities by \(U\), pressure by \(\rho U^2\) and time by \(L/U\).
+In the resulting unit square or cube, write \(\mathbf u=(u,v)\) in two dimensions and \(\mathbf u=(u,v,w)\) in three.
+For a Newtonian fluid with no body force the <a href="../theory.html" class="xref page">incompressible equations</a> become</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\partial_t\mathbf u+\nabla\cdot(\mathbf u\otimes\mathbf u)
+-\frac{1}{\mathrm{Re}}\Delta\mathbf u+\nabla p=0,
+\qquad \nabla\cdot\mathbf u=0,
+\qquad \mathrm{Re}=\frac{\rho U L}{\mu}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>For the steady sweep, drop the time derivative.
+The top wall moves with unit speed in the positive \(x\) direction.
+For startup the fluid begins at rest with zero gauge pressure. The lid speed is
+\(a(t)=(1-\cos(4\pi t))/2\) up to \(t=0.25\), then \(a(t)=1\).
+This fixes the final Reynolds number while the instantaneous lid speed rises.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 22.2222%;">
+<col style="width: 33.3333%;">
+<col style="width: 44.4445%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Part</th>
+<th class="tableblock halign-left valign-top">Boundary data</th>
+<th class="tableblock halign-left valign-top">JSON or CFG setting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lid at \(y=1\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mathbf u=a(t)\mathbf e_x\) inside the moving face</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Set the velocity expression for <code>moving-wall</code> under <code>BoundaryConditions.fluid.velocity</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sides and bottom</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Zero velocity. In the cube the end walls at \(z=0,1\) are also fixed.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prescribe zero on <code>noslip-wall</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Rim of the lid</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fix the two corner points of the square or the four edges of the cube.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <code>noslip-corner</code> marker sets zero velocity at the shared boundary.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pressure</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The sealed cavity has no pressure outlet. Only pressure differences drive the flow.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use <code>define-pressure-cst=1</code> in the Fluid section for the algebraic pressure constraint.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Velocity changes abruptly where the lid meets a fixed wall.
+Use interior velocity profiles to compare runs. A peak stress at a corner depends strongly on how the mesh resolves this jump.</p>
+</div>
+<div class="sect2">
+<h3 id="_match_the_model_to_the_inputs"><a class="anchor" href="#_match_the_model_to_the_inputs"></a>2.1. Match the model to the inputs</h3>
+<div class="paragraph">
+<p>The <a href="../../_attachments/fpp/v0.112.0/fluid/cavity-10000/cfd2d.json" class="xref attachment">steady model</a> uses the conservative form of Navier–Stokes.
+Set <code>Parameters.Re</code> to choose viscosity while keeping density and the geometry unchanged.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "Models": {"fluid": {"setup": {"equation": "Navier-Stokes", "formulation": "conservative"}}},
+  "Parameters": {"Re": 10000},
+  "Materials": {"Fluid": {"rho": "1", "mu": "1/Re:Re"}}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Keep the remaining parameters for mesh adaptation when modifying this extract.
+The <a href="../../_attachments/fpp/v0.112.0/fluid/cavity-10000/cfd2d.cfg" class="xref attachment">steady CFG</a> selects a direct linear solve and streamline upwind stabilization.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/main_fm.cpp">driver</a> uses continuous quadratic velocity and linear pressure on straight triangles by default (<code>P2P1G1</code>).
+Newton&#8217;s method uses pseudo-transient continuation.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fluid/fluidmechanicsassemblyjacobian.hpp#L355-L385">regularization</a> adds the velocity mass matrix divided by a pseudo-time increment to the Jacobian.
+The steady residual still describes a stationary problem.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelalgebraicfactory.cpp#L1586-L1606">EXPur update</a> changes this increment using the accepted line-search step.</p>
+</div>
+<div class="paragraph">
+<p>At Re = 10,000 the initial pseudo-time increment <code>delta0</code> is 10.
+For cases ending in <code>-ramp</code>, backtracking failed from rest. Their CFG files request full Newton steps, <code>snes-line-search-type=basic</code>, with an initial increment of 0.06 and a growth factor of 1.1.
+Only steady runs meeting a relative residual tolerance of 10⁻⁸ appear below.</p>
+</div>
+<div class="paragraph">
+<p>For startup, inspect the <a href="../../_attachments/fpp/v0.112.0/fluid/cavity-start-2d/cfd2d.cfg" class="xref attachment">time controls</a> and <a href="../../_attachments/fpp/v0.112.0/fluid/cavity-start-3d/cfd3d.json" class="xref attachment">cube inputs</a>.
+Both dimensions use a semi-implicit scheme, BDF with requested order two, linear velocity and pressure (<code>P1P1G1</code>), and SUPG–PSPG stabilization.
+The basis and time integrator differ from the stationary comparison.
+Use the startup records to compare initial motion at the same time and mesh family.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="profiles"><a class="anchor" href="#profiles"></a>3. How far does the vortex move?</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>For each stationary solution, find the clockwise zero of the velocity interpolated from the triangle vertices in the central part of the cavity.
+Li, Klausner and Mei tabulate vortex centres and strengths for steady flow in a square, including \(Re=10\,000\), with local refinement near the corners <a class="citation" id="cite-li2025-1" href="#ref-li2025">[3]</a>.
+Their tables provide an independent way to check a core location. The plotted symbols here come from the centreline profiles of Ghia and Erturk.
+The two minima below use 100 solver samples on each centreline.
+They measure how fast fluid returns to the left along \(x=0.5\) and descends on the right along \(y=0.5\).
+All velocities are fractions of the lid speed.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 14.2857%;">
+<col style="width: 14.2857%;">
+<col style="width: 14.2857%;">
+<col style="width: 14.2857%;">
+<col style="width: 14.2857%;">
+<col style="width: 14.2857%;">
+<col style="width: 14.2858%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Re</th>
+<th class="tableblock halign-left valign-top">Triangles</th>
+<th class="tableblock halign-left valign-top">Core \(x\)</th>
+<th class="tableblock halign-left valign-top">Core \(y\)</th>
+<th class="tableblock halign-left valign-top">Min \(u\)</th>
+<th class="tableblock halign-left valign-top">Min \(v\)</th>
+<th class="tableblock halign-left valign-top">Largest gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">100</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,766</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.61483</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.73750</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.21402</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.25367</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.00798</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">400</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,766</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.55420</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.60549</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.32863</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.45340</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.00606</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,766</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.53082</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.56528</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.38809</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.52767</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.01650</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">64,820</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.53082</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.56523</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.38819</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.52675</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.01618</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3,200</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,766</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.51794</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.54040</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.43428</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.56467</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.04564</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5,000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,766</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.51531</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.53525</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.44481</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.57183</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.02327</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">7,500</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,766</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.51372</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.53154</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.45376</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.57351</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.02260</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10,000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,766</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.51272</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.52955</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.45759</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.57555</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.03081</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10,000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6,824</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.51209</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.52997</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.45539</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.57977</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.03366</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The last column compares six positions on each line with the numerical reference of <a href="https://doi.org/10.1016/0021-9991(82)90058-4">Ghia, Ghia and Shin, Journal of Computational Physics 48 (1982), 387–411, Tables I and II</a>.
+Interpolate the solver samples linearly to each selected station and take the largest absolute difference across both velocity components.
+The comparison includes sampling error and the resolution of the original calculation.
+The reference tables end at Re = 10,000.
+The largest gap on the common mesh occurs at Re = 3,200 on the horizontal line, close to the right wall.
+At \(x=0.9688\) the interpolation gives \(v=-0.43581\) and the reference gives \(v=-0.39017\).
+The downward flow there differs by 4.56% of the lid speed.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="../_attachments/lid-driven-cavity/profiles.csv" class="xref attachment">centreline profiles</a> contain the quadratic finite-element velocities evaluated by Fluid, including the edge degrees of freedom.
+The <a href="../_attachments/lid-driven-cavity/validation.csv" class="xref attachment">station comparisons</a> give both values and the signed difference.
+The interactive view uses the exported vertex values, which omit the quadratic edge data.</p>
+</div>
+<div class="paragraph">
+<p>Read the horizontal velocity on the vertical line at \(x=0.5\) and the vertical velocity on the horizontal line at \(y=0.5\).
+Each circle marks one Ghia reference value at its published position <a class="citation" id="cite-ghia1982-2" href="#ref-ghia1982">[1]</a>. The lines join solver samples at the same Reynolds number.
+When two meshes share a row, their curves share the same reference points.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/lid-driven-cavity/profiles.png"><img src="../_images/lid-driven-cavity/profiles.png" alt="Ghia reference circles over the two computed velocity profiles at Reynolds numbers 100, 400, 1000 and 3200."></a>
+</div>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/lid-driven-cavity/profiles-ghia.png"><img src="../_images/lid-driven-cavity/profiles-ghia.png" alt="Ghia reference circles over the two computed velocity profiles at Reynolds numbers 5000, 7500 and 10000."></a>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. Largest absolute difference from Ghia et al. per mesh, reported as Feel++ minus reference in units of lid speed</caption>
+<colgroup>
+<col style="width: 14.2857%;">
+<col style="width: 14.2857%;">
+<col style="width: 28.5714%;">
+<col style="width: 14.2857%;">
+<col style="width: 14.2857%;">
+<col style="width: 14.2858%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Re</th>
+<th class="tableblock halign-left valign-top">Cells</th>
+<th class="tableblock halign-left valign-top">Location</th>
+<th class="tableblock halign-left valign-top">Feel++</th>
+<th class="tableblock halign-left valign-top">Ghia</th>
+<th class="tableblock halign-left valign-top">Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">100</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,766</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(v(0.8047,0.5)\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.25331</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.24533</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.00798</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">400</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,766</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(v(0.9453,0.5)\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.23453</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.22847</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.00606</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,766</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(v(0.9453,0.5)\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.40838</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.39188</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.01650</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">64,820</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(v(0.9453,0.5)\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.40806</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.39188</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.01618</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3,200</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,766</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(v(0.9688,0.5)\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.43581</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.39017</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.04564</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5,000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,766</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(u(0.5,0.9766)\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.50550</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.48223</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+0.02327</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">7,500</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,766</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(v(0.9688,0.5)\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.56118</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.53858</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.02260</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10,000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,766</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(v(0.9688,0.5)\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.57383</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.54302</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.03081</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10,000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6,824</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(v(0.9688,0.5)\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.57668</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.54302</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.03366</p></td>
+</tr>
+</tbody>
+</table>
+<div class="sect2">
+<h3 id="_re_15000_and_20000_continue_on_a_denser_mesh"><a class="anchor" href="#_re_15000_and_20000_continue_on_a_denser_mesh"></a>3.1. Re = 15,000 and 20,000 · Continue on a denser mesh</h3>
+<div class="paragraph">
+<p>Both high-Re runs failed on the 4,766-triangle mesh with interior target <code>hfar=0.04</code>.
+Reducing <code>hfar</code> to 0.03 gave stationary solutions for both Reynolds numbers.
+On the intermediate mesh (<code>hfar=0.035</code>), the Newton line search failed at iteration 98 for Re = 15,000 and 64 for Re = 20,000.
+A finer mesh (<code>hfar=0.027</code>) at Re = 20,000 also led to a line search failure, at iteration 71 with a residual norm of about \(10^{-5}\).
+The table includes only successful solves.</p>
+</div>
+<div class="paragraph">
+<p>The residual measures convergence of the discrete equations on each individual mesh.
+A mesh convergence study would need consistent changes in the profiles and recirculation across additional successful refinements.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Re</th>
+<th class="tableblock halign-left valign-top">Triangles</th>
+<th class="tableblock halign-left valign-top">Interior target</th>
+<th class="tableblock halign-left valign-top">Core \(x\)</th>
+<th class="tableblock halign-left valign-top">Core \(y\)</th>
+<th class="tableblock halign-left valign-top">Iterations</th>
+<th class="tableblock halign-left valign-top">Residual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">15,000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6,824</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.030</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.51076</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.52790</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">70</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(6.672\times 10^{-8}\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">20,000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6,824</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.030</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.50982</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.52687</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">84</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(1.135\times 10^{-7}\)</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>At Re = 15,000 the run on 6,824 triangles uses an initial pseudo-time increment of 10.
+At Re = 20,000 the corresponding run starts at 50.
+Changing this increment affects Newton&#8217;s path to the stationary solution.
+It leaves the viscosity specified in the model unchanged.</p>
+</div>
+<div class="paragraph">
+<p>The vortex centre moves less than 0.0015 cavity widths between the two runs on 6,824 triangles.
+The upper left recirculation is more conspicuous in a close view of the corner.
+The <a href="../_attachments/lid-driven-cavity/profiles.csv" class="xref attachment">profiles</a> use the same coordinates as the sweep.
+The Ghia tables stop at Re = 10,000.</p>
+</div>
+<div class="paragraph">
+<p>For an independent comparison, <a href="https://onlinelibrary.wiley.com/doi/10.1002/fld.953">Erturk, Corke and Gökçöl (2005), Tables VI and VII</a> report steady solutions on a 601 × 601 grid.
+At Re = 20,000 the horizontal velocity on the 6,824 triangles is −0.02385 at the centre, compared with −0.0234 in their table.
+At \(x=0.5, y=0.97\) the corresponding values are 0.52041 and 0.4985.
+The gap is almost fifty times larger near the lid than at the centre.
+The <a href="../_attachments/lid-driven-cavity/erturk.csv" class="xref attachment">second comparison</a> reports three stations on each line at Re = 10,000, 15,000 and 20,000.</p>
+</div>
+<div class="paragraph">
+<p>The triangles show values from Erturk and colleagues at the same stations for each mesh.
+Re = 10,000 appears in both comparisons. The sources use different sets of stations.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/lid-driven-cavity/profiles-erturk.png"><img src="../_images/lid-driven-cavity/profiles-erturk.png" alt="Erturk reference triangles over the two computed velocity profiles at Reynolds numbers 10000, 15000 and 20000."></a>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 2. Largest absolute difference from Erturk et al. per mesh, reported as Feel++ minus reference in units of lid speed</caption>
+<colgroup>
+<col style="width: 14.2857%;">
+<col style="width: 14.2857%;">
+<col style="width: 28.5714%;">
+<col style="width: 14.2857%;">
+<col style="width: 14.2857%;">
+<col style="width: 14.2858%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Re</th>
+<th class="tableblock halign-left valign-top">Cells</th>
+<th class="tableblock halign-left valign-top">Location</th>
+<th class="tableblock halign-left valign-top">Feel++</th>
+<th class="tableblock halign-left valign-top">Erturk</th>
+<th class="tableblock halign-left valign-top">Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10,000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,766</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(u(0.5,0.97)\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.49953</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.48910</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+0.01043</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10,000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6,824</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(u(0.5,0.97)\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.49733</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.48910</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+0.00823</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">15,000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6,824</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(u(0.5,0.97)\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.51115</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.49690</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+0.01425</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">20,000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6,824</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(u(0.5,0.97)\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.52041</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.49850</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+0.02191</p></td>
+</tr>
+</tbody>
+</table>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/lid-driven-cavity/corner.png"><img src="../_images/lid-driven-cavity/corner.png" alt="Upper left quarter of the square at Reynolds numbers 10000, 15000 and 20000 on one common mesh. The flow recirculates just below the moving wall."></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="mesh"><a class="anchor" href="#mesh"></a>4. Which features depend on the mesh?</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="../../_attachments/fpp/v0.112.0/fluid/cavity-coarse/cfd2d.geo" class="xref attachment">square geometry</a> starts with 80 points along each side.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelmeshes.cpp#L691-L702">mesh initialisation</a> computes the wall distance and remeshes once after import, before solving.
+Keep the same mesh at every subsequent step of each startup calculation.
+Under <code>Meshes.fluid.DistanceToRange</code>, include both moving and stationary walls.
+Let \(d\) be the normalized distance to these walls, zero at a wall and one at the interior maximum.
+With \(H\) set by <code>hfar</code>, the metric targets</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[h(d)=H/5+(H-H/5)\min(d/0.2,1).\]
+</div>
+</div>
+<div class="paragraph">
+<p>For example, the following extract from the <a href="../../_attachments/fpp/v0.112.0/fluid/cavity-10000-fine/cfd2d.json" class="xref attachment">second square mesh</a> gives an interior target of 0.03 and a wall target of 0.006.
+The wall distance enters through the named field in <code>Parameters</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "hfar": 0.03,
+  "hclose_wall": "hfar/5:hfar",
+  "d2r_bounded_wall": "min(meshes_fluid_distanceToRange_wall_normalized_min_max,0.2)/0.2:meshes_fluid_distanceToRange_wall_normalized_min_max",
+  "mymetric_wall": "hclose_wall+(hfar-hclose_wall)*d2r_bounded_wall:hclose_wall:hfar:d2r_bounded_wall"
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Set <code>Meshes.fluid.MeshAdaptation.metric</code> to <code>mymetric_wall:mymetric_wall</code> and use the <code>after_import</code> event.
+Changing \(H\) controls the interior size and the spacing near the lid and corners together.
+The actual height normal to the lid is the distance from each boundary triangle&#8217;s opposite vertex to its lid edge.
+In the cube, use the vertex opposite each triangular lid face.</p>
+</div>
+<div class="sect2">
+<h3 id="_re_1000_compare_the_walls"><a class="anchor" href="#_re_1000_compare_the_walls"></a>4.1. Re = 1,000 · Compare the walls</h3>
+<div class="paragraph">
+<p>Going from 4,766 to 64,820 triangles changes the main vortex position by 0.000055 cavity widths.
+The largest absolute changes across the 100 samples are 0.000529 for \(u\) and 0.000922 for \(v\).
+The median first height at the lid changes from 0.00824 to 0.00193.</p>
+</div>
+<div class="paragraph">
+<p>Even with more than thirteen times as many triangles, the largest difference between the two computed profiles stays below 0.1% of the lid speed. The largest difference from the Ghia stations remains above 1.6%.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/lid-driven-cavity/remesh-1000.png"><img src="../_images/lid-driven-cavity/remesh-1000.png" alt="Upper right corner meshes and velocity profiles next to the lid and right wall at Reynolds number 1000."></a>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_re_10000_compare_the_walls"><a class="anchor" href="#_re_10000_compare_the_walls"></a>4.2. Re = 10,000 · Compare the walls</h3>
+<div class="paragraph">
+<p>Going from 4,766 to 6,824 triangles changes the main vortex position by 0.000757 cavity widths.
+The largest absolute changes across the 100 samples are 0.008369 for \(u\) and 0.015304 for \(v\).
+The median first height at the lid changes from 0.00824 to 0.00793.</p>
+</div>
+<div class="paragraph">
+<p>The core moves only slightly, but the profiles respond more strongly to the mesh than at Re = 1,000. The largest gap to Ghia grows on the second mesh. A finer grid alone need not reproduce a historical calculation more closely.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/lid-driven-cavity/remesh-10000.png"><img src="../_images/lid-driven-cavity/remesh-10000.png" alt="Upper right corner meshes and velocity profiles next to the lid and right wall at Reynolds number 10000."></a>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_cube_separate_lid_spacing_from_wall_normal_resolution"><a class="anchor" href="#_cube_separate_lid_spacing_from_wall_normal_resolution"></a>4.3. Cube · Separate lid spacing from wall-normal resolution</h3>
+<div class="paragraph">
+<p>The <a href="../../_attachments/fpp/v0.112.0/fluid/cavity-start-3d/cfd3d.geo" class="xref attachment">cube geometry</a> starts with 13 points per axis clustered towards both ends.
+The first row of tetrahedra has a height of 0.01529.
+The <a href="../../_attachments/fpp/v0.112.0/fluid/cavity-start-3d-fine/cfd3d.json" class="xref attachment">adapted cube</a> requests MMG after import with distance to the lid. Its target grows from 0.03 at the lid to 0.15 at a distance of 0.20. The original mesh already has thin layers normal to the walls. Remeshing adds many faces on the lid while increasing the median first height from 0.01529 to 0.02178.</p>
+</div>
+<div class="paragraph">
+<p>The recorded JSON lists the rim under <code>required_markers</code>. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelmeshadaptation.cpp#L174-L180">remesher interface</a> passes only cell and face markers to MMG. The rim is a curve in three dimensions. Its vertex count changes from 48 to 132. Checking the exported velocities confirms that every rim vertex stays fixed throughout both runs.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="startup"><a class="anchor" href="#startup"></a>5. What happens when the lid starts moving?</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A steady calculation locates an equilibrium. To find out whether the flow approaches it, follow the velocity after the lid accelerates.
+Bruneau and Saad discuss the time dependence in a square <a class="citation" id="cite-bruneau2006-1" href="#ref-bruneau2006">[4, Section 7]</a>.
+Sengupta et al. compare three time steps for an unsteady square cavity at \(Re=8\,200\) <a class="citation" id="cite-sengupta2025-1" href="#ref-sengupta2025">[5]</a>.
+Their comparison motivates repeating a time history with a smaller step. It gives no settling time for \(Re=10\,000\).</p>
+</div>
+<div class="paragraph">
+<p>For the cube, Haferssas et al. specify a separate interval for time averaging <a class="citation" id="cite-haferssas2018-1" href="#ref-haferssas2018">[6, Section 5.2]</a>.
+Distinguish the startup interval from the interval used to estimate a mean, and check how that mean changes when the averaging window is extended.</p>
+</div>
+<div class="paragraph">
+<p>The solver takes steps of 0.025 crossing times.
+It records 40 states including rest, with the last common sample at \(t=0.975\) for the configured upper bound of 1.
+The probes follow the centre and a point 0.03 below the lid, both at \(x=0.5\) and at mid-span in the cube.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/lid-driven-cavity/startup.png"><img src="../_images/lid-driven-cavity/startup.png" alt="Horizontal velocity at the centre and below the moving wall during acceleration and early circulation, with separate curves for each mesh."></a>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Domain</th>
+<th class="tableblock halign-left valign-top">Cells</th>
+<th class="tableblock halign-left valign-top">Lid faces</th>
+<th class="tableblock halign-left valign-top">Median height</th>
+<th class="tableblock halign-left valign-top">Centre \(u\)</th>
+<th class="tableblock halign-left valign-top">Below lid \(u\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Square</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,766</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">148</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.00824</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.00871</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.02193</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Square</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6,824</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">158</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.00793</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.00851</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.03149</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Square</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">14,852</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">294</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.00433</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.00842</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.00874</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cube</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10,368</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">288</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.01529</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.00754</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.08871</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cube</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">25,587</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2,968</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.02178</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-0.01140</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.22263</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>In the square, the centre velocity changes by less than 0.0003 between the first and third meshes. The velocity just below the lid changes nonmonotonically. Its magnitude is largest on the middle mesh. Treat this quantity as sensitive to the spatial resolution.
+In the cube, changing the mesh shifts the near-lid value by 0.13392. A comparison between the square and the cube mixes spatial discretization and end-wall effects.</p>
+</div>
+<div class="sect2">
+<h3 id="_check_probes_and_wall_fluxes"><a class="anchor" href="#_check_probes_and_wall_fluxes"></a>5.1. Check probes and wall fluxes</h3>
+<div class="paragraph">
+<p>Read <code>PostProcess.fluid.Measures.Points</code> in the <a href="../../_attachments/fpp/v0.112.0/fluid/cavity-start-3d/cfd3d.json" class="xref attachment">cube model</a> to see the coordinates of the probes.
+The cube includes another point at \(z=0.25\) for an off-centre comparison.
+The solver&#8217;s <code>values.csv</code> contains pressure and velocity components, plus the signed outward flux integrated separately on the moving and fixed walls.
+Both fluxes should vanish because the imposed lid velocity is tangential and the fixed walls have zero velocity.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="../_attachments/lid-driven-cavity/startup.csv" class="xref attachment">probe histories</a> use the solver&#8217;s measurements at each recorded time.
+Reinterpolating the EnSight vertex fields checks those measurements.
+Across the startup runs the largest absolute probe difference is \(2.043\times 10^{-7}\). The maximum absolute net flux on either wall group is \(5.300\times 10^{-17}\) in scaled units.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>A converged steady residual gives a candidate equilibrium.
+The startup runs cover less than one crossing time. Assessing stability would require longer, perturbed runs and independent refinement in space and time.
+The calculations use no turbulence closure and establish no DNS resolution claim.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="data"><a class="anchor" href="#data"></a>6. Data and reproducibility</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Each archive includes a local launcher catalogue, the exact inputs, EnSight fields and solver measurements.
+Extract it into a fresh directory and follow the included instructions to regenerate the figure and viewer data.
+Use the <a href="../_attachments/lid-driven-cavity/comparison.csv" class="xref attachment">run table</a> to check recorded states, mesh sizes, timings and residuals.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Launcher case</th>
+<th class="tableblock halign-left valign-top">Files on Girder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cavity-100</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f72db54981c18bbf2e/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f72db54981c18bbf37/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f72db54981c18bbf34/download">Inputs and results</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f72db54981c18bbf31/download">Viewer fields</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cavity-400</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fa2db54981c18bbf97/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fa2db54981c18bbfa0/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fa2db54981c18bbf9d/download">Inputs and results</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fa2db54981c18bbf9a/download">Viewer fields</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cavity-coarse</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fb2db54981c18bbfc4/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fb2db54981c18bbfcd/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fb2db54981c18bbfca/download">Inputs and results</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fb2db54981c18bbfc7/download">Viewer fields</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cavity-2d</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f92db54981c18bbf79/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f92db54981c18bbf82/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f92db54981c18bbf7f/download">Inputs and results</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f92db54981c18bbf7c/download">Viewer fields</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cavity-3200-ramp</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f92db54981c18bbf88/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fa2db54981c18bbf91/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f92db54981c18bbf8e/download">Inputs and results</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f92db54981c18bbf8b/download">Viewer fields</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cavity-5000-ramp</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fa2db54981c18bbfa6/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fa2db54981c18bbfaf/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fa2db54981c18bbfac/download">Inputs and results</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fa2db54981c18bbfa9/download">Viewer fields</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cavity-7500-ramp</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fa2db54981c18bbfb5/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fb2db54981c18bbfbe/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fb2db54981c18bbfbb/download">Inputs and results</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fb2db54981c18bbfb8/download">Viewer fields</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cavity-10000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f72db54981c18bbf3d/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f82db54981c18bbf46/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f82db54981c18bbf43/download">Inputs and results</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f72db54981c18bbf40/download">Viewer fields</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cavity-10000-fine</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f82db54981c18bbf4c/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f82db54981c18bbf55/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f82db54981c18bbf52/download">Inputs and results</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f82db54981c18bbf4f/download">Viewer fields</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cavity-15000-fine</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f82db54981c18bbf5b/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f82db54981c18bbf64/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f82db54981c18bbf61/download">Inputs and results</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f82db54981c18bbf5e/download">Viewer fields</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cavity-20000-fine</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f92db54981c18bbf6a/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f92db54981c18bbf73/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f92db54981c18bbf70/download">Inputs and results</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3f92db54981c18bbf6d/download">Viewer fields</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cavity-start-2d</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fb2db54981c18bbfd3/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fb2db54981c18bbfdc/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fb2db54981c18bbfd9/download">Inputs and results</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fb2db54981c18bbfd6/download">Viewer fields</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cavity-start-2d-fine</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fc2db54981c18bbfe2/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fc2db54981c18bbfeb/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fc2db54981c18bbfe8/download">Inputs and results</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fc2db54981c18bbfe5/download">Viewer fields</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cavity-start-2d-finer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fc2db54981c18bbff1/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fd2db54981c18bbffa/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fc2db54981c18bbff7/download">Inputs and results</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fc2db54981c18bbff4/download">Viewer fields</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cavity-start-3d</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fd2db54981c18bc000/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fd2db54981c18bc009/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fd2db54981c18bc006/download">Inputs and results</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fd2db54981c18bc003/download">Viewer fields</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cavity-start-3d-fine</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fd2db54981c18bc00f/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fd2db54981c18bc018/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fd2db54981c18bc015/download">Inputs and results</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b25e3fd2db54981c18bc012/download">Viewer fields</a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="references"><a class="anchor" href="#references"></a>7. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-ghia1982"><p>Ghia U, Ghia KN, Shin CT. High-Re solutions for incompressible flow using the Navier-Stokes equations and a multigrid method. Journal of Computational Physics. 1982 Dec;48(3):387–411. <a href="https://doi.org/10.1016/0021-9991%2882%2990058-4">doi:10.1016/0021-9991(82)90058-4</a> <a data-pagefind-ignore href="#cite-ghia1982-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a> <a data-pagefind-ignore href="#cite-ghia1982-2" aria-label="Return to citation 1, occurrence 2">↩ 2</a></p></li>
+<li id="ref-erturk2005"><p>Erturk E, Corke TC, Gökçöl C. Numerical solutions of 2-D steady incompressible driven cavity flow at high Reynolds numbers. International Journal for Numerical Methods in Fluids. 2005;48(7):747–74. <a href="https://doi.org/10.1002/fld.953">doi:10.1002/fld.953</a> <a data-pagefind-ignore href="#cite-erturk2005-1" aria-label="Return to citation 2, occurrence 1">↩ 1</a></p></li>
+<li id="ref-li2025"><p>Li L, Klausner JF, Mei R. Flow structures in two-dimensional lid-driven cavity flow: Benchmark numerical results for steady flows. European Journal of Mechanics - B/Fluids. 2025 Nov;114:204313. <a href="https://doi.org/10.1016/j.euromechflu.2025.204313">doi:10.1016/j.euromechflu.2025.204313</a> <a data-pagefind-ignore href="#cite-li2025-1" aria-label="Return to citation 3, occurrence 1">↩ 1</a></p></li>
+<li id="ref-bruneau2006"><p>Bruneau CH, Saad M. The 2D lid-driven cavity problem revisited. Computers &amp; Fluids. 2006 Mar;35(3):326–48. <a href="https://doi.org/10.1016/j.compfluid.2004.12.004">doi:10.1016/j.compfluid.2004.12.004</a> <a data-pagefind-ignore href="#cite-bruneau2006-1" aria-label="Return to citation 4, occurrence 1">↩ 1</a></p></li>
+<li id="ref-sengupta2025"><p>Sengupta A, Prakash A, Suman VK, Sengupta TK. Benchmark study of unsteady flow inside a square lid driven cavity. Computers &amp; Fluids. 2025 Nov;302:106812. <a href="https://doi.org/10.1016/j.compfluid.2025.106812">doi:10.1016/j.compfluid.2025.106812</a> <a data-pagefind-ignore href="#cite-sengupta2025-1" aria-label="Return to citation 5, occurrence 1">↩ 1</a></p></li>
+<li id="ref-haferssas2018"><p>Haferssas R, Jolivet P, Rubino S. Efficient and scalable discretization of the Navier–Stokes equations with LPS modeling. Computer Methods in Applied Mechanics and Engineering. 2018 May;333:371–94. <a href="https://doi.org/10.1016/j.cma.2018.01.026">doi:10.1016/j.cma.2018.01.026</a> <a data-pagefind-ignore href="#cite-haferssas2018-1" aria-label="Return to citation 6, occurrence 1">↩ 1</a></p></li></ol>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="../stokes_boundary_layer/index.html">Oscillating Stokes layer</a></span>
+  <span class="next"><a href="../backwardstep/index.html">Backward-facing steps</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <div class="container">
+    <div class="sharethis-inline-share-buttons"></div>
+    <div class="footer-links">
+      <div class="col">
+        <div class="footer-logo">
+          <a href="https://www.cemosis.fr" class="icon">
+            <img src="../../../../_/img/logoCemosisTransparent.png" alt="Cemosis">
+          </a>
+        </div>
+      </div>
+      <div class="col">
+        <ul>
+          <li><a href="https://docs.cemosis.fr" target="_blank" rel="noopener">Projects Documentation</a></li>
+          <li><a href="https://join.slack.com/t/feelpp/shared_invite/zt-2qe0q9hw-4pVbhohCXUE6Po9Ma8dbiQ" target="_blank" rel="noopener">Forums(Slack)</a></li>
+        </ul>
+      </div>
+      <div class="col">
+        <ul>
+          <li><a href="https://www.cemosis.fr" target="_blank" rel="noopener">Cemosis</a></li>
+          <li><a href="https://www.cemosis.fr/news" target="_blank" rel="noopener">News</a></li>
+          <li><a href="https://www.cemosis.fr/projects" target="_blank" rel="noopener">Projects</a></li>
+        </ul>
+      </div>
+      <div class="col">
+        <ul>
+          <li><a href="https://docs.feelpp.org" target="_blank" rel="noopener">Feel++ Documentation</a></li>
+          <li><a href="http://docs.feelpp.org/user/">Get Started</a></li>
+          <li><a href="http://docs.feelpp.org/user//install/distributions/">Downloads</a></li>
+        </ul>
+      </div>
+      <div class="col">
+        <ul class="social-icons">
+          <li>
+            <svg  width="14" height="14" viewBox="0 0 32 32"> <path id="facebook" class="cls-1" d="M29,0H3A2.652,2.652,0,0,0,0,3V29a2.652,2.652,0,0,0,3,3H16V18H12V14h4V12a6.452,6.452,0,0,1,6-6h4v4H22a2.151,2.151,0,0,0-2,2v2h6l-1,4H20V32h9a2.652,2.652,0,0,0,3-3V3A2.652,2.652,0,0,0,29,0Z"/></svg>
+            <a href="https://www.facebook.com/cemosis.fr" class="icon">
+            Facebook
+            </a>
+          </li>
+          <li>
+            <svg  width="14" height="14" viewBox="0 0 32.1 26.1"> <path id="twitter" class="cls-1" d="M32,7.1a11.836,11.836,0,0,1-3.8,1,6.462,6.462,0,0,0,2.9-3.6,12.606,12.606,0,0,1-4.2,1.6A6.492,6.492,0,0,0,22.1,4a6.594,6.594,0,0,0-6.6,6.6,7.719,7.719,0,0,0,.2,1.5A18.458,18.458,0,0,1,2.2,5.2a6.294,6.294,0,0,0-.9,3.3A6.765,6.765,0,0,0,4.2,14a6.109,6.109,0,0,1-3-.8v.1a6.543,6.543,0,0,0,5.3,6.4,4.678,4.678,0,0,1-1.7.2,4.869,4.869,0,0,1-1.2-.1,6.679,6.679,0,0,0,6.1,4.6,12.917,12.917,0,0,1-8.2,2.8,9.151,9.151,0,0,1-1.6-.1,18.438,18.438,0,0,0,10.1,3c12.1,0,18.7-10,18.7-18.7v-.8A13.336,13.336,0,0,0,32,7.2Z" transform="translate(0.1 -4)"/></svg>
+            <a href="https://twitter.com/cemosis" class="icon">
+              Twitter
+            </a>
+          </li>
+          <li>
+          <svg  width="14" height="14" viewBox="0 0 32 32"> <path id="linkedin" class="cls-1" d="M29,0H3A3.076,3.076,0,0,0,0,3V29a3.009,3.009,0,0,0,3,3H29a2.946,2.946,0,0,0,3-3V3A3.009,3.009,0,0,0,29,0ZM12,26H8V12h4ZM10,10a2,2,0,1,1,2-2A2.006,2.006,0,0,1,10,10ZM26,26H22V18a2,2,0,0,0-4,0v8H14V12h4v2.5c.8-1.1,2.1-2.5,3.5-2.5A4.736,4.736,0,0,1,26,17Z"/></svg>
+              <a href="https://www.linkedin.com/company/cemosis" class="icon">
+             Linkedin
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-terms">
+      <div class="footer-terms-copyright">
+          <span>© 2026 Cemosis, Université de Strasbourg</span>
+      </div>
+      <div class="footer-terms-links">
+        <a href="terms-of-use.html">Terms of Use</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="cookie-policy.html">Cookie Policy</a>
+        <a href="support-policy.html">Support Policy</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script id="site-script" data-search="pagefind" src="../../../../_/js/site.js" data-site-url="https://docs.feelpp.org" data-site-root-path="../../../.." data-ui-root-path="../../../../_"></script>
+
+
+<!-- Font Awesome JS removed to use webfont icons only -->
+<script async src="../../../../_/js/vendor/highlight.js"></script>
+
+
+<script type="text/javascript">
+function toggleFullScreen() {
+   var doc = window.document;
+   var docEl = doc.documentElement;
+
+   var requestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+   var cancelFullScreen = doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+
+   if(!doc.fullscreenElement && !doc.mozFullScreenElement && !doc.webkitFullscreenElement && !doc.msFullscreenElement) {
+       requestFullScreen.call(docEl);
+   }
+   else {
+       cancelFullScreen.call(doc);
+   }
+}
+</script>
+  </body>
+</html>

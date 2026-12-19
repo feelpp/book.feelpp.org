@@ -1,0 +1,109 @@
+{
+  "Name": "lid-driven-cavity",
+  "ShortName": "lid-driven-cavity",
+  "Models": {
+    "fluid": {
+      "setup": {
+        "equation": "Navier-Stokes",
+        "formulation": "conservative"
+      }
+    }
+  },
+  "Parameters": {
+    "Re": 10000,
+    "chi": "t<0.25:t"
+  },
+  "Meshes": {
+    "fluid": {
+      "Import": {
+        "filename": "$cfgdir/cfd3d.geo"
+      }
+    }
+  },
+  "Materials": {
+    "Fluid": {
+      "rho": "1",
+      "mu": "1/Re:Re"
+    }
+  },
+  "BoundaryConditions": {
+    "fluid": {
+      "velocity": {
+        "moving-wall": {
+          "expr": "{1-chi*(1+cos(4*pi*t))/2,0,0}:chi:t"
+        },
+        "noslip-wall": {
+          "expr": "{0,0,0}"
+        },
+        "noslip-corner": {
+          "expr": "{0,0,0}"
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "fluid": {
+      "Exports": {
+        "fields": [
+          "velocity",
+          "pressure"
+        ]
+      },
+      "Measures": {
+        "Points": {
+          "center": {
+            "coord": "{0.5,0.5,0.5}",
+            "fields": [
+              "velocity",
+              "pressure"
+            ]
+          },
+          "near_lid": {
+            "coord": "{0.5,0.97,0.5}",
+            "fields": [
+              "velocity",
+              "pressure"
+            ]
+          },
+          "off_center": {
+            "coord": "{0.5,0.97,0.25}",
+            "fields": [
+              "velocity",
+              "pressure"
+            ]
+          }
+        },
+        "FlowRate": {
+          "moving-wall": {
+            "markers": "moving-wall",
+            "direction": "exterior_normal"
+          },
+          "noslip-wall": {
+            "markers": "noslip-wall",
+            "direction": "exterior_normal"
+          }
+        }
+      }
+    }
+  },
+  "InitialConditions": {
+    "fluid": {
+      "velocity": {
+        "Expression": {
+          "rest": {
+            "markers": "Fluid",
+            "expr": "{0,0,0}"
+          }
+        }
+      },
+      "pressure": {
+        "Expression": {
+          "rest": {
+            "markers": "Fluid",
+            "expr": "0"
+          }
+        }
+      }
+    }
+  }
+}
