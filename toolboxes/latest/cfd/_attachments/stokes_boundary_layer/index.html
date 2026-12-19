@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Oscillating plate · Feel++ Fluid</title>
+    <link rel="stylesheet" href="screen.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <small>FEEL++ FLUID &nbsp;/&nbsp; STOKES FLOW</small>
+          <h1>Oscillating plate</h1>
+        </div>
+        <output id="time">0.0000 s</output>
+      </header>
+      <p id="status" role="status">
+        The time slider needs JavaScript and WebGL.
+        <a href="comparison.csv">Download the probe comparison (CSV)</a>.
+      </p>
+      <div id="player" hidden>
+        <section class="view">
+          <div class="over">
+            <b>Horizontal velocity (m/s)</b><label><input id="mesh" type="checkbox" /> Mesh</label>
+          </div>
+          <div class="panes">
+            <div
+              id="field"
+              role="img"
+              aria-label="Streamwise velocity in the 8 by 5 metre domain above the moving plate"
+            ></div>
+            <canvas
+              id="profile"
+              role="img"
+              aria-label="Computed and analytical velocity profiles at x = 4 m. The grey dashed line marks the selected probe."
+            ></canvas>
+          </div>
+          <div class="legend">
+            <div>−1</div>
+            <div>−0.5</div>
+            <div>0</div>
+            <div>0.5</div>
+            <div>1</div>
+          </div>
+        </section>
+        <div class="timeline">
+          <div class="clock">
+            <strong id="counter"></strong><span>40 cycles · 80 samples each</span>
+          </div>
+          <input
+            id="frame"
+            aria-label="Simulation time"
+            type="range"
+            min="0"
+            max="3199"
+            step="1"
+            value="0"
+          />
+          <div class="buttons">
+            <button id="play" class="active">Play</button>
+            <button id="prev" aria-label="Previous time step" title="Previous time step">−1</button>
+            <button id="next" aria-label="Next time step" title="Next time step">+1</button>
+            <button id="first">Start</button><button id="last">Last cycle</button>
+            <select id="speed" aria-label="Playback speed">
+              <option value="0.125">⅛×</option>
+              <option value="0.25" selected>¼×</option>
+              <option value="0.5">½×</option>
+              <option value="1">1×</option>
+            </select>
+          </div>
+        </div>
+        <section class="signal">
+          <div class="over">
+            <label for="height"><b>Probe at x = 4 m</b></label
+            ><select id="height" aria-label="Probe height"></select>
+            <span class="hint">Select curves below</span>
+          </div>
+          <canvas
+            id="history"
+            role="img"
+            aria-label="Measured horizontal velocity and two analytical solutions against time"
+          ></canvas>
+          <div class="keys" role="group" aria-label="Toggle curves on both graphs">
+            <button id="simulation" aria-pressed="true">
+              <span>Feel++</span><strong id="reading"></strong>
+            </button>
+            <button id="finite" aria-pressed="true">
+              <span>Finite layer from rest</span><strong id="finiteReading"></strong>
+            </button>
+            <button id="periodic" aria-pressed="true">
+              <span>Periodic half-space</span><strong id="periodicReading"></strong>
+            </button>
+          </div>
+        </section>
+        <footer id="footer">VTK.js · Exported nodal velocities · 0.0125 s per step</footer>
+      </div>
+    </main>
+    <script type="module" src="viewer.js"></script>
+  </body>
+</html>
