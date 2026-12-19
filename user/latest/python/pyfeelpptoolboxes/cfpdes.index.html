@@ -618,221 +618,210 @@ The resulting system of linear equations is then solved to obtain the numerical 
 </div>
 </div>
 <div class="sect1">
-<h2 id="_what_are_coefficient_form_pdes"><a class="anchor" href="#_what_are_coefficient_form_pdes"></a>2. What are Coefficient Form PDEs?</h2>
+<h2 id="_system_of_pdes"><a class="anchor" href="#_system_of_pdes"></a>2. System of PDEs</h2>
 <div class="sectionbody">
+<div id="_what_are_coefficient_form_pdes" class="paragraph">
+<p>Use one equation identifier per unknown. A single <code>Models.cfpdes.equations</code> string selects one equation.
+An array selects a system <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/coefficientformpdes.cpp#L775-L787">solved as a single block vector</a>. Each equation can use its own test space.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelphysics.cpp#L1126-L1186">unknown parser</a> requires a <code>name</code>. Set <code>symbol</code> explicitly for short expressions. It defaults to the name.</p>
+</div>
+<div class="sect2">
+<h3 id="coupled-model"><a class="anchor" href="#coupled-model"></a>2.1. Couple two populations</h3>
 <div class="paragraph">
-<p>The toolbox assembles one partial differential equation for each named unknown.
-For example, the stationary model \(-\nabla\cdot(c\nabla u)+a u=f\) requires a diffusion coefficient <code>c</code>, a reaction factor <code>a</code> and a source <code>f</code>.
-To model two interacting species, give each equation its own unknown and let the reaction factors depend on the other field.</p>
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/predator-prey/predator-prey.json">prey–predator JSON</a> puts the following entries under <code>Models</code>.
+The two coefficients <code>a</code> multiply the unknown of their own row. The second row therefore already multiplies the predator density, even though its coefficient reads only the prey field.</p>
 </div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_system_of_pdes"><a class="anchor" href="#_system_of_pdes"></a>3. System of PDEs</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>Use <code>Models.cfpdes.equations</code> to select one equation or a list of equation names.
-Each name identifies an entry under <code>Models</code> with its own <code>setup.unknown</code> and <code>setup.coefficients</code>.
-The <a href="../../../../toolboxes/latest/cfpdes/theory.html#scalar-balance" class="xref page">scalar balance</a> defines the signs of diffusion, advection, reaction and source terms.</p>
-</div>
-<div class="paragraph">
-<p>For the <a href="../../../../toolboxes/latest/cfpdes/prey-predator/index.html" class="xref page">two populations</a>, <code>equation1_u</code> refers to prey, <code>equation2_v</code> to predators.
-Use the same symbols in the expressions and in their dependency lists after the colon.
-For example, the following part of the predator equation depends on both populations.</p>
-</div>
-<div class="listingblock">
+<div class="listingblock wrap">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
-  "a": "-((thebeta*equation1_u)/(equation1_u+thealpha)-thegamma):thebeta:thealpha:thegamma:equation1_u",
-  "c": "thedelta:thedelta",
-  "d": "1"
-}</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>The coefficient <code>a</code> depends on prey density. The solver multiplies it by the predator unknown.
-Adding that unknown to the expression a second time would change the reaction law.
-Use the Coefficient form PDE <a href="../../../../toolboxes/latest/cfpdes/theory.html#boundary-map" class="xref page">weak form</a> to check the sign and units of boundary loads.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_coefficients"><a class="anchor" href="#_coefficients"></a>4. Coefficients</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>Match the coefficient shapes to the unknown and the dimension. The following table covers the scalar balance in the <a href="#theory.adoc#scalar-balance" class="xref unresolved">theory</a>.</p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 18.1818%;">
-<col style="width: 36.3636%;">
-<col style="width: 45.4546%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Key</th>
-<th class="tableblock halign-left valign-top">Meaning</th>
-<th class="tableblock halign-left valign-top">Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>d</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Scalar storage</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"d":"1"</code> for both populations</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>c</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Diffusion</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"c":1e-4</code> for the oblique transport problem</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>beta</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Transport vector</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"beta":"{0.15,0.1}"</code> in two dimensions</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>a</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Reaction factor multiplying the unknown</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"a":1</code> in reaction–diffusion</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>f</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Source with the shape of the unknown</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"f":1</code> for a unit scalar load</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>alpha</code>, <code>gamma</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Conservative terms</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">For scalar \(u\), both enter the flux as vectors. Check the signs in the weak form.</p></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>For the <a href="#advection-skew/index.adoc" class="xref unresolved">oblique advection example</a>, the following fragment belongs inside <code>Models.equation1.setup</code>.
-The transport vector is prescribed directly. The angle parameter in the input file affects only the commented alternative.</p>
-</div>
-<div id="ex:scalar" class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
-  "unknown": {"basis": "Pch1", "name": "solution", "symbol": "u"},
-  "coefficients": {"beta": "{0.15,0.1}", "c": 1e-4, "a": 0}
-}</code></pre>
-</div>
-</div>
-<div id="ex:vectorial" class="paragraph">
-<p>For a vector field, use as many components as spatial dimensions for the source.
-The <a href="#beam/index.adoc" class="xref unresolved">elasticity model</a> builds the stress from the displacement gradient, while the <a href="#stokes-cavity/index.adoc" class="xref unresolved">cavity</a> couples a vector velocity to a scalar pressure.
-Do not apply a scalar diffusion example unchanged to a system with a different flux law.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_initial_conditions"><a class="anchor" href="#_initial_conditions"></a>5. Initial Conditions</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>Supply initial values under <code>InitialConditions.&lt;equation&gt;.&lt;unknown&gt;</code>. Use the unknown&#8217;s <code>name</code> as the key. Its <code>symbol</code> identifies it in expressions.
-For the <a href="#prey-predator/index.adoc" class="xref unresolved">population pair</a>, <code>ustar</code> and <code>vstar</code> are equilibrium parameters and <code>Omega</code> is the surface marker.
-The suffix on each expression lists the symbols that must be bound at evaluation time.</p>
-</div>
-<div id="ex:initialconditions" class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
-  "InitialConditions": {
-    "equation1": {"prey": {"Expression": {"myic": {
-      "markers": "Omega",
-      "expr": "ustar-(2e-7)*(x-0.1*y-225)*(x-0.1*y-675):ustar:x:y"
-    }}}},
-    "equation2": {"predator": {"Expression": {"myic": {
-      "markers": "Omega",
-      "expr": "vstar-(3e-5)*(x-450)-(1.2e-4)*(y-150):vstar:x:y"
-    }}}}
+  "cfpdes": { "equations": ["equation1", "equation2"] },
+  "equation1": {
+    "setup": {
+      "unknown": { "basis": "Pch1", "name": "prey", "symbol": "u" },
+      "coefficients": {
+        "d": "1", "c": "1",
+        "a": "-( (1-equation1_u) - equation2_v/(equation1_u+thealpha) ):thealpha:equation1_u:equation2_v"
+      }
+    }
+  },
+  "equation2": {
+    "setup": {
+      "unknown": { "basis": "Pch1", "name": "predator", "symbol": "v" },
+      "coefficients": {
+        "d": "1", "c": "thedelta:thedelta",
+        "a": "-( (thebeta*equation1_u)/(equation1_u+thealpha) - thegamma ):thebeta:thealpha:thegamma:equation1_u"
+      }
+    }
   }
 }</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Check the first exported state before interpreting later patterns. For an imported field, see the <a href="#forced-convection/index.adoc" class="xref unresolved">mesh and velocity dependencies</a>.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>6. Boundary Conditions</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>Use the equation identifier directly below <code>BoundaryConditions</code>. It matches the name in <code>Models.cfpdes.equations</code>.
-Use <code>markers</code> to group several mesh entities under one entry. With no explicit list, check the entry name against the mesh.
-The <a href="../../../../toolboxes/latest/cfpdes/theory.html#boundary-map" class="xref page">weak form</a> uses \(\boldsymbol B=c\nabla u+\boldsymbol\alpha u-\boldsymbol\gamma\) and the exterior unit normal \(\boldsymbol n\).</p>
-</div>
-<div class="sect2">
-<h3 id="_dirichlet"><a class="anchor" href="#_dirichlet"></a>6.1. Dirichlet</h3>
-<div id="def:dirichlet" class="paragraph def">
-<p>A Dirichlet condition fixes the trace \(u=u_D\). Set <code>expr</code> to the prescribed value.</p>
-</div>
-<div id="ex:boudaryconditions:dirichlet" class="paragraph examp">
-<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.json">Bratu square</a> groups all four edges in a single entry.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{"BoundaryConditions":{"equation1":{"Dirichlet":{"mybc":{
-  "markers":["Left","Bottom","Right","Top"],"expr":"0"
-}}}}}</code></pre>
-</div>
+<p>Keep <code>thealpha=0.4</code>, <code>thebeta=2</code>, <code>thegamma=0.6</code> and <code>thedelta=1</code> under <code>Parameters</code>.
+The colon-separated suffix lists every symbol in the expression, including parameters.
+Check the <a href="../../../../toolboxes/latest/cfpdes/theory.html#_coupled_diffusion_and_reaction" class="xref page">signs of both reactions</a> before comparing the <a href="../../../../toolboxes/latest/cfpdes/prey-predator/index.html" class="xref page">population histories</a>.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_neumann"><a class="anchor" href="#_neumann"></a>6.2. Neumann</h3>
-<div id="def:neumann" class="paragraph def">
-<p>A Neumann condition sets \(\boldsymbol B\cdot\boldsymbol n=g_N\). Put <code>expr</code> on the right-hand side with the sign of the <strong>inward</strong> flux.</p>
-</div>
-<div id="ex:boudaryconditions:neumann" class="paragraph examp">
-<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d.json">CFPDE plate</a> sets two edges to zero flux.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{"BoundaryConditions":{"heat":{"Neumann":{"MarkerNeumann":{
-  "markers":["MarkerNeumann_1","MarkerNeumann_2"],"expr":"0"
-}}}}}</code></pre>
-</div>
-</div>
+<h3 id="_read_a_field_or_a_derivative"><a class="anchor" href="#_read_a_field_or_a_derivative"></a>2.2. Read a field or a derivative</h3>
+<table class="tableblock frame-all grid-all stretch striped compact config-map">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 33.3333%;">
+<col style="width: 41.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Input</th>
+<th class="tableblock halign-left valign-top">Symbol</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/predator-prey/predator-prey.json">Populations</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>equation1_u</code>, <code>equation2_v</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The value of each scalar field.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/p-laplacian/regularized.json">Regularized diffusion</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>equation1_grad_u_0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The first spatial derivative of the scalar <code>u</code>, used in <code>c</code> alongside the second component of the gradient.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/cahn-hilliard/ch.json">Cahn–Hilliard</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>equation2_grad_mu_1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The second component of the chemical potential gradient, used in the composition flux <code>gamma</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/fluid/stokes/stokes.json">Stokes</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mass_p</code>, <code>momentum_grad_u_01</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The pressure in the stress and the derivative of velocity component 0 with respect to coordinate 1.</p></td>
+</tr>
+</tbody>
+</table>
 <div class="paragraph">
-<p>A pure Neumann solution may require a compatibility check and a constraint on its mean.
-For heat diffusion, a positive prescribed outward heat loss of 30 W/m² would require <code>"expr":"-30"</code>.</p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_robin"><a class="anchor" href="#_robin"></a>6.3. Robin</h3>
-<div id="def:robin" class="paragraph def">
-<p>A Robin condition has the form \(\boldsymbol B\cdot\boldsymbol n+r u=g_R\). The solver adds <code>expr1</code> times the unknown to the left-hand side and <code>expr2</code> to the right-hand side.</p>
-</div>
-<div id="ex:boudaryconditions:robin" class="paragraph examp">
-<p>For the <a href="../../../../toolboxes/latest/cfpdes/heat/ISO_10211_2007/index.html" class="xref page">thermal bridge</a>, set \(r=h\) and \(g_R=hT_e\). The resulting <strong>outward</strong> heat flow density is \(h(T-T_e)\).</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{"BoundaryConditions":{"heat":{"Robin":{
-  "top":{"expr1":"h_top:h_top","expr2":"h_top*T0_top:h_top:T0_top"},
-  "bottom":{"expr1":"h_bottom:h_bottom",
-            "expr2":"h_bottom*T0_bottom:h_bottom:T0_bottom"}
-}}}}</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>In the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/ThermalBridgesENISO10211/thermo2dCase2.json">complete JSON</a>, the two exchange coefficients are 1/0.06 and 1/0.11 W/(m²·K), with ambient temperatures of 0 and 20 °C respectively.
-On the top face <code>expr2</code> vanishes while <code>expr1</code> still enforces exchange.
-For the <a href="#heat-plate/index.adoc" class="xref unresolved">CFPDE plate</a>, use the exterior temperature of 297 K at the Robin edge.</p>
+<p>For the <a href="../../../../toolboxes/latest/cfpdes/theory.html#mixed-systems" class="xref page">mixed systems</a>, read the <code>d</code> entries first.
+In Cahn–Hilliard only the composition evolves. In stationary Stokes flow the mass row enforces a constraint by using <code>f</code> equal to minus the sum of <code>momentum_grad_u_00</code> and <code>momentum_grad_u_11</code> in 2D.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_finite_element_approximation"><a class="anchor" href="#_finite_element_approximation"></a>7. Finite Element Approximation</h2>
+<h2 id="_coefficients"><a class="anchor" href="#_coefficients"></a>3. Coefficients</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Set <code>Models.&lt;equation&gt;.setup.unknown.basis</code> for each unknown.
-The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/CMakeLists.txt#L6-L24">CFPDE build definition</a> registers these names.</p>
+<p>Place these keys in <code>Models.&lt;id&gt;.setup.coefficients</code>. Use the <a href="../../../../toolboxes/latest/cfpdes/theory.html#scalar-balance" class="xref page">balance law</a> to choose signs and units.
+Here \(n\) is the space dimension. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelphysics.cpp#L1197-L1227">coefficient parser</a> checks the shape of expressions.</p>
 </div>
-<table class="tableblock frame-all grid-all stretch">
+<table class="tableblock frame-all grid-all stretch striped compact config-map">
+<colgroup>
+<col style="width: 11.1111%;">
+<col style="width: 33.3333%;">
+<col style="width: 55.5556%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Key</th>
+<th class="tableblock halign-left valign-top">Shape</th>
+<th class="tableblock halign-left valign-top">Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>d</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Scalar</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Storage multiplying the first time derivative. For temperature use volumetric heat capacity.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>c</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Scalar or \(n\times n\) matrix</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Diffusion inside the divergence. Check the additional limits of residual stabilization below.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>alpha</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Vector of length \(n\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Adds \(-\nabla\cdot(\boldsymbol\alpha u)\) to the scalar equation.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gamma</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Vector for a scalar unknown, matrix for a vector unknown</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Adds a positive divergence. It also enters Neumann and Robin data through the total flux.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>beta</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Vector of length \(n\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Advection outside the divergence.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>a</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Scalar</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Multiplies the unknown on the left. A positive constant gives a sink.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>f</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Same shape as the unknown</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Source on the right.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>zeta</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Scalar for a vector unknown</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Weights the curl–curl term in the <a href="../../../../toolboxes/latest/cfpdes/magnetic/index.html" class="xref page">magnetic problem</a>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The parser recognizes <code>m</code> for a second time derivative.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/coefficientformpdeassembly.hpp#L58-L245">linear assembly</a> and <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/coefficientformpdeassembly.hpp#L946-L1139">residual</a> implement first-order storage only.
+Do not rely on <code>m</code> to advance a wave equation.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_set_a_scalar_transport_velocity"><a class="anchor" href="#_set_a_scalar_transport_velocity"></a>3.1. Set a scalar transport velocity</h3>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.json">oblique advection model</a> uses this <code>Models.equation1.setup</code>.
+Change <code>beta</code> directly to vary the velocity. The angle parameter appears only in a commented alternative expression.</p>
+</div>
+<div id="ex:scalar" class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "unknown": { "basis": "Pch1", "name": "solution", "symbol": "u" },
+  "coefficients": { "beta": "{0.15,0.1}", "c": 1e-4, "a": 0 }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_use_different_materials"><a class="anchor" href="#_use_different_materials"></a>3.2. Use different materials</h3>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/thermo2d/testsuite_thermo2d.cfg">heat test CFG</a> selects <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d.json">thermo2d.json</a>.
+In <code>Models.heat.common.setup</code> the temperature has symbol <code>T</code> and storage
+<code>materials_rho*materials_Cp:materials_rho:materials_Cp</code>.
+Each entry of <code>Models.heat.models</code> supplies a material name and its own <code>setup.coefficients.c</code>.
+The material markers select scalar conductivity 10 on <code>Omega1</code> and the diagonal matrix <code>{100,0,0,100}</code> on <code>Omega2</code>, in W/(m·K).
+Check which JSON the CFG selects before comparing two cases in the same directory.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_finite_element_approximation"><a class="anchor" href="#_finite_element_approximation"></a>4. Finite element approximation</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Set <code>basis</code> inside <code>setup.unknown</code> for each field.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/CMakeLists.txt#L6-L24">compiled list</a> gives six choices. See <a href="../../../../toolboxes/latest/cfpdes/theory.html#spaces" class="xref page">spaces and traces</a> for their continuity.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch striped compact">
 <colgroup>
 <col style="width: 22.2222%;">
 <col style="width: 33.3333%;">
@@ -840,43 +829,212 @@ The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelm
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">JSON value</th>
-<th class="tableblock halign-left valign-top">Space</th>
+<th class="tableblock halign-left valign-top">Basis</th>
+<th class="tableblock halign-left valign-top">Field</th>
 <th class="tableblock halign-left valign-top">Example</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Pch1</code>, <code>Pch2</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Continuous scalar, degree 1 or 2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#two-spaces/index.adoc" class="xref unresolved">Two scalar fields</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Pch1</code> (default), <code>Pch2</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Continuous scalar, linear or quadratic</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../../../toolboxes/latest/cfpdes/bratu/index.html" class="xref page">Bratu</a> and <a href="../../../../toolboxes/latest/cfpdes/taylor-green-vortex/index.html" class="xref page">Taylor–Green transport</a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>Pchv1</code>, <code>Pchv2</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Continuous vector, degree 1 or 2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#stokes-cavity/index.adoc" class="xref unresolved">Velocity</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Continuous vector, linear or quadratic</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../../../toolboxes/latest/cfpdes/harmonic/index.html" class="xref page">Harmonic motion</a> and <a href="../../../../toolboxes/latest/cfpdes/stokes-cavity/index.html" class="xref page">Stokes flow</a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>Pdh1</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Discontinuous scalar, degree 1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#rotating-hill/index.adoc" class="xref unresolved">Rotating hill</a>, discontinuous variant</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Discontinuous linear scalar</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../../../toolboxes/latest/cfpdes/rotating-hill/index.html" class="xref page">Rotating hill</a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>Ned1h0</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">First-family Nédélec edge elements, lowest order</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#magnetic/index.adoc" class="xref unresolved">Magnetic potential</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lowest-order Nédélec edge field</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../../../toolboxes/latest/cfpdes/magnetic/index.html" class="xref page">Magnetostatics</a></p></td>
 </tr>
 </tbody>
 </table>
+<div id="ex:vectorial" class="paragraph">
+<p>For the Stokes pair, use <code>{"basis":"Pchv2","name":"velocity","symbol":"u"}</code> in <code>momentum</code> and <code>{"basis":"Pch1","name":"pressure","symbol":"p"}</code> in <code>mass</code>.
+Changing a global <code>case.discretization</code> string does not select this pair in the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/main.cpp#L52-L74">driver</a>.</p>
+</div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_time_scheme"><a class="anchor" href="#_time_scheme"></a>8. Time scheme</h2>
+<h2 id="_initial_conditions"><a class="anchor" href="#_initial_conditions"></a>5. Initial conditions</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/options.cpp#L112-L121">equation options</a> default to <code>BDF</code>. Choose the scheme in the CFG section for each evolving field.
-Use <code>[ts]</code> for the shared time interval. The output frequency counts solver steps.
-For example, the following settings reproduce the time grid of the <a href="#prey-predator/index.adoc" class="xref unresolved">early growth study</a>.</p>
+<p>Under <code>InitialConditions</code>, first select the equation identifier, then the unknown <strong>name</strong>.
+In <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d.json">the heat example</a> the path uses <code>heat.temperature</code>, although the expression symbol is <code>heat_T</code>.
+The two cell markers give a uniform initial value on the first region and a linear ramp on the second.</p>
+</div>
+<div id="ex:initialconditions" class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "InitialConditions": {
+    "heat": {
+      "temperature": {
+        "Expression": {
+          "myic1": { "markers": "Omega1", "expr": "293" },
+          "myic2": { "markers": "Omega2", "expr": "293+(305-293)*(x-1)/0.4:x" }
+        }
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For several evolving fields, initialize each one on its own support. Check the first saved state against the intended initial data.
+A restart requires the saved time history.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>6. Boundary conditions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Use <code>BoundaryConditions.&lt;id&gt;.&lt;type&gt;.&lt;label&gt;</code>.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/coefficientformpdeboundaryconditions.cpp#L107-L149">CFPDE parser</a> recognizes <code>Dirichlet</code>, <code>Neumann</code> and <code>Robin</code>.
+If <code>markers</code> is absent the label doubles as the mesh marker. Otherwise give a marker string or a list.
+Use boundary markers for these data and cell markers for the materials.
+See the <a href="../../../../toolboxes/latest/cfpdes/theory.html#boundary-map" class="xref page">weak form and outward normal convention</a>.</p>
+</div>
+<div class="sect2">
+<h3 id="_dirichlet"><a class="anchor" href="#_dirichlet"></a>6.1. Dirichlet</h3>
+<div id="def:dirichlet" class="paragraph">
+<p>Supply the prescribed trace in <code>expr</code>. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/coefficientformpdeassembly.hpp#L325-L368">CFPDE elimination path</a> imposes essential degrees of freedom directly.
+For a vector field, give a vector expression to constrain every component, or combine a scalar with <code>component</code> to select one coordinate.</p>
+</div>
+<div id="ex:boudaryconditions:dirichlet" class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "Dirichlet": {
+    "GammaMove": { "markers": ["Top"], "expr": "{0,ampl*x*(1-x)+0.1}:x:ampl" },
+    "GammaFix": { "markers": ["Bottom"], "expr": "{0,0}" },
+    "GammaFixX": { "markers": ["Left","Right"], "expr": "0", "component": "x" }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>These entries under <code>BoundaryConditions.equation1</code> in the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/mesh-motion/harmonic-extension.json">harmonic extension</a> let the side walls move vertically.
+For the scalar heat model, <code>"expr":"293+0.38*t:t"</code> prescribes a time-dependent wall temperature.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_neumann"><a class="anchor" href="#_neumann"></a>6.2. Neumann</h3>
+<div id="def:neumann" class="paragraph">
+<p>Use <code>expr</code> for the normal component of \(\boldsymbol B\).
+For a prescribed outward heat flux of 20 W/m² and diffusion alone, use <code>"expr":"-20"</code>.
+The two heat boundaries below are insulated.</p>
+</div>
+<div id="ex:boudaryconditions:neumann" class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "Neumann": {
+    "MarkerNeumann": { "markers": ["MarkerNeumann_1","MarkerNeumann_2"], "expr": "0" }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_robin"><a class="anchor" href="#_robin"></a>6.3. Robin</h3>
+<div id="def:robin" class="paragraph">
+<p>Set <code>expr1</code> to the coefficient multiplying the unknown and <code>expr2</code> to the load.
+For the heat study the exchange coefficient is 16.667 W/(m²·K) and the ambient temperature is 297 K.</p>
+</div>
+<div id="ex:boudaryconditions:robin" class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "Robin": {
+    "MarkerRobin": { "expr1": "16.667", "expr2": "297*16.667" }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This adds \(16.667\,T\) on the left and \(16.667\times297\) on the right of the boundary equation.
+Use data independent of the current unknowns for both entries. The Newton assembly stops on a field-dependent Robin expression.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="flux-test"><a class="anchor" href="#flux-test"></a>6.4. Check the marker and flux direction</h3>
+<div class="paragraph">
+<p>For the <a href="../../../../toolboxes/latest/cfpdes/theory.html#boundary-map" class="xref page">unit-square sign check</a>, keep the Bratu geometry, set <code>coefficients</code> to <code>{"c":"2"}</code> and replace its entire <code>BoundaryConditions.equation1</code> object with</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "Dirichlet": { "Left": { "expr": "0" } },
+  "Neumann": { "Right": { "expr": "2" } }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Leave the top and bottom natural. In a second run replace the Neumann entry with
+<code>"Robin":{"Right":{"expr1":"3","expr2":"5"}}</code>.
+Both problems have exact solution \(u=x\). Check the value 1 at the right and 0.5 at the centre.
+This is an analytical check of the inputs, separate from the recorded Bratu run.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_time_scheme"><a class="anchor" href="#_time_scheme"></a>7. Time scheme</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/main.cpp#L15-L44">driver</a> solves once in stationary mode.
+For an evolution it exports the initial state on a fresh start and then solves and exports in a time loop.
+Put <code>steady</code> and the time grid under [ts]. Set <code>time-stepping</code>, <code>stabilization</code> and their options under [cfpdes.&lt;id&gt;] for each row, as read by the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/coefficientformpdebase.cpp#L43-L54">equation setup</a>.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/coefficientformpde.cpp#L143-L152">scheme selection</a> accepts <code>BDF</code> or <code>Theta</code>.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelnumerical.cpp#L46-L66">time initialization</a> also selects stationary mode when <code>time-initial + time-step == time-final</code>.
+For a short transient test set <code>steady=false</code> and choose a final time at least two steps from the initial time.
+Check that the time loop actually ran.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_backward_differences_formula"><a class="anchor" href="#_backward_differences_formula"></a>7.1. Backward differentiation formulas</h3>
+<div class="paragraph">
+<p><code>BDF</code> is the default. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/thermo2d/testsuite_thermo2d.cfg">heat test</a> requests second order for <code>heat</code>.
+For backward Euler choose <code>order=1</code>. The scheme is shown explicitly below.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">[cfpdes.heat]
+time-stepping=BDF
+
+[cfpdes.heat.bdf]
+order=2
+
+[ts]
+time-initial=0
+time-step=0.1
+time-final=1</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_theta_scheme"><a class="anchor" href="#_theta_scheme"></a>7.2. Theta scheme</h3>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/predator-prey/predator-prey.cfg">population CFG</a> selects <code>Theta</code> for both rows. Here the default weight is written explicitly.
+The two rows share a step of 0.05 and the exporter samples every tenth step, which gives a spacing of 0.5 between scheduled outputs.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -890,109 +1048,199 @@ time-stepping.theta.value=0.5
 
 [ts]
 time-initial=0
-time-final=50
-time-step=0.25
+time-step=0.05
+time-final=1000
 
 [exporter]
-freq=2</code></pre>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_backward_differences_formula"><a class="anchor" href="#_backward_differences_formula"></a>8.1. Backward Differences Formula</h3>
-<div class="paragraph">
-<p>For a uniform time step \(\Delta t\), backward Euler approximates \(\partial_t u\) by \((u^{n+1}-u^n)/\Delta t\).
-Once two previous states are available, second-order BDF uses \((3u^{n+1}-4u^n+u^{n-1})/(2\Delta t)\).
-To request the latter, set <code>time-stepping=BDF</code> and <code>bdf.order=2</code> in the equation section.</p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_theta_scheme"><a class="anchor" href="#_theta_scheme"></a>8.2. Theta scheme</h3>
-<div class="paragraph">
-<p>For a semidiscrete system \(M\dot u+F(u,t)=0\), with mass matrix \(M\) and spatial residual \(F\), the method solves</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[ M\frac{u^{n+1}-u^n}{\Delta t}+
- \theta F(u^{n+1},t^{n+1})+(1-\theta)F(u^n,t^n)=0 .\]
+freq=10</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The formula gives backward Euler at \(\theta=1\) and forward Euler at \(\theta=0\).
-The default weight for <code>Theta</code> is 0.5, which averages both residuals (Crank–Nicolson).
-== Stabilized finite element methods</p>
-</div>
-<div class="paragraph">
-<p>Start with the <a href="#theory.adoc" class="xref unresolved">Galerkin form</a>. The equation option <code>stabilization</code> defaults to false.
-The <a href="#advection-skew/index.adoc" class="xref unresolved">oblique advection study</a> switches it on for <code>equation1</code>.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">[cfpdes.equation1]
-stabilization=1
-stabilization.type=unusual-gls</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>For constant scalar diffusion and stationary advection–diffusion–reaction, define the element residual
-\(R_K(u_h)=-c\Delta u_h+\boldsymbol\beta\cdot\nabla u_h+a u_h-f\).
-The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/coefficientformpdeassemblystabilizationgls.hpp#L169-L366">assembly</a> adds a weighted residual term
-\(\sum_K \tau_K(R_K(u_h),P_K(w_h))_K\) to the weak equation.
-Here \(\tau_K\) is an element weight, and the test operator in this setting is
-\(P_K(w_h)=\boldsymbol\beta\cdot\nabla w_h+s(-c\Delta w_h+a w_h)\).</p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 25%;">
-<col style="width: 12.5%;">
-<col style="width: 62.5%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top"><code>stabilization.type</code></th>
-<th class="tableblock halign-left valign-top">\(s\)</th>
-<th class="tableblock halign-left valign-top">Effect</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gls</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Galerkin least squares. This is the default type when stabilization is enabled.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>supg</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Test along the streamline direction. See <a href="#skew-supg/index.adoc" class="xref unresolved">transport on a skew mesh</a>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>unusual-gls</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">−1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Reverse the sign of the diffusion and reaction terms in the test operator.</p></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>On affine triangles the element Laplacian vanishes for <code>Pch1</code>. The reaction term still matters in <a href="#reaction-diffusion/index.adoc" class="xref unresolved">reaction and diffusion</a>, which has zero transport velocity.
-Check the nodal range as well as an integral. Stabilization does not guarantee a discrete maximum principle.</p>
+<p>The theta scheme uses one history level even if <code>bdf.order=2</code> appears elsewhere.
+The <a href="../../../../toolboxes/latest/cfpdes/prey-predator/index.html" class="xref page">recorded studies</a> use their own steps and shorter intervals.
+Compare physical times in the files. A frame index alone does not determine the time.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_next_steps"><a class="anchor" href="#_next_steps"></a>9. Next steps</h2>
+<h2 id="solver-choice"><a class="anchor" href="#solver-choice"></a>8. Solver selection and automatic differentiation</h2>
 <div class="sectionbody">
-<div class="ulist">
-<ul>
-<li>
-<p><a href="../../../../toolboxes/latest/cfpdes/theory.html" class="xref page">Derive the Bratu residual</a></p>
-</li>
-<li>
-<p><a href="../../../../toolboxes/latest/cfpdes/toolbox.html" class="xref page">Configure the Bratu case</a></p>
-</li>
-<li>
-<p><a href="../../../../toolboxes/latest/cfpdes/coefficientformpdes.html" class="xref page">Run the coefficient form solver</a></p>
-</li>
-</ul>
+<div class="paragraph">
+<p>Use <code>solver</code> under [cfpdes] for the coupled system.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/coefficientformpdes.cpp#L509-L543">automatic selection</a> looks for trial-field dependencies in coefficients and <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/coefficientformpde.hpp#L310-L339">Neumann and Robin data</a>, and for active shock capturing.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch striped compact">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Value</th>
+<th class="tableblock halign-left valign-top">When to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>automatic</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default. Selects <code>Newton</code> when a dependency or active shock capturing is detected and <code>Linear</code> otherwise. A linear cross-field expression can still trigger Newton.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Linear</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use when coefficients and data are prescribed independently of the solution, as for constant diffusion with fixed boundary data.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Newton</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use the <a href="../../../../toolboxes/latest/cfpdes/theory.html#jacobian" class="xref page">automatically differentiated Jacobian</a> for problems such as Bratu and the coupled populations.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Picard</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelalgebraicfactory.cpp#L564-L579">solver dispatch</a> uses a frozen-coefficient linearization. Check that the retained terms define a solvable problem for each iterate.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>For a new nonlinear model start with the following diagnostics from <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.cfg">Bratu</a>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">[cfpdes]
+solver=Newton
+snes-monitor=1
+ksp-monitor=1</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Inspect the nonlinear residual after each Newton step and the linear residual inside each step.
+If convergence degrades, check the expression suffixes and the signs of <code>a</code> and <code>f</code>.
+The volume derivative can include a gradient symbol from another equation.
+Keep storage <code>d</code> independent of the current solution for a consistent Newton tangent, and check the <a href="../../../../toolboxes/latest/cfpdes/theory.html#jacobian" class="xref page">boundary derivative limits</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_stabilized_finite_element_methods"><a class="anchor" href="#_stabilized_finite_element_methods"></a>9. Stabilized finite element methods</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Start from the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.cfg">Franca–Valentin CFG</a>. Its <code>equation1</code> turns on <code>unusual-gls</code>.
+For a controlled comparison, keep the same JSON, mesh and polynomial degree. First set <code>stabilization=false</code>, then enable SUPG as below, then change only the shock-capturing switch to <code>true</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">[cfpdes.equation1]
+stabilization=true
+stabilization.type=supg
+stabilization.gls.shock-capturing=false</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch striped compact config-map">
+<colgroup>
+<col style="width: 36.3636%;">
+<col style="width: 18.1818%;">
+<col style="width: 45.4546%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Key under [cfpdes.&lt;id&gt;]</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>stabilization</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable the continuous Lagrange residual correction for this row.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>stabilization.type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gls</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Choose <code>supg</code>, <code>gls</code> or <code>unusual-gls</code>. Compare the <a href="../../../../toolboxes/latest/cfpdes/theory.html#transport-methods" class="xref page">test operators</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>stabilization.gls.parameter.method</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>eigenvalue</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Choose the weight calculation. The alternative is <code>doubly-asymptotic-approximation</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>stabilization.gls.parameter.hsize.method</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>hmin</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cell size convention for the weight. Other choices include <code>h</code> and <code>meas</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>stabilization.do-assembly-with-grad-diffusion-coeff</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Include the gradient of spatially varying scalar diffusion in the stabilization operator.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>stabilization.gls.shock-capturing</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Add nonlinear shock capturing. Supply an advective velocity <code>beta</code> and check nonlinear convergence.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/options.cpp#L112-L128">option names</a> and the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/coefficientformpdeassemblystabilizationgls.hpp#L165-L366">assembled residual</a> serve different purposes.
+The residual does not include every coefficient of the Galerkin form. In particular, do not assume that <code>alpha</code>, <code>gamma</code> or <code>zeta</code> enter this correction.
+The implementation rejects spatially varying matrix diffusion and matrix diffusion for a vector field in this path.
+For <code>Pdh1</code> transport examine the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/coefficientformpdeassembly.hpp#L247-L282">face fluxes</a>.
+Use the <a href="../../../../toolboxes/latest/cfpdes/skew-supg/index.html" class="xref page">stabilization comparison</a> to inspect the front, extrema and mesh sensitivity together.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="outputs"><a class="anchor" href="#outputs"></a>10. Output and restart checks</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In <code>PostProcess.cfpdes.Exports.fields</code> choose <code>["all"]</code> as in Bratu, or request a field by its equation and unknown name as in the heat test.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "PostProcess": {
+    "cfpdes": { "Exports": { "fields": ["heat.temperature"] } }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Use [exporter] <code>freq</code> for the visualization stride.
+For a restart use [ts] <code>save</code> and <code>save.freq</code> to write solver history, then <code>restart=true</code> with <code>restart.at-last-save=true</code> to read the last save.
+Keep the mesh, step and scheme consistent. Check an overlapping time against an uninterrupted run.
+For a mixed system compare both fields at each saved time, and check an integral such as the total composition in Cahn–Hilliard.</p>
+</div>
+<div class="sect2">
+<h3 id="_measure_a_boundary_balance"><a class="anchor" href="#_measure_a_boundary_balance"></a>10.1. Measure a boundary balance</h3>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/ThermalBridgesENISO10211/thermo2dCase2.json#L111-L162">thermal bridge model</a> puts the following entry in <code>PostProcess.cfpdes.Measures.Statistics</code>.</p>
+</div>
+<div class="listingblock wrap">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "Check_Heat-Flux_top": {
+    "type": "integrate",
+    "expr": "-materials_Concrete_k*heat_dn_T - h_top*(heat_T-T0_top):materials_Concrete_k:heat_dn_T:heat_T:h_top:T0_top",
+    "markers": "top"
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The symbol <code>heat_dn_T</code> is the outward normal derivative of temperature.
+This integral compares the conductive heat leaving the top with the heat exchanged there by the Robin law.
+Check the mismatch as the mesh is refined. Positive and negative local errors can cancel in the integral, so also compare the <a href="../../../../toolboxes/latest/cfpdes/heat/ISO_10211_2007/index.html" class="xref page">point temperatures</a>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_next_steps"><a class="anchor" href="#_next_steps"></a>11. Related guides</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Use the <a href="../../../../toolboxes/latest/modeling-analysis-using-json-files.html" class="xref page">JSON model guide</a> for expressions and material regions, and the <a href="../../../../toolboxes/latest/parametrized-simulation-using-cfg-files.html" class="xref page">CFG guide</a> for option prefixes.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/coefficientformpdes/__init__.py"><code>cfpdes</code> factory</a> is available through <code>feelpp.toolboxes.cfpdes</code> when the binding is installed.
+For the executable, see the <a href="../../../../toolboxes/latest/cfpdes/coefficientformpdes.html" class="xref page">command reference</a> and the <a href="../../../../toolboxes/latest/cfpdes/manual.html#cfpdes-bratu" class="xref page">Bratu run</a>.</p>
 </div>
 </div>
 </div>
