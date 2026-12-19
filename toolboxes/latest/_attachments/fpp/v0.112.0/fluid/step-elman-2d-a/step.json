@@ -1,0 +1,232 @@
+{
+  "Name": "Flow over a backward-facing step",
+  "ShortName": "step_elman",
+  "Models": {
+    "fluid": {
+      "setup": {
+        "equation": "Navier-Stokes"
+      }
+    }
+  },
+  "Meshes": {
+    "fluid": {
+      "Import": {
+        "filename": "$cfgdir/step.geo"
+      },
+      "DistanceToRange": {
+        "wall": {
+          "markers": "stepwall"
+        }
+      },
+      "MeshAdaptation": [
+        {
+          "event": "after_import",
+          "metric": "hw+(hb-hw)*min(meshes_fluid_distanceToRange_wall/band,1):hw:hb:meshes_fluid_distanceToRange_wall:band",
+          "required_markers": [
+            "inlet",
+            "outlet"
+          ]
+        }
+      ]
+    }
+  },
+  "Parameters": {
+    "hw": 0.04,
+    "hb": 0.16,
+    "band": 0.45
+  },
+  "Materials": {
+    "fluid": {
+      "rho": 1,
+      "mu": 0.02
+    }
+  },
+  "BoundaryConditions": {
+    "fluid": {
+      "velocity": {
+        "inlet": {
+          "expr": "{6*y*(1-y),0}:y"
+        },
+        "wall": {
+          "expr": "{0,0}"
+        },
+        "stepwall": {
+          "expr": "{0,0}"
+        }
+      },
+      "normal_stress": {
+        "outlet": {
+          "expr": 0
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "fluid": {
+      "Exports": {
+        "fields": [
+          "velocity",
+          "pressure"
+        ]
+      },
+      "Measures": {
+        "Points": {
+          "floor1": {
+            "over_geometry": {
+              "segment": {
+                "point1": "{0.05,-0.99}",
+                "point2": "{4.95,-0.99}",
+                "n_points": 491
+              }
+            },
+            "fields": "velocity",
+            "include_coordinates": 1,
+            "output": {
+              "type": "table"
+            }
+          },
+          "floor2": {
+            "over_geometry": {
+              "segment": {
+                "point1": "{0.05,-0.98}",
+                "point2": "{4.95,-0.98}",
+                "n_points": 491
+              }
+            },
+            "fields": "velocity",
+            "include_coordinates": 1,
+            "output": {
+              "type": "table"
+            }
+          },
+          "floor4": {
+            "over_geometry": {
+              "segment": {
+                "point1": "{0.05,-0.96}",
+                "point2": "{4.95,-0.96}",
+                "n_points": 491
+              }
+            },
+            "fields": "velocity",
+            "include_coordinates": 1,
+            "output": {
+              "type": "table"
+            }
+          },
+          "section0": {
+            "over_geometry": {
+              "segment": {
+                "point1": "{0.5,-1}",
+                "point2": "{0.5,1}",
+                "n_points": 201
+              }
+            },
+            "fields": "velocity",
+            "include_coordinates": 1,
+            "output": {
+              "type": "table"
+            }
+          },
+          "section1": {
+            "over_geometry": {
+              "segment": {
+                "point1": "{1,-1}",
+                "point2": "{1,1}",
+                "n_points": 201
+              }
+            },
+            "fields": "velocity",
+            "include_coordinates": 1,
+            "output": {
+              "type": "table"
+            }
+          },
+          "section2": {
+            "over_geometry": {
+              "segment": {
+                "point1": "{1.5,-1}",
+                "point2": "{1.5,1}",
+                "n_points": 201
+              }
+            },
+            "fields": "velocity",
+            "include_coordinates": 1,
+            "output": {
+              "type": "table"
+            }
+          },
+          "section3": {
+            "over_geometry": {
+              "segment": {
+                "point1": "{2,-1}",
+                "point2": "{2,1}",
+                "n_points": 201
+              }
+            },
+            "fields": "velocity",
+            "include_coordinates": 1,
+            "output": {
+              "type": "table"
+            }
+          },
+          "section4": {
+            "over_geometry": {
+              "segment": {
+                "point1": "{2.5,-1}",
+                "point2": "{2.5,1}",
+                "n_points": 201
+              }
+            },
+            "fields": "velocity",
+            "include_coordinates": 1,
+            "output": {
+              "type": "table"
+            }
+          },
+          "section5": {
+            "over_geometry": {
+              "segment": {
+                "point1": "{3,-1}",
+                "point2": "{3,1}",
+                "n_points": 201
+              }
+            },
+            "fields": "velocity",
+            "include_coordinates": 1,
+            "output": {
+              "type": "table"
+            }
+          },
+          "section6": {
+            "over_geometry": {
+              "segment": {
+                "point1": "{4,-1}",
+                "point2": "{4,1}",
+                "n_points": 201
+              }
+            },
+            "fields": "velocity",
+            "include_coordinates": 1,
+            "output": {
+              "type": "table"
+            }
+          },
+          "inletLine": {
+            "over_geometry": {
+              "segment": {
+                "point1": "{-1,0}",
+                "point2": "{-1,1}",
+                "n_points": 101
+              }
+            },
+            "fields": "velocity",
+            "include_coordinates": 1,
+            "output": {
+              "type": "table"
+            }
+          }
+        }
+      }
+    }
+  }
+}

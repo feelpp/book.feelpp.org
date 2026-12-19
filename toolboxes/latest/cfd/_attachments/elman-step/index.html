@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flow past a step · Feel++ Fluid</title>
+    <link rel="stylesheet" href="screen.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <span class="eyebrow">Feel++ Fluid &nbsp; / &nbsp; Steady flow</span>
+          <h1>Flow past a step</h1>
+        </div>
+        <div class="indicator">
+          <span>Last crossing</span>
+          <strong>x<sub>r</sub>/S = <output id="xr">—</output></strong>
+        </div>
+      </header>
+      <div id="runs" role="group" aria-label="Select dimension and mesh">
+        <button value="step-elman-2d-a" aria-pressed="false">2D · A</button>
+        <button value="step-elman-2d-b" aria-pressed="false">2D · B</button>
+        <button value="step-elman-3d-a" aria-pressed="false">3D · A</button>
+        <button value="step-elman-3d-b" aria-pressed="false">3D · B</button>
+      </div>
+      <p id="status" role="status">
+        Interactive views require JavaScript and WebGL. See the static figures on the study page.
+      </p>
+      <article id="study" hidden>
+        <div id="caption"></div>
+        <section aria-label="Velocity and pressure">
+          <div class="tools">
+            <select id="field" aria-label="Field">
+              <option value="u">Streamwise velocity</option>
+              <option value="speed">Speed</option>
+              <option value="pressure">Pressure</option>
+            </select>
+            <div class="toggles">
+              <label><input id="arrows" type="checkbox" checked /> Arrows</label>
+              <label><input id="mesh" type="checkbox" /> Mesh</label>
+            </div>
+            <button id="detail" aria-pressed="false">Zoom under step</button>
+          </div>
+          <div id="viewport" role="img" aria-label="Flow above and downstream of the step">
+            <div id="surface"></div>
+            <svg id="flow" aria-hidden="true"></svg>
+          </div>
+          <div class="legend" id="legend"></div>
+          <div class="hints">
+            <span class="direction">In-plane direction</span>
+            <span class="marker">Last crossing</span>
+            <span class="probe">Selected sample</span>
+          </div>
+        </section>
+        <section class="trace">
+          <div class="axis">
+            <h2>Near the floor</h2>
+            <span>y/S = −0.98</span>
+          </div>
+          <svg
+            id="profile"
+            role="img"
+            aria-label="Streamwise velocity along the floor. Select a sample with the slider."
+          ></svg>
+          <div class="slider">
+            <input
+              id="sample"
+              aria-label="Select a near-floor velocity sample"
+              type="range"
+              min="0"
+              max="0"
+              value="0"
+            />
+          </div>
+          <div class="readout">
+            <output id="value" for="sample"></output>
+            <button id="locate">Nearest to x<sub>r</sub></button>
+          </div>
+          <p class="comparison">
+            <span>At y/S = −0.98 <strong id="crossing"></strong></span
+            ><span>At the wall <strong id="wall"></strong></span>
+          </p>
+          <p>
+            The blue part of the graph marks reverse flow. The last change from negative to positive
+            velocity gives x<sub>r</sub> at the probe height. The wall estimate extrapolates two
+            crossings as 2x(0.01) − x(0.02), with distances measured from the floor.
+          </p>
+        </section>
+        <footer>VTK.js · Model units · S is the step height</footer>
+      </article>
+      <a id="download" hidden>Download this field archive</a>
+    </main>
+    <script type="module" src="viewer.js"></script>
+  </body>
+</html>

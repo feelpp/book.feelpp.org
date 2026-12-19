@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flow over a backward-facing step · Feel++</title>
+    <link rel="stylesheet" href="screen.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <label>Steady solution<select id="run" disabled></select></label>
+        <label
+          >Field<select id="field">
+            <option value="axial">Axial velocity · u/U</option>
+            <option value="speed">Speed · m/s</option>
+            <option value="pressure">Pressure · Pa</option>
+          </select></label
+        >
+      </header>
+      <section class="frame" aria-label="Flow visualisation">
+        <div class="summary">
+          <span>Re<sub>D</sub> <b id="rd">—</b></span>
+          <span>Re<sub>S</sub> <b id="rs">—</b></span>
+          <span><b id="cells">—</b> triangles</span>
+          <span>x<sub>r</sub>/S <b id="xr">—</b></span>
+        </div>
+        <div id="canvas">
+          <div id="view"></div>
+          <svg
+            id="traces"
+            role="img"
+            aria-label="Channel velocity with arrows indicating streamline direction"
+          ></svg>
+        </div>
+        <div class="scale" id="scale"></div>
+        <div class="ticks" id="ticks"></div>
+        <div id="units"></div>
+        <div class="options">
+          <label><input id="lines" type="checkbox" checked /> Streamlines</label>
+          <label><input id="mesh" type="checkbox" /> Mesh</label>
+        </div>
+      </section>
+      <div class="presets" role="group" aria-label="Choose a view">
+        <button data-view="eddy" aria-pressed="true">Recirculation</button>
+        <button data-view="step" aria-pressed="false">Step</button>
+        <button data-view="floor" aria-pressed="false">Reattachment</button>
+        <button data-view="upper" aria-pressed="false">Upper wall</button>
+      </div>
+      <label class="pan"
+        >Centre x/S <input id="pan" type="range" min="0" max="22" step=".01" value="4" /><output
+          id="center"
+          for="pan"
+          >4.00</output
+        ></label
+      >
+      <p id="status" role="status">Loading the stationary fields…</p>
+      <noscript
+        >Enable JavaScript for the interactive viewer. The manual also includes static profiles
+        and a velocity map.</noscript
+      >
+      <div id="details" hidden>
+        <p id="note"></p>
+        <section id="comparison" aria-labelledby="comparison-title">
+          <div class="chart">
+            <svg id="plot" viewBox="0 0 360 245" role="img"></svg>
+            <div class="legend">
+              <span><i class="ring"></i>Armaly et al. (1983)</span>
+              <span><i class="square"></i>Feel++</span>
+            </div>
+          </div>
+          <div>
+            <h2 id="comparison-title">Axial velocity</h2>
+            <div id="probe">
+              <label>Station<select id="station"></select></label>
+              <label for="height">Probe height</label>
+              <input id="height" type="range" min="0" step="1" />
+            </div>
+            <p id="value" aria-live="polite"></p>
+            <p id="difference"></p>
+            <small>
+              <a href="https://doi.org/10.1017/S0022112083002839" target="_blank" rel="noopener"
+                >Armaly et al.</a
+              >
+              <span id="source"></span>
+              The manual gives no digitization uncertainty.
+            </small>
+          </div>
+        </section>
+        <code id="command"></code>
+        <nav aria-label="Selected result">
+          <a id="archive">Inputs and results</a>
+          <a id="scene">VTK.js fields</a>
+          <a id="figure">Figure</a>
+          <a id="recipe">Recipe</a>
+        </nav>
+      </div>
+    </main>
+    <script type="module" src="viewer.js"></script>
+  </body>
+</html>
