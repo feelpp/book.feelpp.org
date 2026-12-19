@@ -44,10 +44,26 @@ const indexed = url => {
   return page.content
 }
 
-// A build may still aggregate a Toolbox revision predating the bibliography.
 const study = '/toolboxes/latest/cfpdes/cahn-hilliard/index.html'
+const studyHtml = read(study)
+
+// The book can still aggregate a Toolbox revision with a flat CFPDE menu.
+const menu = studyHtml.match(/<nav class="nav-menu">([\s\S]*?)<\/nav>/)?.[1]
+assert(menu, 'Missing Toolbox navigation')
+if (menu.includes('>Nonlinear problems<')) {
+  const gallery = new URL('../', 'https://docs.feelpp.org' + study)
+  const links = [...menu.matchAll(/<a class="nav-link" href="([^"]+)"/g)]
+    .map(([, href]) => new URL(href, gallery.origin + study).href)
+    .filter(url => url.startsWith(gallery.href))
+  assert.equal(new Set(links).size, links.length, 'Duplicate CFPDE navigation links')
+  const trail = studyHtml.match(/<nav class="breadcrumbs"[^>]*>([\s\S]*?)<\/nav>/)?.[1]
+  assert.match(trail, /href="\.\.\/index\.html">Coefficient Form PDEs [^<]+<\/a><\/li>\s*<li>Nonlinear problems<\/li>/,
+    'Cahn–Hilliard must link back to its gallery through the correct subject')
+}
+
+// A build may still aggregate a Toolbox revision predating the bibliography.
 const works = '/toolboxes/latest/cited-by.html'
-if (pages.some(page => page.url === works) || read(study).includes('class="citation"')) {
+if (pages.some(page => page.url === works) || studyHtml.includes('class="citation"')) {
   for (const url of [study, works]) {
     assert.match(indexed(url), /Acta Metallurgica/)
     assert.doesNotMatch(indexed(url), /↩|Return to citation|Occurrence 1/)
