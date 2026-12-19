@@ -119,7 +119,7 @@ Keep the launcher pin separate from the solver tag.
 
 === Search the manuals
 
-Use Node.js 22 and run `npm ci` before building.
+Use Node.js 22.12 or later and run `npm ci` before building.
 `npm run dev` builds a subset of the manuals.
 `npm run antora` builds the full site, including the tagged editions.
 Both playbooks use the latest stable Feel++ UI bundle and generate the
@@ -130,6 +130,7 @@ After either build, verify the search index and the container examples, then ser
 [source,sh]
 ----
 npm run check:search
+node --test scripts/cited-by.test.js
 node --test scripts/containers/manuals.test.js
 python3 -m unittest discover -s scripts/containers
 python3 scripts/containers/check_containers.py build/site --baseline scripts/containers/baseline.json
@@ -169,6 +170,19 @@ Both Slurm examples must keep `--dry-run` so that pasting a preview never submit
 The launcher catalog test in Feel++ compares the directory with the actual packaged CFG source.
 Run the offline checks on both playbooks. Use the full site to check historical editions.
 The archived toolbox, FMU and mesh exporter includes use a separate fixed revision so that edits on `develop` do not rewrite previous manuals.
+
+Both playbooks render citations from each component's own edition.
+The Feel++ UI provides citation previews starting with v0.60.0.
+In the Cahn–Hilliard example, search for `Acta Metallurgica` and follow the result to the references.
+The two return links on the first paper lead to different passages.
+
+The current Toolboxes Manual supplies the single *Cited works* page for the whole book.
+The official index extension requires that page to exist.
+For older Toolbox snapshots, `scripts/cited-by.js` waits until Antora has classified the content.
+It registers the extension if it finds either the index page or the Toolbox bibliography.
+Once every supported Toolbox source includes the page, both playbooks can register
+`@feelpp/antora-extensions/src/cited-by` directly.
+Keep the index unique when adding archived editions.
 
 The first simulation guide includes a local PNG of the Solid cantilever.
 The book workflows verify the figure and the link to the reference data offline.
