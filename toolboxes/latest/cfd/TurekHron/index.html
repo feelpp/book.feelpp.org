@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>CFD Benchmarks :: Feel++ Docs</title>
+    <title>Drag and lift on a rigid cylinder and bar :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/cfd/TurekHron/index.html">
-    <link rel="prev" href="../backwardstep/elman.html">
-    <link rel="next" href="../oscillating_cylinder/index.html">
-    <meta name="description" content="Benchmark on a fluid flow around a rigid obstacle, initially proposed by Turek and Hron. We simulate a fluid flow.">
+    <link rel="prev" href="../cyclone/index.html">
+    <link rel="next" href="../flow_past_cylinder/index.html">
+    <meta name="description" content="Compare steady loads with the Turek–Hron reference and follow the first 0.1 s of the transient inlet ramp.">
     <meta name="generator" content="Antora 3.1.12">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -471,47 +471,59 @@ MathJax.Hub.Config({
 </ul>
   </li>
   <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../stokes_boundary_layer/index.html">Oscillating Stokes layer</a>
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Walls and ducts</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../stokes_boundary_layer/index.html">Oscillating plate</a>
   </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../lid-driven-cavity/index.html">Lid-driven cavity</a>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../pipestokes/index.html">Straight channel</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../spring/index.html">Helical tube</a>
+  </li>
+</ul>
   </li>
   <li class="nav-item" data-depth="2">
     <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../backwardstep/index.html">Backward-facing steps</a>
+    <span class="nav-text">Recirculation and swirl</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../laminar_isothermal_backward_facing_step/index.html">Isothermal step</a>
+    <a class="nav-link" href="../lid-driven-cavity/index.html">Lid-driven cavity</a>
   </li>
   <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../backwardstep/index.html">Backward-facing steps</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../laminar_isothermal_backward_facing_step/index.html">Isothermal step</a>
+  </li>
+  <li class="nav-item" data-depth="4">
     <a class="nav-link" href="../backwardstep/elman.html">Planar channel and square duct</a>
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="2">
-    <button class="nav-item-toggle"></button>
-    <span class="nav-text">Benchmarks</span>
-<ul class="nav-list">
-  <li class="nav-item is-current-page" data-depth="3">
-    <a class="nav-link" href="index.html">CFD Benchmarks</a>
-  </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../oscillating_cylinder/index.html">Oscillating cylinder</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../pipestokes/index.html">Stokes flow in a pipe</a>
+    <a class="nav-link" href="../cyclone/index.html">Water in a cyclone</a>
   </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="2">
     <button class="nav-item-toggle"></button>
-    <span class="nav-text">Cases</span>
+    <span class="nav-text">Cylinder benchmarks</span>
 <ul class="nav-list">
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../cyclone/index.html">Water in a cyclone</a>
+  <li class="nav-item is-current-page" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="index.html">Cylinder and bar</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../flow_past_cylinder/index.html">Compare the inputs</a>
+  </li>
+</ul>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../spring/index.html">Spring CFD</a>
+    <a class="nav-link" href="../oscillating_cylinder/index.html">Oscillating cylinder</a>
   </li>
 </ul>
   </li>
@@ -1070,8 +1082,8 @@ MathJax.Hub.Config({
   <ul>
     <li><a href="../../index.html">Toolboxes Manual</a></li>
     <li><a href="../index.html">Computational Fluid Mechanics</a></li>
-    <li>Benchmarks</li>
-    <li><a href="index.html">CFD Benchmarks</a></li>
+    <li>Cylinder benchmarks</li>
+    <li><a href="index.html">Cylinder and bar</a></li>
   </ul>
 </nav>
 
@@ -1104,782 +1116,352 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">CFD Benchmarks</h1>
-<div class="sect1">
-<h2 id="_introduction"><a class="anchor" href="#_introduction"></a>1. Introduction</h2>
+<h1 class="page">Drag and lift on a rigid cylinder and bar</h1>
+<div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>We implement the benchmark proposed by <a href="#TurekHron">[TurekHron]</a>, on the behavior of drag and lift forces of a flow around an object composed by a pole and a bar, see Figure <a href="#ImageModelingCFDTurekHronGeometry">Geometry of the Turek &amp; Hron CFD Benchmark</a>.</p>
+<p><a href="../index.html" class="xref page">← CFD gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../fluid.html" class="xref page">Command</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
+</div>
+<div class="paragraph lead">
+<p>At Reynolds number 20 the fluid pushes the obstacle downstream with a force of <strong>14.21 N per metre of depth</strong>.
+Why does the solver report a negative drag?
+Use this steady case to check the force convention, then follow the first 0.1 s of the inlet ramp towards Reynolds number 200.</p>
+</div>
+<div id="_introduction" class="paragraph">
+<p>The Turek–Hron CFD tests keep the cylinder and its attached bar rigid.
+The <a href="../../csm/TurekHron/index.html" class="xref page">structural tests</a> let the bar deform under load.
+The <a href="../../fsi/TurekHron/index.html" class="xref page">coupled tests</a> let the flow and deformation affect one another.</p>
 </div>
 <div class="paragraph">
-<p>The software and the numerical results were initially obtained from  <a href="#Chabannes">[Chabannes]</a>.</p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-This benchmark is linked to the <a href="../../csm/TurekHron/index.html" class="xref page">Turek-Hron CSM</a> and <a href="../../fsi/TurekHron/index.html" class="xref page">Turek-Hron FSI</a> benchmarks.
-</td>
-</tr>
-</table>
+<p><a href="#_running_the_case">Run the cases</a> · <a href="#_results">Compare the forces</a> · <a href="../flow_past_cylinder/index.html" class="xref page">Compare input files</a></p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_problem_description"><a class="anchor" href="#_problem_description"></a>2. Problem Description</h2>
+<h2 id="_problem_description"><a class="anchor" href="#_problem_description"></a>1. What changes between the three tests?</h2>
 <div class="sectionbody">
-<div class="paragraph">
-<p>We consider a 2D model representative of a laminar incompressible flow around an obstacle. The flow domain, named \(\Omega_f\), is contained into
-the rectangle \( \lbrack 0,2.5 \rbrack \times \lbrack 0,0.41 \rbrack \). It is characterised, in particular, by its dynamic viscosity \(\mu_f\) and by its density \(\rho_f\). In this case, the fluid material we used is glycerine.</p>
-</div>
-<div id="ImageModelingCFDTurekHronGeometry" class="imageblock text-center">
+<div id="ImageModelingCFDTurekHronGeometry" class="imageblock">
 <div class="content">
-<img src="../_images/TurekHron/TurekHronCFDGeometry.png" alt="TurekHron Geometry">
+<a class="image" href="../_images/cfd1-boundaries.svg"><img src="../_images/cfd1-boundaries.svg" alt="A channel with inlet on the left, a circular cylinder and thin rigid bar, and an outlet on the right. Pressure probes B and A lie at the front and back of the obstacle."></a>
 </div>
-<div class="title">Figure 1. Geometry of the Turek &amp; Hron CFD Benchmark</div>
-</div>
-<div class="paragraph">
-<p>In order to describe the flow, the incompressible Navier-Stokes model is chosen for this case, define by the conservation of momentum equation and the conservation of mass equation. At them, we add the material constitutive equation, that help us to define \(\boldsymbol{\sigma}_f\)</p>
+<div class="title">Figure 1. The obstacle sits 5 mm below the channel centreline. The entire cylinder and bar boundary carries the marker <code>wall2</code>.</div>
 </div>
 <div class="paragraph">
-<p>The goal of this benchmark is to study the behavior of lift forces \(F_L\) and drag forces \(F_D\), with three different fluid dynamics applied on the obstacle, i.e on \(\Gamma_{obst}\), we made rigid by setting specific structure parameters. To simulate these cases, different mean inflow velocities, and thus different Reynolds numbers, will be used.</p>
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd.geo">2D geometry</a> is 2.50 m long and \(H=0.41\) m high.
+A cylinder of diameter \(D=0.10\) m is centred at (0.20, 0.20) m.
+The bar spans \(0.19\le y\le 0.21\) m and ends at \(x=0.60\) m.
+Its presence changes the wake and the area over which the forces are integrated.</p>
 </div>
-<div class="sect2">
-<h3 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>2.1. Boundary conditions</h3>
-<div class="paragraph">
-<p>We set</p>
+<div id="_inputs" class="paragraph">
+<p>The <a href="../theory.html#_notations_and_units" class="xref page">incompressible Navier–Stokes equations</a> use constant density \(\rho=1000\) kg/m³ and dynamic viscosity \(\mu=1\) Pa·s.
+The kinematic viscosity is \(\nu=\mu/\rho=0.001\) m²/s.
+The Reynolds number \(\mathrm{Re}=UD/\nu\) uses the target mean inlet speed \(U\).</p>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p>on \(\Gamma_{in}\), an inflow Dirichlet condition :
-\( \boldsymbol{u}_f=(v_{in},0) \)</p>
-</li>
-<li>
-<p>on \(\Gamma_{wall}\) and \(\Gamma_{obst}\), a homogeneous Dirichlet condition :
-\( \boldsymbol{u}_f=\boldsymbol{0} \)</p>
-</li>
-<li>
-<p>on \(\Gamma_{out}\), a Neumann condition :
-\( \boldsymbol{\sigma}_f\boldsymbol{ n }_f=\boldsymbol{0} \)</p>
-</li>
-</ul>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_initial_conditions"><a class="anchor" href="#_initial_conditions"></a>2.2. Initial conditions</h3>
-<div class="paragraph">
-<p>We use a parabolic velocity profile, in order to describe the flow inlet by \( \Gamma_{in} \), which can be express by</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[  v_{cst} = 1.5 \bar{U} \frac{4}{0.1681} y \left(0.41-y\right)\]
-</div>
-</div>
-<div class="paragraph">
-<p>where \(\bar{U}\) is the mean inflow velocity.</p>
-</div>
-<div class="paragraph">
-<p>However, we want to impose a progressive increase of this velocity profile. That&#8217;s why we define</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[  v_{in} =
-  \left\{
-  \begin{aligned}
-   &amp; v_{cst} \frac{1-\cos\left( \frac{\pi}{2} t \right) }{2}  \quad &amp; \text{ if } t &lt; 2 \\
-   &amp; v_{cst}  \quad &amp; \text{ otherwise }
-  \end{aligned}
-  \right.\]
-</div>
-</div>
-<div class="paragraph">
-<p>With t the time.</p>
-</div>
-<div class="paragraph">
-<p>Moreover, in this case, there is no source term, so \(f_f\equiv 0\).</p>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_inputs"><a class="anchor" href="#_inputs"></a>3. Inputs</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The following table displays the various fixed and variables
-parameters of this test-case.</p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Fixed and Variable Input Parameters</caption>
+<table class="tableblock frame-all grid-all stretch striped compact">
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
+<col style="width: 50%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Name</th>
-<th class="tableblock halign-left valign-top">Description</th>
-<th class="tableblock halign-center valign-top">Nominal Value</th>
-<th class="tableblock halign-left valign-top">Units</th>
+<th class="tableblock halign-left valign-top">Test</th>
+<th class="tableblock halign-left valign-top"><code>ubar</code> (m/s)</th>
+<th class="tableblock halign-left valign-top">Flow and available results</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(l\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">elastic structure length</p></td>
-<td class="tableblock halign-center valign-top"><div class="content"><div class="paragraph">
-<p>\(0.35\)</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">CFD1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.20</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Steady, Re = 20. Measured forces and pressures.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(h\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">elastic structure height</p></td>
-<td class="tableblock halign-center valign-top"><div class="content"><div class="paragraph">
-<p>\(0.02\)</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">CFD2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.00</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Steady, Re = 100. Published targets only.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(r\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">cylinder radius</p></td>
-<td class="tableblock halign-center valign-top"><div class="content"><div class="paragraph">
-<p>\(0.05\)</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(C\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">cylinder center coordinates</p></td>
-<td class="tableblock halign-center valign-top"><div class="content"><div class="paragraph">
-<p>\((0.2,0.2)\)</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\nu_f\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">kinematic viscosity</p></td>
-<td class="tableblock halign-center valign-top"><div class="content"><div class="paragraph">
-<p>\(1\times 10^{-3}\)</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m^2/s\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mu_f\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">dynamic viscosity</p></td>
-<td class="tableblock halign-center valign-top"><div class="content"><div class="paragraph">
-<p>\(1\)</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(kg/(m \times s)\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\rho_f\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">density</p></td>
-<td class="tableblock halign-center valign-top"><div class="content"><div class="paragraph">
-<p>\(1000\)</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(kg/m^3\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(f_f\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">source term</p></td>
-<td class="tableblock halign-center valign-top"><div class="content"><div class="paragraph">
-<p>0</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(kg/(m^3 \times s)\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\bar{U}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">characteristic inflow velocity</p></td>
-<td class="tableblock halign-center valign-top"><div class="content"><table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">CFD1</th>
-<th class="tableblock halign-left valign-top">CFD2</th>
-<th class="tableblock halign-left valign-top">CFD3</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(0.2\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(1\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(2\)</p></td>
-</tr>
-</tbody>
-</table></div></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m/s\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">CFD3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.00</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Transient, target Re = 200. Eleven samples through 0.1 s.</p></td>
 </tr>
 </tbody>
 </table>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_outputs"><a class="anchor" href="#_outputs"></a>4. Outputs</h2>
-<div class="sectionbody">
+<div class="sect2">
+<h3 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>1.1. Boundary conditions</h3>
 <div class="paragraph">
-<p>As defined above, the goal of this benchmark is to measure the drag and lift forces, \(F_D\) and \(F_L\), to control the fluid solver behavior. They can be obtain from</p>
+<p>In <code>BoundaryConditions.fluid</code> the inlet profile has zero transverse velocity and streamwise velocity</p>
 </div>
 <div class="stemblock">
 <div class="content">
-\[(F_D,F_L)=\int_{\Gamma_{obst}}\boldsymbol{\sigma}_f \boldsymbol{ n }_f\]
+\[u_x(0,y,t)=6\,\bar u(t)\frac{y(H-y)}{H^2}.\]
 </div>
 </div>
 <div class="paragraph">
-<p>where \(\boldsymbol{n}_f\) the outer unit normal vector from \(\partial \Omega_f\).</p>
+<p>Its peak is \(1.5\,\bar u(t)\). The flux per unit depth is \(H\,\bar u(t)\).
+Both channel walls (<code>wall1</code>) and the obstacle (<code>wall2</code>) impose zero velocity.
+The outlet imposes zero normal stress.</p>
 </div>
+<div id="_initial_conditions" class="paragraph">
+<p>CFD1 and CFD2 impose the full mean speed \(\bar u=U\) in a steady solve.
+CFD3 starts from rest and ramps up over \(t_r=2\) s.
+Until then, \(\bar u(t)=U(1-\cos(\pi t/t_r))/2\). Afterwards \(\bar u=U\).</p>
 </div>
-</div>
-<div class="sect1">
-<h2 id="_discretization"><a class="anchor" href="#_discretization"></a>5. Discretization</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>To realize these tests, we made the choice to used \(P_N\)-\(P_{N-1}\) Taylor-Hood finite elements, described by <a href="#Chabannes">[Chabannes]</a>, to discretize space. With the time discretization, we use BDF, for Backward Differentation Formulation, schemes at different orders \(q\).</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_running_the_case"><a class="anchor" href="#_running_the_case"></a>6. Running the case</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The command line to run this case is</p>
 </div>
 <div class="sect2">
-<h3 id="_cfd1"><a class="anchor" href="#_cfd1"></a>6.1. CFD1</h3>
-<div id="command-line-cfd1" class="listingblock">
+<h3 id="_discretization"><a class="anchor" href="#_discretization"></a>1.2. Spatial and temporal resolution</h3>
+<div class="paragraph">
+<p>The 2D driver defaults to <code>P2P1G1</code>, with quadratic velocity, linear pressure and straight mesh edges.
+The initial mesh size in <code>Meshes.fluid.Import</code> is 0.03 m.
+CFD2 and CFD3 also load <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3_meshadapt.json">the same adaptation file</a>.
+The <code>after_import</code> event targets 0.006 m at the channel walls, 0.003 m at the obstacle and 0.03 m away from the walls.
+The second entry uses <code>AAevents</code> and does not trigger during time stepping.</p>
+</div>
+<div class="paragraph">
+<p>In the archived CFD3 start-up, MMG2D changed 6,974 triangles to 20,910 before the first solve.
+The active scheme is <code>Theta</code> with weight 0.5 and step 0.01 s.
+The <a href="../manual.html#fluid-cfd3-start" class="xref page">time integrator</a> ignores the BDF order in this configuration.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_running_the_case"><a class="anchor" href="#_running_the_case"></a>2. Run the cases</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://docs.feelpp.org/user/latest/install/start.html">Install the fpp launcher</a> once.
+Run each command in a fresh working directory, or use <code>--output</code> to choose a new destination.</p>
+</div>
+<details>
+<summary class="title">On a cluster</summary>
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">mpirun -np 4 feelpp_toolbox_fluid --case "github:{path:toolboxes/fluid/TurekHron}" --case.config-file cfd1.cfg</code></pre>
-</div>
-</div>
-<button class="btn" data-clipboard-target="#command-line-cfd1">
-Copy command line to clipboard
-</button>
-</div>
-<div class="sect2">
-<h3 id="_cfd2"><a class="anchor" href="#_cfd2"></a>6.2. CFD2</h3>
-<div id="command-line-cfd2" class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">mpirun -np 4 feelpp_toolbox_fluid --case "github:{path:toolboxes/fluid/TurekHron}" --case.config-file cfd2.cfg</code></pre>
-</div>
-</div>
-<button class="btn" data-clipboard-target="#command-line-cfd2">
-Copy command line to clipboard
-</button>
-</div>
-<div class="sect2">
-<h3 id="_cfd3"><a class="anchor" href="#_cfd3"></a>6.3. CFD3</h3>
-<div id="command-line-cfd3" class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">mpirun -np 4 feelpp_toolbox_fluid --case "github:{path:toolboxes/fluid/TurekHron}" --case.config-file cfd3.cfg</code></pre>
-</div>
-</div>
-<button class="btn" data-clipboard-target="#command-line-cfd3">
-Copy command line to clipboard
-</button>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_data_files"><a class="anchor" href="#_data_files"></a>7. Data files</h2>
-<div class="sectionbody">
 <div class="paragraph">
-<p>The case data files are available in Github <a href="https://github.com/feelpp/feelpp/blob/develop/toolboxes/fluid/TurekHron/">here</a></p>
+<p>Use a shared directory and check <code>fpp info</code>.
+For a short run, append <code>--slurm</code> to the command below.
+For a longer run, append <code>--slurm sbatch</code> to submit a batch job.
+Both modes support native Feel++ and Apptainer.
+Add <code>--dry-run</code> to review the job before submitting it.</p>
+</div>
+<div class="paragraph">
+<p>The reference runs used one node, one MPI rank and one allocated CPU.
+The launcher requests one task. Start with one CPU for these cases.
+Reported times are elapsed job times on the reference system.
+A memory request records the reservation. Peak memory was unavailable.</p>
+</div>
+</div>
+</details>
+<div class="sect2">
+<h3 id="_cfd1"><a class="anchor" href="#_cfd1"></a>2.1. CFD1 at Re = 20</h3>
+<div id="command-line-cfd1" class="listingblock wrap">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid cfd1</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The job took 7 s with 4 GiB requested.
+The <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9ce/download">CFD1 archive</a> includes the inputs, the pressure and velocity fields and the measurements.
+Check the file hashes against the <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9d1/download">run record</a>.</p>
+</div>
 </div>
 <div class="sect2">
-<h3 id="_cfd1_2"><a class="anchor" href="#_cfd1_2"></a>7.1. CFD1</h3>
-<div class="ulist">
-<ul>
-<li>
-<p><a href="https://github.com/feelpp/feelpp/blob/develop/toolboxes/fluid/TurekHron/cfd1.cfg">CFG file</a> - [<a href="https://github.com/feelpp/feelpp/edit/develop/toolboxes/fluid/TurekHron/cfd1.cfg">Edit the file</a>]</p>
-</li>
-<li>
-<p><a href="https://github.com/feelpp/feelpp/blob/develop/toolboxes/fluid/TurekHron/cfd1.json">JSON file</a> - [<a href="https://github.com/feelpp/feelpp/edit/develop/toolboxes/fluid/TurekHron/cfd1.json">Edit the file</a>]</p>
-</li>
-</ul>
+<h3 id="_cfd2"><a class="anchor" href="#_cfd2"></a>2.2. CFD2 at Re = 100</h3>
+<div id="command-line-cfd2" class="paragraph">
+<p>The shipped CFG selects Newton iteration and a direct LU solve.
+There is no verified CFD2 launcher entry for this study.
+Use the paired JSON files below when preparing a run. Keep both <code>json.filename</code> lines in the CFG.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_cfd2_2"><a class="anchor" href="#_cfd2_2"></a>7.2. CFD2</h3>
-<div class="ulist">
-<ul>
-<li>
-<p><a href="https://github.com/feelpp/feelpp/blob/develop/toolboxes/fluid/TurekHron/cfd2.cfg">CFG file</a> - [<a href="https://github.com/feelpp/feelpp/edit/develop/toolboxes/fluid/TurekHron/cfd2.cfg">Edit the file</a>]</p>
-</li>
-<li>
-<p><a href="https://github.com/feelpp/feelpp/blob/develop/toolboxes/fluid/TurekHron/cfd2.json">JSON file</a> - [<a href="https://github.com/feelpp/feelpp/edit/develop/toolboxes/fluid/TurekHron/cfd2.json">Edit the file</a>]</p>
-</li>
-</ul>
+<h3 id="_cfd3"><a class="anchor" href="#_cfd3"></a>2.3. CFD3 during start-up</h3>
+<div id="command-line-cfd3" class="listingblock wrap">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid cfd3-start</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The launcher shortens the configured 10 s to 0.1 s.
+The job took 60 s with 4 GiB requested.
+The <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9db/download">CFD3 start-up archive</a> contains one EnSight frame at 0.1 s and eleven measurement rows.
+The <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9de/download">run record</a> identifies the final-time override and input hashes.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_cfd3_2"><a class="anchor" href="#_cfd3_2"></a>7.3. CFD3</h3>
-<div class="ulist">
-<ul>
-<li>
-<p><a href="https://github.com/feelpp/feelpp/blob/develop/toolboxes/fluid/TurekHron/cfd3.cfg">CFG file</a> - [<a href="https://github.com/feelpp/feelpp/edit/develop/toolboxes/fluid/TurekHron/cfd3.cfg">Edit the file</a>]</p>
-</li>
-<li>
-<p><a href="https://github.com/feelpp/feelpp/blob/develop/toolboxes/fluid/TurekHron/cfd3.json">JSON file</a> - [<a href="https://github.com/feelpp/feelpp/edit/develop/toolboxes/fluid/TurekHron/cfd3.json">Edit the file</a>]</p>
-</li>
-</ul>
+<h3 id="_data_files"><a class="anchor" href="#_data_files"></a>2.4. Input files</h3>
+<div id="_cfd1_2" class="paragraph">
+<p><strong>CFD1</strong> uses <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd1.cfg">cfd1.cfg</a> and <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd1.json">cfd1.json</a>.
+The <code>filename</code> setting selects a single model.</p>
+</div>
+<div id="_cfd2_2" class="paragraph">
+<p><strong>CFD2</strong> uses <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd2.cfg">cfd2.cfg</a>, <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd2.json">cfd2.json</a> and <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3_meshadapt.json">cfd3_meshadapt.json</a>.</p>
+</div>
+<div id="_cfd3_2" class="paragraph">
+<p><strong>CFD3</strong> uses <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3.cfg">cfd3.cfg</a>, <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3.json">cfd3.json</a> and <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3_meshadapt.json">cfd3_meshadapt.json</a>.
+All three tests use <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd.geo">cfd.geo</a>.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_results"><a class="anchor" href="#_results"></a>8. Results</h2>
+<h2 id="_results"><a class="anchor" href="#_results"></a>3. Compare the forces</h2>
 <div class="sectionbody">
+<div id="_outputs" class="paragraph">
+<p>The <a href="../manual.html#_post_processing" class="xref page">force measure</a> integrates the traction over the cylinder and bar together (<code>wall2</code>).
+With the <a href="../theory.html#flow-observables" class="xref page">outward fluid normal</a>, <code>drag_wall2</code> and <code>lift_wall2</code> give the load on the fluid.
+Reverse both signs to obtain the force on the obstacle,</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[(F_D,F_L)=-\int_{\mathrm{wall2}}\boldsymbol{\sigma}\,\boldsymbol n_f\,\mathrm{d}s.\]
+</div>
+</div>
 <div class="paragraph">
-<p>Here are results from the different cases studied in this benchmark.</p>
+<p>Here \(\boldsymbol{\sigma}\) is the fluid stress and \(\boldsymbol n_f\) the outward unit normal.
+Drag and lift are forces per unit depth in N/m.</p>
 </div>
 <div class="sect2">
-<h3 id="_cfd1_3"><a class="anchor" href="#_cfd1_3"></a>8.1. CFD1</h3>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 2. Results for CFD1</caption>
+<h3 id="_cfd1_3"><a class="anchor" href="#_cfd1_3"></a>3.1. CFD1 · Force and pressure checks</h3>
+<div class="paragraph">
+<p>The prescribed inlet gives an exact inflow per unit depth of 0.082 m²/s.
+The obstacle forces depend on the computed wake, so the comparison uses the published Turek–Hron loads.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch striped compact">
 <colgroup>
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">\(\mathbf{N_{geo}}\)</th>
-<th class="tableblock halign-left valign-top">\(\mathbf{N_{elt}}\)</th>
-<th class="tableblock halign-left valign-top">\(\mathbf{N_{dof}}\)</th>
-<th class="tableblock halign-left valign-top">Drag</th>
-<th class="tableblock halign-left valign-top">Lift</th>
+<th class="tableblock halign-left valign-top">Component</th>
+<th class="tableblock halign-left valign-top">CSV</th>
+<th class="tableblock halign-left valign-top">Obstacle</th>
+<th class="tableblock halign-left valign-top"><a href="https://wwwold.mathematik.tu-dortmund.de/lsiii/cms/papers/TurekHron2006.pdf">Table 5</a></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-center valign-middle" colspan="3"><p class="tableblock">Reference <a href="#TurekHron">[TurekHron]</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Drag</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−14.21155</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">14.21155</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">14.29</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1.119</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">9874</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">45533 (\(P_2/P_1\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">14.217</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1.116</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">38094</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">173608 (\(P_2/P_1\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">14.253</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1.120</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">59586</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">270867 (\(P_2/P_1\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">14.262</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1.119</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">7026</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">78758 (\(P_3/P_2\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">14.263</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1.121</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">59650</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">660518 (\(P_3/P_2\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">14.278</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1.119</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">7026</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">146057 (\(P_4/P_3\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">14.270</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1.120</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">59650</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1228831 (\(P_4/P_3\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">14.280</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lift</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−1.11944</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.11944</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1.119</p></td>
 </tr>
 </tbody>
 </table>
 <div class="paragraph">
-<p>All the files used  for this case can be found in this <a href="https://github.com/feelpp/feelpp/tree/develop/toolboxes/solid/TurekHron">rep</a> [<a href="https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd.geo">geo file</a>, <a href="https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd1.cfg">config file</a>, <a href="https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd1.json">json file</a>]</p>
+<p>For dimensionless coefficients, divide the obstacle loads by \(\rho U^2 D/2=2\) N/m.
+Using the mean inlet speed of 0.20 m/s gives \(C_D=7.106\) and \(C_L=0.560\).</p>
+</div>
+<div class="paragraph">
+<p>The <a href="../_attachments/TurekHron/cfd1.csv" class="xref attachment">original CSV</a> also gives the pressures at B (0.15, 0.20) m and A (0.60, 0.20) m.
+Their difference \(p_B-p_A=130.16\) Pa spans the obstacle.
+The <a href="../manual.html#fluid-cfd1" class="xref page">two signed force checks</a> pass the model tolerance.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_cfd2_3"><a class="anchor" href="#_cfd2_3"></a>8.2. CFD2</h3>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 3. Results for CFD2</caption>
+<h3 id="_cfd2_3"><a class="anchor" href="#_cfd2_3"></a>3.2. CFD2 · Steady targets</h3>
+<div class="paragraph">
+<p><a href="https://wwwold.mathematik.tu-dortmund.de/lsiii/cms/papers/TurekHron2006.pdf">Table 6</a> gives 136.7 N/m of drag and 10.53 N/m of lift on the obstacle.
+The JSON checkers therefore expect −136.7 and −10.53 N/m.
+These are targets for a future run.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_cfd3_3"><a class="anchor" href="#_cfd3_3"></a>3.3. CFD3 · Follow the inlet ramp</h3>
+<div id="ImageModelingCFDTurekHronResultsCFD3" class="imageblock">
+<div class="content">
+<a class="image" href="../_images/fluid-cfd3-start.svg"><img src="../_images/fluid-cfd3-start.svg" alt="Over 0.1 seconds the signed drag falls to −8.53 N/m while lift rises to 0.0684 N/m."></a>
+</div>
+<div class="title">Figure 2. Signed forces on the fluid during the first ten time steps. The initial state is included.</div>
+</div>
+<div class="paragraph">
+<p>Use the prescribed ramp to compute the mean inlet speed at each sample.
+Subtract the two pressure columns in the <a href="../_attachments/TurekHron/cfd3-start.csv" class="xref attachment">measurement CSV</a> to obtain the pressure difference across the obstacle.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch striped compact">
 <colgroup>
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
+<col style="width: 14.2857%;">
+<col style="width: 28.5714%;">
+<col style="width: 28.5714%;">
+<col style="width: 28.5715%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">\(\mathbf{N_{geo}}\)</th>
-<th class="tableblock halign-left valign-top">\(\mathbf{N_{elt}}\)</th>
-<th class="tableblock halign-left valign-top">\(\mathbf{N_{dof}}\)</th>
-<th class="tableblock halign-left valign-top">Drag</th>
-<th class="tableblock halign-left valign-top">Lift</th>
+<th class="tableblock halign-left valign-top">Time (s)</th>
+<th class="tableblock halign-left valign-top">Mean speed (m/s)</th>
+<th class="tableblock halign-left valign-top">B − A (Pa)</th>
+<th class="tableblock halign-left valign-top">Drag on obstacle (N/m)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-center valign-middle" colspan="3"><p class="tableblock">Reference <a href="#TurekHron">[TurekHron]</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">136.7</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">10.53</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">7020</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">32510 (\(P_2/P_1\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">135.33</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">10.364</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.05</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.003083</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">68.486</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3.62571</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">38094</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">173608 (\(P_2/P_1\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">136.39</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">10.537</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">59586</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">270867 (\(P_2/P_1\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">136.49</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">10.531</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">7026</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">78758 (\(P_3/P_2\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">136.67</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">10.548</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">59650</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">660518 (\(P_3/P_2\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">136.66</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">10.532</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">7026</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">146057 (\(P_4/P_3\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">136.65</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">10.539</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">59650</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1228831 (\(P_4/P_3\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">136.66</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">10.533</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.10</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.012312</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">150.406</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8.53046</p></td>
 </tr>
 </tbody>
 </table>
 <div class="paragraph">
-<p>All the files used  for this case can be found in this <a href="https://github.com/feelpp/feelpp/tree/develop/toolboxes/solid/TurekHron">rep</a> [<a href="https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd.geo">geo file</a>, <a href="https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd2.cfg">config file</a>, <a href="https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd2.json">json file</a>]</p>
+<p>At 0.1 s the instantaneous Reynolds number is only 1.23.
+The force on the obstacle points downstream with a downward lift of 0.06840 N/m.
+The pressure difference already exceeds the CFD1 value, even though the inlet speed is lower. The inlet is still accelerating.</p>
+</div>
+<div class="paragraph">
+<p>How much impulse does the obstacle receive in the first 0.10 s?
+Integrate <code>-drag_wall2</code> by the trapezoidal rule over all ten intervals of the CSV.
+The downstream impulse per unit depth is 0.38006 N·s/m, giving a mean drag of 3.80063 N/m over the recorded 0.10 s.
+Use the <a href="../manual.html#time-reductions" class="xref page">time integration script</a> to recover the impulse and the mean pressure difference of 69.88071 Pa over the same window.
+Keep dimensional loads during the ramp because the instantaneous inlet speed vanishes at the first sample.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_cfd3_3"><a class="anchor" href="#_cfd3_3"></a>8.3. CFD3</h3>
+<h3 id="_geometrical_order"><a class="anchor" href="#_geometrical_order"></a>3.4. What can the mesh comparison establish?</h3>
 <div class="paragraph">
-<p>As CFD3 is time-dependent ( from BDF use ), results will be expressed as</p>
+<p>The two CFD3 triangle counts describe the mesh before and after adaptation. Only the adapted mesh was solved.
+To test sensitivity, repeat the same inlet ramp and time step with a finer wall mesh and compare the forces at matching times.
+Keep the field and geometry orders fixed for that comparison.</p>
 </div>
-<div class="stemblock">
-<div class="content">
-\[mean ± amplitude [frequency]\]
-</div>
-</div>
-<div class="paragraph">
-<p>where</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>mean is the average of the min and max values at the last period of oscillations.</p>
-</li>
-</ul>
-</div>
-<div class="stemblock">
-<div class="content">
-\[mean=\frac{1}{2}(max+min)\]
-</div>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>amplitude is the difference of the max and the min at the last oscillation.</p>
-</li>
-</ul>
-</div>
-<div class="stemblock">
-<div class="content">
-\[amplitude=\frac{1}{2}(max-min)\]
-</div>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>frequency can be obtain by Fourier analysis on periodic data and retrieve the lowest frequency or by the following formula, if we know the period time T.</p>
-</li>
-</ul>
-</div>
-<div class="stemblock">
-<div class="content">
-\[frequency=\frac{1}{T}\]
-</div>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 4. Results for CFD3</caption>
-<colgroup>
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2858%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">\(\mathbf{\Delta t}\)</th>
-<th class="tableblock halign-left valign-top">\(\mathbf{N_{geo}}\)</th>
-<th class="tableblock halign-left valign-top">\(\mathbf{N_{elt}}\)</th>
-<th class="tableblock halign-left valign-top">\(\mathbf{N_{dof}}\)</th>
-<th class="tableblock halign-left valign-top">\(\mathbf{N_{bdf}}\)</th>
-<th class="tableblock halign-left valign-top">Drag</th>
-<th class="tableblock halign-left valign-top">Lift</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0.005</p></td>
-<td class="tableblock halign-center valign-middle" colspan="4"><p class="tableblock">Reference <a href="#TurekHron">[TurekHron]</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">439.45 ± 5.6183[4.3956]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">−11.893 ± 437.81[4.3956]</p></td>
-</tr>
-</tbody>
-</table>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2858%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top" rowspan="3"><p class="tableblock">0.01</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">8042</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">37514 (\(P_2/P_1\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">437.47 ± 5.3750[4.3457]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">-9.786 ± 437.54[4.3457]</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2334</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">26706 (\(P_3/P_2\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">439.27 ± 5.1620[4.3457]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">-8.887 ± 429.06[4.3457]</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">7970</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">89790 (\(P_2/P_2\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">439.56 ± 5.2335[4.3457]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">-11.719 ± 425.81[4.3457]</p></td>
-</tr>
-</tbody>
-</table>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2858%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top" rowspan="6"><p class="tableblock">0.005</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">3509</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">39843\((P_3/P_2)\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">438.24 ± 5.5375[4.3945]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">-11.024 ± 433.90[4.3945]</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">8042</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">90582 (\(P_3/P_2\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">439.25 ± 5.6130[4.3945]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">-10.988 ± 437.70[4.3945]</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2334</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">26706 (\(P_3/P_2\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">439.49 ± 5.5985[4.3945]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">-10.534 ± 441.02[4.3945]</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">7970</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">89790 (\(P_3/P_2\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">439.71 ± 5.6410[4.3945]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">-11.375 ± 438.37[4.3945]</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">3499</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">73440 (\(P_4/P_3\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">439.93 ± 5.8072[4.3945]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">-14.511 ± 440.96[4.3945]</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">4</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2314</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">78168 (\(P_5/P_4\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">439.66 ± 5.6412[4.3945]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">-11.329 ± 438.93[4.3945]</p></td>
-</tr>
-</tbody>
-</table>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2858%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top" rowspan="3"><p class="tableblock">0.002</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">7942</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">89482 (\(P_3/P_2)\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">439.81 ± 5.7370[4.3945]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">-13.730 ± 439.30[4.3945]</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2340</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">49389 (\(P_4/P_3\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">440.03 ± 5.7321[4.3945]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">-13.250 ± 439.64[4.3945]</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2334</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">49266 (\(P_4/P_3\))</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">440.06 ± 5.7773[4.3945]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">-14.092 ± 440.07[4.3945]</p></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>All the files used  for this case can be found in this <a href="https://github.com/feelpp/feelpp/tree/develop/toolboxes/solid/TurekHron">rep</a> [<a href="https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd.geo">geo file</a>, <a href="https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd3.cfg">config file</a>, <a href="https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd3.json">json file</a>].</p>
-</div>
-<div id="ImageModelingCFDTurekHronResultsCFD3" class="imageblock text-center">
-<div class="content">
-<img src="../_images/TurekHron/TurekHronCFD3resultsLiftDrag.png" alt="TurekHron CFD3 results">
-</div>
-<div class="title">Figure 2. Lift and drag forces</div>
+<div id="_conclusion" class="paragraph">
+<p>The ten time steps cannot establish a shedding frequency.
+A comparison with the periodic benchmark requires full inlet speed and several repeating force cycles, followed by a separate time-step check.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_geometrical_order"><a class="anchor" href="#_geometrical_order"></a>9. Geometrical Order</h2>
+<h2 id="_bibliography"><a class="anchor" href="#_bibliography"></a>4. Sources</h2>
 <div class="sectionbody">
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-Add a section on geometrical order.
-</td>
-</tr>
-</table>
+<div id="TurekHron" class="paragraph">
+<p>The <a href="https://wwwold.mathematik.tu-dortmund.de/lsiii/cms/papers/TurekHron2006.pdf">benchmark proposal by S. Turek and J. Hron</a> (2006) defines the fixed-obstacle tests in section 4.1. Tables 5 and 6 give the steady targets. Table 7 concerns periodic flow after start-up.</p>
 </div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_conclusion"><a class="anchor" href="#_conclusion"></a>10. Conclusion</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The reference results of <a href="#TurekHron">[TurekHron]</a> have been obtained with a time step \(\Delta t=0.05\). When we compare our results, with the same step and \(\mathrm{BDF}_2\), we observe that they are in accordance with the reference results.</p>
-</div>
-<div class="paragraph">
-<p>With a larger \(\Delta t\), a discrepancy is observed, in particular for the drag force. It can also be seen at the same time step, with a higher order \(\mathrm{BDF}_n\) ( <em>e.g.</em> \(\mathrm{BDF}_3\) ). This suggests that the couple \(\Delta t=0.05\) and \(\mathrm{BDF}_2\) isn&#8217;t enough accurate.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_bibliography"><a class="anchor" href="#_bibliography"></a>11. Bibliography</h2>
-<div class="sectionbody">
-<div class="ulist bibliography">
-<div class="title">References for this benchmark</div>
-<ul class="bibliography">
-<li>
-<p><a id="TurekHron"></a>[TurekHron] S. Turek and J. Hron, <em>Proposal for numerical benchmarking of fluid-structure interaction between an elastic object and laminar incompressible flow</em>, Lecture Notes in Computational Science and Engineering, 2006.</p>
-</li>
-<li>
-<p><a id="Chabannes"></a>[Chabannes] Vincent Chabannes, <em>Vers la simulation numérique des écoulements sanguins</em>, Équations aux dérivées partielles [math.AP], Universitée de Grenoble, 2013.</p>
-</li>
-</ul>
+<div id="Chabannes" class="paragraph">
+<p>The CFD1 and CFD3 CSV files reproduce the original <code>fluid.measures/values.csv</code> in the <a href="#_cfd1">steady</a> and <a href="#_cfd3">start-up</a> archives.</p>
 </div>
 </div>
 </div>
 <nav class="pagination">
-  <span class="prev"><a href="../backwardstep/elman.html">Planar channel and square duct</a></span>
-  <span class="next"><a href="../oscillating_cylinder/index.html">Oscillating cylinder</a></span>
+  <span class="prev"><a href="../cyclone/index.html">Water in a cyclone</a></span>
+  <span class="next"><a href="../flow_past_cylinder/index.html">Compare the inputs</a></span>
 </nav>
 </article>
   </div>

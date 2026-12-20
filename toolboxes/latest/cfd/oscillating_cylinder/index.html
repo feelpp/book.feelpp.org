@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Oscillating cylinder :: Feel++ Docs</title>
+    <title>Mesh motion around an oscillating cylinder :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/cfd/oscillating_cylinder/index.html">
-    <link rel="prev" href="../TurekHron/index.html">
-    <link rel="next" href="../pipestokes/index.html">
-    <meta name="description" content="Numerical grid deformation Benchmark.">
+    <link rel="prev" href="../flow_past_cylinder/index.html">
+    <link rel="next" href="../../heat/index.html">
+    <meta name="description" content="Compare three moving wall meshes over two cycles. The interior deformation still needs the starting clearances.">
     <meta name="generator" content="Antora 3.1.12">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -471,47 +471,59 @@ MathJax.Hub.Config({
 </ul>
   </li>
   <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../stokes_boundary_layer/index.html">Oscillating Stokes layer</a>
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Walls and ducts</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../stokes_boundary_layer/index.html">Oscillating plate</a>
   </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../lid-driven-cavity/index.html">Lid-driven cavity</a>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../pipestokes/index.html">Straight channel</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../spring/index.html">Helical tube</a>
+  </li>
+</ul>
   </li>
   <li class="nav-item" data-depth="2">
     <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../backwardstep/index.html">Backward-facing steps</a>
+    <span class="nav-text">Recirculation and swirl</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../laminar_isothermal_backward_facing_step/index.html">Isothermal step</a>
+    <a class="nav-link" href="../lid-driven-cavity/index.html">Lid-driven cavity</a>
   </li>
   <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../backwardstep/index.html">Backward-facing steps</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../laminar_isothermal_backward_facing_step/index.html">Isothermal step</a>
+  </li>
+  <li class="nav-item" data-depth="4">
     <a class="nav-link" href="../backwardstep/elman.html">Planar channel and square duct</a>
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="2">
-    <button class="nav-item-toggle"></button>
-    <span class="nav-text">Benchmarks</span>
-<ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../TurekHron/index.html">CFD Benchmarks</a>
-  </li>
-  <li class="nav-item is-current-page" data-depth="3">
-    <a class="nav-link" href="index.html">Oscillating cylinder</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../pipestokes/index.html">Stokes flow in a pipe</a>
+    <a class="nav-link" href="../cyclone/index.html">Water in a cyclone</a>
   </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="2">
     <button class="nav-item-toggle"></button>
-    <span class="nav-text">Cases</span>
+    <span class="nav-text">Cylinder benchmarks</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../cyclone/index.html">Water in a cyclone</a>
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../TurekHron/index.html">Cylinder and bar</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../flow_past_cylinder/index.html">Compare the inputs</a>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../spring/index.html">Spring CFD</a>
+</ul>
+  </li>
+  <li class="nav-item is-current-page" data-depth="3">
+    <a class="nav-link" href="index.html">Oscillating cylinder</a>
   </li>
 </ul>
   </li>
@@ -1070,7 +1082,7 @@ MathJax.Hub.Config({
   <ul>
     <li><a href="../../index.html">Toolboxes Manual</a></li>
     <li><a href="../index.html">Computational Fluid Mechanics</a></li>
-    <li>Benchmarks</li>
+    <li>Cylinder benchmarks</li>
     <li><a href="index.html">Oscillating cylinder</a></li>
   </ul>
 </nav>
@@ -1104,153 +1116,237 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Oscillating cylinder</h1>
+<h1 class="page">Mesh motion around an oscillating cylinder</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>Analysis Type: Numerical grid deformation Benchmark</p>
+<p><a href="../index.html" class="xref page">← CFD gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
 </div>
-<div class="admonitionblock warning">
+<div class="paragraph lead">
+<p>When a cylinder returns to its starting position, does the mesh recover its original quality?
+The cylinder travels one diameter on either side of its initial position every 50 ms.
+This benchmark prescribes every wall position. It checks the mesh alone, without computing fluid forces or solving a rigid-body equation.</p>
+</div>
+<div id="_introduction" class="paragraph">
+<p>The NAFEMS collection lists the oscillating cylinder as a benchmark <a class="citation" id="cite-nafemsR0123-1" href="#ref-nafemsR0123">[1]</a>.
+The dimensions and motion below come from the <a href="https://github.com/feelpp/toolbox/blob/6cafe741c7dde1308fc23c6badc380a1523cbcd3/toolboxes/modules/cfd/pages/oscillating_cylinder/index.adoc">original Feel++ specification</a>.
+The <a href="#wall-check">wall check</a> follows three triangulated surfaces through two cycles.
+The volume mesh and its angle history remain to be verified.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_objectives"><a class="anchor" href="#_objectives"></a>1. Measure the effect of repeated motion</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The boundary follows exactly the same path on each cycle.
+An interior node can drift even when every boundary node returns to its starting position.
+Track the worst face angle both at peak excursion and at the end of each cycle.
+<a href="https://doi.org/10.1007/s00466-020-01950-x">Shamanskiy and Simeon</a> discuss how mesh motion algorithms can accumulate distortion.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_geometry"><a class="anchor" href="#_geometry"></a>2. Geometry</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A cylinder 0.20 m in diameter passes through a box 1.60 m long, 1.60 m wide and 0.20 m high.
+The plan view centres the initial position for illustration.
+The source gives only the sums H4 + H5 and V2 + V3. Building the volume mesh requires the initial distance from the axis to one side in each direction.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/oscillating_cylinder/motion.svg"><img src="../_images/oscillating_cylinder/motion.svg" alt="Plan view of the box and three cylinder positions, with sinusoidal displacement from zero to 0.2 m, down to −0.2 m and back to zero in 50 ms."></a>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_case_definition"><a class="anchor" href="#_case_definition"></a>3. Prescribe the boundary displacement</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>For amplitude \(A_y=0.20\) m and frequency \(f=20\) Hz the cylinder displacement in metres is</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\Delta y(t)=A_y\sin(2\pi f t),\qquad T=1/f=0.05\ \mathrm{s}.\]
+</div>
+</div>
+<div id="_initial_conditions" class="paragraph">
+<p>At \(t=0\) the mesh is undeformed and the cylinder starts moving in the positive \(y\) direction.
+The same zero displacement occurs half a period later with the opposite direction of motion.</p>
+</div>
+<table id="_boundary_conditions" class="tableblock frame-all grid-all stretch striped compact">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Boundary</th>
+<th class="tableblock halign-left valign-top">Mesh condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cylinder</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prescribe zero displacement in \(x\) and the sinusoidal displacement in \(y\).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Four outer sides</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fix the displacement in both \(x\) and \(y\).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Top and bottom</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enforce symmetry or equivalent zero normal motion in \(z\).</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Download the <a href="../_attachments/oscillating_cylinder/displacement.csv" class="xref attachment">analytical input samples (CSV)</a>.
+The figure samples one cycle at 40 equal intervals, including both endpoints.
+This spacing is a plotting choice. A numerical study must also check time-step sensitivity.</p>
+</div>
+<div class="sect2">
+<h3 id="_fluid_properties"><a class="anchor" href="#_fluid_properties"></a>3.1. Which model applies?</h3>
+<div class="paragraph">
+<p>This test moves a mesh without solving for fluid velocity or pressure. Density, viscosity and Reynolds number do not enter.
+The <a href="../TurekHron/index.html" class="xref page">rigid cylinder and bar</a> has a fixed obstacle in a channel.
+Its 3D extension also holds the obstacle fixed. Neither configuration reproduces the displacement above.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/movingboundary/cfd.json#L21-L43">shipped moving channel</a> illustrates the JSON syntax for a different geometry.
+Under <code>Meshes.fluid.MeshMotion.Displacement</code>, the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelmeshes.cpp#L328-L366">parser</a> reads <code>Imposed</code> for moving markers and <code>Zero</code> for fixed markers.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelmeshes.hpp#L744-L767">mesh update</a> applies the displacement on the initial domain.
+There is no matching <code>fpp</code> entry for this cylinder.</p>
+</div>
+<div class="admonitionblock caution">
 <table>
 <tr>
 <td class="icon">
-<i class="fa icon-warning" title="Warning"></i>
+<i class="fa icon-caution" title="Caution"></i>
 </td>
 <td class="content">
-this benchmark has been published by NAFEMS, it has not yet been implemented/tested using Feel++
+<div class="paragraph">
+<p>Check the exported coordinates before using the moving channel as a starting point.
+In a two-step test with the 0.112.0 Fluid package, the prescribed displacement reached the ALE boundary field on both walls.
+At 0.02 s its largest magnitude was 0.015666 in mesh units, yet the computed mesh displacement was zero.
+The surface test below applies the prescribed motion directly and does not exercise the ALE extension.</p>
+</div>
 </td>
 </tr>
 </table>
 </div>
 </div>
 </div>
-<div class="sect1">
-<h2 id="_introduction"><a class="anchor" href="#_introduction"></a>1. Introduction</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>CFD simulations often require moving boundaries either to model the prescribed motion of the structural elements (e.g. closure of a valve) or the direct response of the body to the fluid motion (e.g. a cylinder in cross-flow).
-When the so-called body fitted numerical meshes and underlying models are used, the numerical grid has to follow such boundary motion.
-This requires the numerical grid to deform without losing the ability to discretize the fluid flow equations and to reach a converging solution.</p>
-</div>
-<div class="paragraph">
-<p>The quality of the numerical grid is often judged by the size and distribution of the control volume angles.
-If any element angle becomes too small or even negative, the numerical simulation will fail.
-Although the numerical grid deformation may decrease the minimum size of the control volume angle, any periodic deformations shall not lead to its permanent reduction.</p>
-</div>
-</div>
 </div>
 <div class="sect1">
-<h2 id="_objectives"><a class="anchor" href="#_objectives"></a>2. Objectives</h2>
+<h2 id="wall-check"><a class="anchor" href="#wall-check"></a>4. Check the moving wall</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Test the grid deformation capability by examining the extent of permanent element deformation due to periodic boundary displacements.
-Minimal face angle of all control volumes in the simulation domain can be used to characterize performance of the grid deformation algorithm.</p>
+<p>The wall moves as a rigid surface. Its triangles should keep their angles even at the largest displacement.
+The independent Python check places the origin on the initial cylinder axis, divides the circumference into equal sectors, and splits each panel into two triangles.
+At every step it translates the original vertices by the prescribed displacement. The connectivity stays fixed.</p>
 </div>
+<div class="paragraph">
+<p>The <a href="../_attachments/oscillating_cylinder/wall-quality.csv" class="xref attachment">wall measurements (CSV)</a> cover 81 instants from 0 to 0.10 s at 1.25 ms intervals for each mesh.
+Every face kept its orientation. At both complete cycles every vertex returned within 10⁻¹² m of its initial position.</p>
 </div>
+<table class="tableblock frame-all grid-all stretch striped compact">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2223%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Sectors × layers</th>
+<th class="tableblock halign-left valign-top">Triangles</th>
+<th class="tableblock halign-left valign-top">Min. angle</th>
+<th class="tableblock halign-left valign-top">Gap (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">16 × 5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">160</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">44.288°</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.921</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">32 × 10</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">640</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">44.426°</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.482</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">64 × 20</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2,560</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">44.461°</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.120</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The angle remains constant during each run. The gap measures how far a flat face falls inside the circular wall at the chord midpoint.
+For radius \(R\) and \(N\) sectors the exact gap is \(R(1-\cos(\pi/N))\).
+Doubling the resolution roughly quarters this error, even though the angle changes very little.</p>
 </div>
-<div class="sect1">
-<h2 id="_geometry"><a class="anchor" href="#_geometry"></a>3. Geometry</h2>
-<div class="sectionbody">
-<div class="imageblock">
+<div class="paragraph">
+<p>Download <a href="../_attachments/oscillating_cylinder/check-wall.py" class="xref attachment">the wall check</a> and run it with Python 3.10 or later using only the standard library.</p>
+</div>
+<div class="listingblock wrap">
 <div class="content">
-<img src="../_images/oscillating_cylinder/geometry.png" alt="Geometry">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">python3 check-wall.py &gt; wall-quality.csv</code></pre>
 </div>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Cylinder diameter \(\left(2 \mathrm{R}_{1}\right)\) is \(0.2 \mathrm{m}\)</p>
-</li>
-<li>
-<p>Domain length \((\mathrm{H} 4+\mathrm{H} 5)\) and width \((\mathrm{V} 2+\mathrm{V} 3)\) are \(1.6 \mathrm{m}\)</p>
-</li>
-<li>
-<p>Domain height is \(0.2 \mathrm{m}\).</p>
-</li>
-</ul>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_case_definition"><a class="anchor" href="#_case_definition"></a>4. Case Definition</h2>
+<h2 id="_output"><a class="anchor" href="#_output"></a>5. What remains to check in the volume</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Sinusoidal oscillations in the y-direction are forced by prescribing a displacement function \(\Delta y=A_{y} \sin (2 \pi f t)\) to the cylinder where:</p>
+<p>The prescribed wall motion guarantees a return by construction. A Feel++ mesh motion run is still needed to test how the <strong>interior</strong> responds.</p>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p>\(A_{y}\) is the displacement amplitude set to \(0.2 \mathrm{m}\)</p>
-</li>
-<li>
-<p>\(\cdot f\) is the forced oscillation frequency set to \(20 \mathrm{Hz}\) (the oscillation frequency does not influence the grid deformation although it determines the size of the integration timestep):</p>
-</li>
-<li>
-<p>\(t\) is time.</p>
-</li>
-</ul>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_fluid_properties"><a class="anchor" href="#_fluid_properties"></a>5. Fluid Properties</h2>
-<div class="sectionbody">
 <div class="paragraph">
-<p>Not applicable; the test scenario is limited to the grid deformation capability of the simulation algorithm.</p>
+<p>For an ALE run, inspect the <a href="../manual.html#_exports_for_vizualisation" class="xref page">mesh displacement</a> and the reference coordinates together.
+A wall trajectory alone cannot supply an interior quality history.
+Use the <a href="../theory.html#flow-time-statistics" class="xref page">physical timestamps</a> to match cycle phases before reducing each mesh to a minimum angle.
+Once the missing offsets are known, use the following checks.</p>
 </div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_initial_conditions"><a class="anchor" href="#_initial_conditions"></a>6. Initial Conditions</h2>
-<div class="sectionbody">
-<div class="ulist">
-<ul>
+<div class="olist arabic">
+<ol class="arabic">
 <li>
-<p>Zero displacement \((\Delta y=0)\) of the cylinder walls.</p>
-</li>
-</ul>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>7. Boundary Conditions</h2>
-<div class="sectionbody">
-<div class="ulist">
-<ul>
-<li>
-<p>Zero displacement \((\Delta x=0, \Delta y=0)\) for the external domain boundaries at \(\mathrm{x}_{\min }, \mathrm{x}_{\max }, \mathrm{y}_{\min }\) and \(\mathrm{y}_{\max }\)</p>
+<p>Keep the mesh connectivity fixed for a deformation test. At each step record the time, the signed displacement and the smallest interior face angle \(\alpha_{\min}\) in degrees across all cells.</p>
 </li>
 <li>
-<p>Prescribed grid displacement \(\left(\Delta x=0, \Delta y=A_{y} \sin (2 \pi f t)\right)\) for the cylinder walls; Symmetry or equivalent conditions for any motion in the z-direction.</p>
+<p>Plot the angle against time for several complete cycles. Compare consecutive values at the same phase to separate reversible distortion from drift.</p>
 </li>
-</ul>
+<li>
+<p>Plot the angle against signed displacement, distinguishing outward and return motion. A loop reveals a dependence on the path.</p>
+</li>
+<li>
+<p>At each return to the initial phase evaluate \(\alpha_{\min}((k+1)T)-\alpha_{\min}(kT)\) for cycle \(k\). A negative change indicates deterioration in this metric.</p>
+</li>
+</ol>
 </div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_output"><a class="anchor" href="#_output"></a>8. Output</h2>
-<div class="sectionbody">
 <div class="paragraph">
-<p>Investigate the minimum face angle using:</p>
+<p>Also check that every cell retains a positive oriented Jacobian.
+The minimum angle alone cannot detect every inversion or prove that all nodes return.
+If a run replaces its mesh, report the remeshing events separately because the set of faces has changed.</p>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p>Diagram of the minimum face angle as a function of the simulated time</p>
-</li>
-<li>
-<p>Diagram of the minimum face angle as a function of the displacement;</p>
-</li>
-<li>
-<p>Minimum face angle change per period. In general, the smaller the change of the minimum angle, the better the gi deformation algorithm.</p>
-</li>
-</ul>
 </div>
+</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>6. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-nafemsR0123"><p>Horvat A. NAFEMS Computational Fluid Dynamics Benchmarks - Volume 1. NAFEMS; 2017 Aug. <a href="https://www.nafems.org/publications/resource_center/r0123/">Source</a> <a data-pagefind-ignore href="#cite-nafemsR0123-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">
-  <span class="prev"><a href="../TurekHron/index.html">CFD Benchmarks</a></span>
-  <span class="next"><a href="../pipestokes/index.html">Stokes flow in a pipe</a></span>
+  <span class="prev"><a href="../flow_past_cylinder/index.html">Compare the inputs</a></span>
+  <span class="next"><a href="../../heat/index.html">Heat Transfer</a></span>
 </nav>
 </article>
   </div>

@@ -468,47 +468,59 @@ MathJax.Hub.Config({
 </ul>
   </li>
   <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="stokes_boundary_layer/index.html">Oscillating Stokes layer</a>
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Walls and ducts</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="stokes_boundary_layer/index.html">Oscillating plate</a>
   </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="lid-driven-cavity/index.html">Lid-driven cavity</a>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="pipestokes/index.html">Straight channel</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="spring/index.html">Helical tube</a>
+  </li>
+</ul>
   </li>
   <li class="nav-item" data-depth="2">
     <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="backwardstep/index.html">Backward-facing steps</a>
+    <span class="nav-text">Recirculation and swirl</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="laminar_isothermal_backward_facing_step/index.html">Isothermal step</a>
+    <a class="nav-link" href="lid-driven-cavity/index.html">Lid-driven cavity</a>
   </li>
   <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="backwardstep/index.html">Backward-facing steps</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="laminar_isothermal_backward_facing_step/index.html">Isothermal step</a>
+  </li>
+  <li class="nav-item" data-depth="4">
     <a class="nav-link" href="backwardstep/elman.html">Planar channel and square duct</a>
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="2">
-    <button class="nav-item-toggle"></button>
-    <span class="nav-text">Benchmarks</span>
-<ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="TurekHron/index.html">CFD Benchmarks</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="oscillating_cylinder/index.html">Oscillating cylinder</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="pipestokes/index.html">Stokes flow in a pipe</a>
+    <a class="nav-link" href="cyclone/index.html">Water in a cyclone</a>
   </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="2">
     <button class="nav-item-toggle"></button>
-    <span class="nav-text">Cases</span>
+    <span class="nav-text">Cylinder benchmarks</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="cyclone/index.html">Water in a cyclone</a>
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="TurekHron/index.html">Cylinder and bar</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="flow_past_cylinder/index.html">Compare the inputs</a>
+  </li>
+</ul>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="spring/index.html">Spring CFD</a>
+    <a class="nav-link" href="oscillating_cylinder/index.html">Oscillating cylinder</a>
   </li>
 </ul>
   </li>
@@ -1706,12 +1718,65 @@ Compare one change at a time against the same section profiles and pressure diff
 <div class="sect1">
 <h2 id="_post_processing"><a class="anchor" href="#_post_processing"></a>6. Post-processing</h2>
 <div class="sectionbody">
+<div class="paragraph">
+<p>Choose the <a href="theory.html#flow-observables" class="xref page">physical quantity</a> and its support first.
+The same simulation can write a volume field, a separate boundary mesh, a line of probe values and a time series of scalar measurements.
+The examples below use the Fluid namespace <code>PostProcess.fluid</code>. Merge the entries under the existing keys in your JSON.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch striped compact">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 28.5714%;">
+<col style="width: 42.8572%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Question</th>
+<th class="tableblock halign-left valign-top">Setting under <code>PostProcess.fluid</code></th>
+<th class="tableblock halign-left valign-top">Where to inspect it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Where is the fast flow or reverse flow?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Exports.fields</code> and <code>Exports.expr</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open <code>fluid.exports/Export.case</code> in ParaView. Compare a signed velocity component to speed on a <a href="spring/index.html#_3d_viewer" class="xref page">cut through the volume</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Where does wall shear change sign?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Exports.fields</code> with <code>trace.wall-shear-stress</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open <code>fluid.exports/Export_trace.case</code>. Select the wall and a component along it. A speed or stress magnitude loses the sign.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">What is the profile at a section?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Measures.Points</code> with a segment</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Plot <code>fluid.measures/table.&lt;name&gt;.&lt;index&gt;.csv</code> against the saved coordinate. A row represents a location on this line.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">What crosses a boundary?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Measures.FlowRate</code> and <code>Measures.Forces</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Check the signed integrals in <code>fluid.measures/values.csv</code>. Record the normal direction, units and force convention.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">What is the pressure drop?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Measures.Statistics</code> with two face means</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Subtract the outlet mean from the inlet mean at each common time. <code>pressure_mean</code> is a domain mean.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How accurate is the field?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Measures.Norm</code> and <code>Checkers.Measures</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use the <a href="pipestokes/index.html#_results" class="xref page">exact profile</a> to check the error in the original finite element space.</p></td>
+</tr>
+</tbody>
+</table>
 <div class="sect2">
 <h3 id="_exports_for_vizualisation"><a class="anchor" href="#_exports_for_vizualisation"></a>6.1. Fields and probes</h3>
 <div class="paragraph">
 <p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fluid/fluidmechanicscreate.cpp#L1471-L1485">export registry</a> includes <code>velocity</code>, <code>pressure</code>, <code>vorticity</code> and partition identifiers (<code>pid</code>).
 Moving meshes also have <code>mesh-displacement</code> and <code>alemesh</code>.
-Boundary quantities <code>trace.normal-stress</code> and <code>trace.wall-shear-stress</code> belong to the separate trace mesh.</p>
+Boundary quantities <code>trace.normal-stress</code> and <code>trace.wall-shear-stress</code> belong to the separate trace mesh.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fluid/fluidmechanicscreate.cpp#L1488-L1524">initialization code</a> selects each exporter by its registered fields.
+Request a volume field alongside a custom volume expression. Select a trace field for the boundary exporter, available for geometry order up to two.</p>
 </div>
 <div id="_measures" class="paragraph">
 <p>The CFD1 <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd1.json#L62-L106">post-processing block</a> includes the following entries.</p>
@@ -1771,7 +1836,8 @@ See the <a href="manual.html#fluid-cfd1" class="xref page">measured values</a> a
 <h3 id="_flow_rate"><a class="anchor" href="#_flow_rate"></a>6.3. Check the flow balance</h3>
 <div class="paragraph">
 <p>To extend the CFD1 measurements, add this fragment to <code>PostProcess.fluid.Measures</code>.
-The archived CFD1 file contains forces and pressure probes only.</p>
+The supplied CFD1 measurements contain forces and pressure probes only.
+The <a href="pipestokes/index.html#channel-balance" class="xref page">pressure-outlet channel</a> uses these two meters together with the statistics below.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -1779,6 +1845,11 @@ The archived CFD1 file contains forces and pressure probes only.</p>
   "FlowRate": {
     "in": {"markers": "inlet", "direction": "exterior_normal"},
     "out": {"markers": "outlet", "direction": "exterior_normal"}
+  },
+  "Statistics": {
+    "pin":  {"field": "pressure", "markers": "inlet", "type": "mean"},
+    "pout": {"field": "pressure", "markers": "outlet", "type": "mean"},
+    "div":  {"expr": "fluid_div_U:fluid_div_U", "type": "integrate"}
   }
 }</code></pre>
 </div>
@@ -1787,6 +1858,13 @@ The archived CFD1 file contains forces and pressure probes only.</p>
 <p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelmeasures.cpp#L346-L373">default direction</a> is <code>interior_normal</code>.
 Set <code>exterior_normal</code> on both openings for a negative inflow and positive outflow.
 With impermeable walls, check that <code>flowrate_in</code> plus <code>flowrate_out</code> is small relative to the incoming flow magnitude.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelmeasuresstatisticsevaluation.hpp#L114-L209">statistics evaluator</a> reduces in space at a given time.
+Use one kind of entity per statistic, such as faces for the pressure means and volume elements for the divergence integral.
+Choose <code>mean</code> for an average or <code>integrate</code> for an integral. <code>min</code>, <code>max</code> and <code>min-max</code> describe extrema over the evaluation samples.
+In the <a href="_attachments/pipestokes/values.csv" class="xref attachment">channel measurements</a>, <code>Statistics_pin_mean</code> and <code>Statistics_pout_mean</code> give 50 and 10 Pa.
+The signed volume integral <code>Statistics_div_integrate</code> is within \(6\times10^{-16}\) m²/s of zero.</p>
 </div>
 <div class="admonitionblock important">
 <table>
@@ -1804,7 +1882,7 @@ Use the named fluxes for a signed balance. Use the norm to monitor departures fr
 </table>
 </div>
 <details>
-<summary class="title">Why does the archived velocity give a slightly different flux?</summary>
+<summary class="title">Why does the exported velocity give a slightly different flux?</summary>
 <div class="content">
 <div class="paragraph">
 <p>The CFD1 EnSight file stores velocities at the vertices of linear triangles.
@@ -1819,10 +1897,73 @@ Use <code>FlowRate</code> on the finite element field when checking conservation
 </div>
 <div class="sect2">
 <h3 id="_export_user_functions"><a class="anchor" href="#_export_user_functions"></a>6.4. Export a derived field</h3>
+<div id="field-representation" class="paragraph">
+<p>The <a href="_attachments/pipestokes/straight-channel.zip" class="xref attachment">straight-channel package</a> contains the following <code>Exports</code> entry in <code>channel-pressure/channel.json</code>.
+The symbol after the colon declares the dependency of the expression.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "Exports": {
+    "fields": [
+      "velocity", "pressure", "vorticity",
+      "trace.normal-stress", "trace.wall-shear-stress"
+    ],
+    "expr": {
+      "speed": {
+        "expr": "fluid_U_magnitude:fluid_U_magnitude",
+        "representation": "nodal"
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
 <div class="paragraph">
-<p>Add expressions under <code>PostProcess.fluid.Exports.expr</code>.
-The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3_meshadapt.json#L54-L65">adaptation file</a> exports the distance to the obstacle as <code>d2r_wall2</code> and also its normalized value.
-Inspect the distance field and mesh together before comparing forces after remeshing.</p>
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/feel/feeldiscr/exportfieldset.hpp#L621-L666">exporter interpolates</a> the expression.
+<code>nodal</code> uses the continuous output space. <code>element</code> stores a constant per element. Neither setting requests an <a href="theory.html#field-transfer" class="xref page">orthogonal projection</a>.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fluid/fluidmechanics.hpp#L1778-L1807">Fluid field definitions</a> compute vorticity from the velocity curl and the boundary vectors from the stress tensor.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="_images/pipestokes/channel-fields.png" alt="Speed at vertices and signed vorticity per triangle in the straight channel" width="720">
+</div>
+<div class="title">Figure 1. One pressure-outlet calculation, two representations. The centreline is fastest and the signed vorticity changes sign there.</div>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Open <code>Export.case</code>. Select the point array <code>fluid.expr.speed</code> in m/s, then the cell array <code>fluid.vorticity</code> in s⁻¹. Use a colour range symmetric about zero for the planar curl. In 3D select a curl component or its norm.</p>
+</li>
+<li>
+<p>Open <code>Export_trace.case</code> alongside it. Inspect the element vectors <code>fluid.trace.normal_stress</code> for the full traction and <code>fluid.trace.wall_shear_stress</code> for the tangential part. The EnSight array names use underscores where the JSON field names have hyphens.</p>
+</li>
+<li>
+<p>On each horizontal wall select the x component. Both walls exert −4 Pa on the fluid in this example. The signed load and the zero velocity at the wall are consistent because shear depends on the velocity gradient.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Run <code>python check_fields.py --plot</code> in the extracted directory to check the 660 vertex values, 1,198 cell values, four boundary parts and <a href="_attachments/pipestokes/table.midline.0.csv" class="xref attachment">101 probe locations</a>.
+The package lists the required Python modules. Use <code>python check_fields.py feelppdb</code> to check a fresh run.</p>
+</div>
+<div class="paragraph">
+<p>For a mesh diagnostic, the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3_meshadapt.json#L54-L65">CFD3 adaptation file</a> exports the distance to the obstacle as <code>d2r_wall2</code> and also its normalized value.
+Inspect distance and mesh together before comparing forces across a remeshing event.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="time-reductions"><a class="anchor" href="#time-reductions"></a>6.5. From spatial measurements to time statistics</h3>
+<div class="paragraph">
+<p>Check the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fluid/fluidmechanics.hpp#L2443-L2454">measurement and export calls</a> separately.
+<code>exporter.freq</code> controls the cadence of saved fields. Read the actual times in <code>values.csv</code> and the EnSight time set before deciding which samples can be compared.
+The <a href="manual.html#fluid-cfd3-start" class="xref page">CFD3 start-up</a> contains 11 scalar observations and one stored field. Only the scalar history supports time statistics here.</p>
+</div>
+<div class="paragraph">
+<p>Download <a href="_attachments/TurekHron/cfd3-start.csv" class="xref attachment">cfd3-start.csv</a> and <a href="_attachments/TurekHron/flow_history.py" class="xref attachment">flow_history.py</a>.
+Run <code>python3 flow_history.py cfd3-start.csv</code> to check the start-up interval, form \(p_B-p_A\) at each timestamp and compute the <a href="theory.html#flow-time-statistics" class="xref page">time integrals and means</a>.
+The pressure signal has a mean of 69.88071 Pa over the first 0.10 s. Reversing the signed fluid drag gives a downstream impulse on the obstacle of 0.38006 N·s/m.
+Use the <a href="stokes_boundary_layer/index.html" class="xref page">oscillating plate</a> to study amplitude and lag over complete cycles.</p>
 </div>
 </div>
 </div>
@@ -1837,7 +1978,7 @@ Keep the relative paths together and use the <a href="fluid.html" class="xref pa
 Record all overrides, the mesh size, the number of ranks and the final time with your measurements.
 For steady results compare force and pressure errors. For transient results overlay profiles at matching physical times and state the time interval used for statistics.</p>
 </div>
-<link rel="stylesheet" href="_attachments/guide.css">
+<link rel="stylesheet" href="./_attachments/guide.css">
 </div>
 </div>
 </article>
