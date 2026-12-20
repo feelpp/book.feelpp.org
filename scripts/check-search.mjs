@@ -61,6 +61,22 @@ if (menu.includes('>Nonlinear problems<')) {
     'Cahn–Hilliard must link back to its gallery through the correct subject')
 }
 
+// An older Toolbox may still expose only the generated tag lists.
+const fluid = '/toolboxes/latest/cfd/manual.html'
+const fluidHtml = read(fluid)
+const fluidTrail = fluidHtml.match(/<nav class="breadcrumbs"[^>]*>([\s\S]*?)<\/nav>/)?.[1]
+if (fluidHtml.includes('id="time-settings"')) {
+  assert.match(fluidTrail, /href="index\.html">Computational Fluid Mechanics<\/a><\/li>\s*<li>Reference<\/li>/,
+    'The Fluid manual must link back to its gallery')
+  const fluidLinks = [...menu.matchAll(/<a class="nav-link" href="([^"]+)"/g)]
+    .map(([, href]) => new URL(href, 'https://docs.feelpp.org' + study).pathname)
+    .filter(path => path.startsWith('/toolboxes/latest/cfd/'))
+  assert.equal(new Set(fluidLinks).size, fluidLinks.length, 'Duplicate CFD navigation links')
+  for (const name of ['theory', 'manual', 'theory-turbulence', 'case-catalog', 'fluid', 'cyclone/index']) {
+    assert(fluidLinks.includes('/toolboxes/latest/cfd/' + name + '.html'), 'Missing CFD navigation link to ' + name)
+  }
+}
+
 // A build may still aggregate a Toolbox revision predating the bibliography.
 const works = '/toolboxes/latest/cited-by.html'
 if (pages.some(page => page.url === works) || studyHtml.includes('class="citation"')) {

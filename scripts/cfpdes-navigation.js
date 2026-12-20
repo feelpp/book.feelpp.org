@@ -6,16 +6,30 @@ const tagLists = new Set(['Manuals', 'Benchmarks', 'Cases'])
 
 module.exports.register = function () {
   this.once('navigationBuilt', ({ contentCatalog, navigationCatalog }) => {
-    const gallery = contentCatalog.resolvePage('latest@toolboxes:cfpdes:index.adoc')
-    if (!gallery) return
+    const cfpdes = contentCatalog.resolvePage('latest@toolboxes:cfpdes:index.adoc')?.pub.url
+    const cfd = contentCatalog.resolvePage('latest@toolboxes:cfd:index.adoc')?.pub.url
+    if (!cfpdes && !cfd) return
 
     for (const section of navigationCatalog.getNavigation('toolboxes', 'latest')) {
       for (const item of section.items || []) {
-        if (item.url !== gallery.pub.url) continue
+        if (!item.url || (item.url !== cfpdes && item.url !== cfd)) continue
         // Older Toolbox revisions still rely on the tag lists.
-        const grouped = item.items?.some(group =>
+        const reference = item.items?.find(group =>
           !group.url && group.content === 'Reference' && group.items?.length)
-        if (grouped) item.items = item.items.filter(group => group.url || !tagLists.has(group.content))
+        if (!reference) continue
+
+        // CFPDE has a complete curated menu. CFD still uses generated case
+        // and benchmark lists, including the pipe and cyclone.
+        if (item.url === cfpdes) {
+          item.items = item.items.filter(group => group.url || !tagLists.has(group.content))
+        } else {
+          const links = new Set(reference.items.map(entry => entry.url).filter(Boolean))
+          item.items = item.items.filter(group => {
+            if (group.url || group.content !== 'Manuals' || !group.items) return true
+            group.items = group.items.filter(entry => !links.has(entry.url))
+            return group.items.length > 0
+          })
+        }
       }
     }
   })
