@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oscillating cylinder · Wall mesh</title>
+  <link rel="stylesheet" href="../TurekHron/viewer.css">
+  <style>
+    [hidden] { display: none !important }
+    #view, #plan { width: 100%; height: clamp(132px, 42vw, 300px); background: #f2f7fa }
+    #plan { display: block }
+    #timeline { padding-block: 4px 12px }
+    #plot { display: block; width: 100%; height: 72px; margin-block: 5px; cursor: crosshair }
+    .scale { color: #405f75; margin: 0 }
+    .controls { padding-block: 6px; justify-content: space-between }
+    #mode { font-size: .9rem; color: #405f75 }
+    #time { min-width: 6.1em; text-align: right }
+    #step { flex: 1 }
+    #series { min-width: 0 }
+    @media (max-width: 470px) {
+      #mode { display: none }
+      .times { gap: 7px }
+      #play { min-width: 62px }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Moving wall</h1>
+      <select id="series" aria-label="Wall mesh in sectors by layers" disabled></select>
+    </header>
+    <p id="status" role="status">Loading the three wall meshes…</p>
+    <noscript>Use the figures and the measurement table on the study page without JavaScript.</noscript>
+    <section id="display" hidden>
+      <div class="controls">
+        <button id="toggle" type="button" hidden>Top view</button>
+        <span id="mode">Top view · Wall vertices</span>
+        <button id="reset" type="button" hidden>Reset view</button>
+      </div>
+      <div id="view" role="img" aria-label="Moving triangular wall in 3D" hidden></div>
+      <svg id="plan" viewBox="-330 -122 660 244" role="img" aria-label="Wall cross-section seen from above">
+        <path d="M-300 0H300" stroke="#7993a6" stroke-dasharray="6 6"/>
+        <g fill="none" stroke="#70899b" stroke-width="1.5" stroke-dasharray="5 5">
+          <circle cx="-200" r="100"/><circle r="100"/><circle cx="200" r="100"/>
+        </g>
+        <polygon id="ring" stroke="#056066" stroke-width="3" fill="#82ded7" fill-opacity=".72"/>
+        <path id="nodes" stroke="#12394b" stroke-linecap="round" stroke-width="6"/>
+      </svg>
+      <dl>
+        <div><dt>Shift in y</dt><dd id="shift"></dd></div>
+        <div><dt>Min. angle</dt><dd id="angle"></dd></div>
+        <div><dt>Chord gap</dt><dd id="gap"></dd></div>
+      </dl>
+      <div id="timeline">
+        <div class="times">
+          <button type="button" id="play">Play</button>
+          <input id="step" min="0" step="1" type="range" aria-label="Time in the two cycles">
+          <output id="time" for="step"></output>
+        </div>
+        <svg id="plot" viewBox="0 -240 800 480" preserveAspectRatio="none" aria-hidden="true">
+          <title>Displacement in y from −200 to +200 mm. Select a time on the trace.</title>
+          <rect y="-240" width="400" height="480" fill="#eff6f8"/>
+          <path d="M0 0H800M400 -240V240" stroke="#b3c9d6" vector-effect="non-scaling-stroke"/>
+          <polyline id="trace" fill="none" stroke="#007974" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+          <path id="cursor" stroke="#c64b10" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <div class="scale"><span>0 ms</span><span>50 ms</span><span>100 ms</span></div>
+      </div>
+      <footer>
+        <span id="count"></span>
+        <a href="wall-quality.csv" download>Measurements (CSV)</a>
+      </footer>
+    </section>
+  </main>
+  <script type="module" src="viewer.js"></script>
+</body>
+</html>

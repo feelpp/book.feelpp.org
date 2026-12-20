@@ -1,10 +1,12 @@
 """Check the triangulated cylinder wall in a frame at its initial axis.
 
-Run with Python 3.10+ and redirect standard output to a CSV file. No mesh
-extension is applied to the interior. All coordinates and distances are in m.
+Redirect stdout to CSV, or use --meshes for the VTK.js reference surfaces.
+No mesh extension is applied to the interior. Coordinates and distances are in m.
 """
 
+import argparse
 import csv
+import json
 import math
 import sys
 
@@ -14,6 +16,7 @@ AMPLITUDE = 0.2
 FREQUENCY = 20
 STEPS = 40
 CYCLES = 2
+MESHES = ((16, 5), (32, 10), (64, 20))
 
 
 def wall(sectors, layers):
@@ -85,13 +88,30 @@ def records(sectors, layers):
         )
 
 
+def reference_meshes():
+    """Store each triangulation once. The viewer translates it using the CSV."""
+    for sectors, layers in MESHES:
+        points, faces = wall(sectors, layers)
+        yield {
+            "sectors": sectors,
+            "layers": layers,
+            "points": [round(c, 12) for point in points for c in point],
+            "polys": [v for face in faces for v in (3, *face)],
+        }
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--meshes", action="store_true", help="write the reference meshes as JSON")
+    if parser.parse_args().meshes:
+        print(json.dumps(list(reference_meshes()), separators=(",", ":")))
+        return
     writer = csv.writer(sys.stdout, lineterminator="\n")
     writer.writerow((
         "sectors", "layers", "triangles", "time_s", "delta_y_m",
         "min_angle_deg", "area_m2", "max_chord_gap_m", "max_travel_m",
     ))
-    for sectors, layers in ((16, 5), (32, 10), (64, 20)):
+    for sectors, layers in MESHES:
         writer.writerows(records(sectors, layers))
 
 
