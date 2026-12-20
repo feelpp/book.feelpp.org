@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Drag and lift on a rigid cylinder and bar :: Feel++ Docs</title>
+    <title>Turek–Hron flow around a cylinder and rigid bar :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/cfd/TurekHron/index.html">
     <link rel="prev" href="../cyclone/index.html">
-    <link rel="next" href="../flow_past_cylinder/index.html">
-    <meta name="description" content="Compare steady loads with the Turek–Hron reference and follow the first 0.1 s of the transient inlet ramp.">
+    <link rel="next" href="cfd1.html">
+    <meta name="description" content="Check drag and lift at Re = 20 and 100, then track the unsteady wake at Re = 200 on two time grids.">
     <meta name="generator" content="Antora 3.1.12">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -518,6 +518,15 @@ MathJax.Hub.Config({
     <a class="nav-link" href="index.html">Cylinder and bar</a>
 <ul class="nav-list">
   <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="cfd1.html">CFD1 · Steady wake</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="cfd2.html">CFD2 · Mesh sensitivity</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="cfd3.html">CFD3 · From rest to shedding</a>
+  </li>
+  <li class="nav-item" data-depth="4">
     <a class="nav-link" href="../flow_past_cylinder/index.html">Compare the inputs</a>
   </li>
 </ul>
@@ -889,10 +898,10 @@ MathJax.Hub.Config({
     <a class="nav-link" href="../../maxwell/Inductor/index.html">Inductor Benchmark</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../maxwell/Torus/index.html">Torus Benchmark</a>
+    <a class="nav-link" href="../../maxwell/Tws/index.html">Team Workshop 13 Benchmark</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../maxwell/Tws/index.html">Team Workshop 13 Benchmark</a>
+    <a class="nav-link" href="../../maxwell/Torus/index.html">Torus Benchmark</a>
   </li>
 </ul>
   </li>
@@ -951,10 +960,10 @@ MathJax.Hub.Config({
     <a class="nav-link" href="../../hdg/case-catalog.html">HDG examples</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../hdg/hdg_coupledpoisson.html">HDG Coupled Poisson Command Reference</a>
+    <a class="nav-link" href="../../hdg/hdg_elasticity.html">HDG Elasticity Command Reference</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../hdg/hdg_elasticity.html">HDG Elasticity Command Reference</a>
+    <a class="nav-link" href="../../hdg/hdg_coupledpoisson.html">HDG Coupled Poisson Command Reference</a>
   </li>
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../../hdg/hdg_poisson.html">HDG Poisson Command Reference</a>
@@ -1116,19 +1125,18 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Drag and lift on a rigid cylinder and bar</h1>
+<h1 class="page">Turek–Hron flow around a cylinder and rigid bar</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
 <p><a href="../index.html" class="xref page">← CFD gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../fluid.html" class="xref page">Command</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
 </div>
 <div class="paragraph lead">
-<p>At Reynolds number 20 the fluid pushes the obstacle downstream with a force of <strong>14.21 N per metre of depth</strong>.
-Why does the solver report a negative drag?
-Use this steady case to check the force convention, then follow the first 0.1 s of the inlet ramp towards Reynolds number 200.</p>
+<p>How does the force on a fixed obstacle change as the inlet speed rises?
+Start with <a href="cfd1.html" class="xref page">CFD1 at Re = 20</a>, compare the steady targets in <a href="cfd2.html" class="xref page">CFD2 at Re = 100</a>, then use the <a href="cfd3.html#fields" class="xref page">CFD3 time slider</a> to follow the flow from rest.</p>
 </div>
 <div id="_introduction" class="paragraph">
-<p>The Turek–Hron CFD tests keep the cylinder and its attached bar rigid.
+<p>In all three fluid tests, the cylinder and bar stay fixed <a class="citation" id="cite-turekHron2006-1" href="#ref-turekHron2006">[1, Section 4.1]</a>.
 The <a href="../../csm/TurekHron/index.html" class="xref page">structural tests</a> let the bar deform under load.
 The <a href="../../fsi/TurekHron/index.html" class="xref page">coupled tests</a> let the flow and deformation affect one another.</p>
 </div>
@@ -1172,19 +1180,19 @@ The Reynolds number \(\mathrm{Re}=UD/\nu\) uses the target mean inlet speed \(U\
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">CFD1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="cfd1.html" class="xref page">CFD1</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">0.20</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Steady, Re = 20. Measured forces and pressures.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Re = 20. Steady fields, forces and pressure probes.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">CFD2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="cfd2.html" class="xref page">CFD2</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1.00</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Steady, Re = 100. Published targets only.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Re = 100. Two adapted meshes and five published grids.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">CFD3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="cfd3.html" class="xref page">CFD3</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">2.00</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Transient, target Re = 200. Eleven samples through 0.1 s.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Re = 200 after 2 s. Two time steps and an interactive wake.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1227,63 +1235,29 @@ The <a href="../manual.html#fluid-cfd3-start" class="xref page">time integrator<
 </div>
 </div>
 <div class="sect1">
-<h2 id="_running_the_case"><a class="anchor" href="#_running_the_case"></a>2. Run the cases</h2>
+<h2 id="_running_the_case"><a class="anchor" href="#_running_the_case"></a>2. Choose a run</h2>
 <div class="sectionbody">
-<div class="paragraph">
-<p><a href="https://docs.feelpp.org/user/latest/install/start.html">Install the fpp launcher</a> once.
-Run each command in a fresh working directory, or use <code>--output</code> to choose a new destination.</p>
-</div>
-<details>
-<summary class="title">On a cluster</summary>
-<div class="content">
-<div class="paragraph">
-<p>Use a shared directory and check <code>fpp info</code>.
-For a short run, append <code>--slurm</code> to the command below.
-For a longer run, append <code>--slurm sbatch</code> to submit a batch job.
-Both modes support native Feel++ and Apptainer.
-Add <code>--dry-run</code> to review the job before submitting it.</p>
-</div>
-<div class="paragraph">
-<p>The reference runs used one node, one MPI rank and one allocated CPU.
-The launcher requests one task. Start with one CPU for these cases.
-Reported times are elapsed job times on the reference system.
-A memory request records the reservation. Peak memory was unavailable.</p>
-</div>
-</div>
-</details>
 <div class="sect2">
-<h3 id="_cfd1"><a class="anchor" href="#_cfd1"></a>2.1. CFD1 at Re = 20</h3>
-<div id="command-line-cfd1" class="listingblock wrap">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid cfd1</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>The job took 7 s with 4 GiB requested.
-The <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9ce/download">CFD1 archive</a> includes the inputs, the pressure and velocity fields and the measurements.
-Check the file hashes against the <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9d1/download">run record</a>.</p>
+<h3 id="_cfd1"><a class="anchor" href="#_cfd1"></a>2.1. CFD1 · Check the steady wake</h3>
+<div id="command-line-cfd1" class="paragraph">
+<p>Use <code>fpp run fluid cfd1</code>. Inspect the <a href="cfd1.html#fields" class="xref page">velocity and pressure</a> before checking the two forces.
+The pressure difference from the cylinder nose to the tip of the bar is 130.16 Pa.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_cfd2"><a class="anchor" href="#_cfd2"></a>2.2. CFD2 at Re = 100</h3>
+<h3 id="_cfd2"><a class="anchor" href="#_cfd2"></a>2.2. CFD2 · Test the effect of resolution</h3>
 <div id="command-line-cfd2" class="paragraph">
-<p>The shipped CFG selects Newton iteration and a direct LU solve.
-There is no verified CFD2 launcher entry for this study.
-Use the paired JSON files below when preparing a run. Keep both <code>json.filename</code> lines in the CFG.</p>
+<p>Use <code>fpp run fluid turek-cfd2</code>. The <a href="cfd2.html" class="xref page">steady Re = 100 study</a> compares the result with a finer solution and two published mesh sequences.
+The <a href="cfd2.html#scaling" class="xref page">strong-scaling study</a> compares one to sixteen MPI ranks on the same fine grid.
+Use both JSON files below to reproduce the adapted geometry.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_cfd3"><a class="anchor" href="#_cfd3"></a>2.3. CFD3 during start-up</h3>
-<div id="command-line-cfd3" class="listingblock wrap">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid cfd3-start</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>The launcher shortens the configured 10 s to 0.1 s.
-The job took 60 s with 4 GiB requested.
-The <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9db/download">CFD3 start-up archive</a> contains one EnSight frame at 0.1 s and eleven measurement rows.
-The <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9de/download">run record</a> identifies the final-time override and input hashes.</p>
+<h3 id="_cfd3"><a class="anchor" href="#_cfd3"></a>2.3. CFD3 · Follow the wake</h3>
+<div id="command-line-cfd3" class="paragraph">
+<p>Use <code>fpp run fluid cfd3-start</code> to check the inlet ramp.
+Run <code>fpp run fluid turek-cfd3</code> and <code>fpp run fluid turek-cfd3-dt005</code> to compare the <a href="cfd3.html#fields" class="xref page">wake at two time steps</a>.
+The two long jobs start from rest on the same adapted mesh.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1320,148 +1294,73 @@ Reverse both signs to obtain the force on the obstacle,</p>
 Drag and lift are forces per unit depth in N/m.</p>
 </div>
 <div class="sect2">
-<h3 id="_cfd1_3"><a class="anchor" href="#_cfd1_3"></a>3.1. CFD1 · Force and pressure checks</h3>
+<h3 id="_cfd1_3"><a class="anchor" href="#_cfd1_3"></a>3.1. CFD1 · Check the signs</h3>
 <div class="paragraph">
-<p>The prescribed inlet gives an exact inflow per unit depth of 0.082 m²/s.
-The obstacle forces depend on the computed wake, so the comparison uses the published Turek–Hron loads.</p>
-</div>
-<table class="tableblock frame-all grid-all stretch striped compact">
-<colgroup>
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Component</th>
-<th class="tableblock halign-left valign-top">CSV</th>
-<th class="tableblock halign-left valign-top">Obstacle</th>
-<th class="tableblock halign-left valign-top"><a href="https://wwwold.mathematik.tu-dortmund.de/lsiii/cms/papers/TurekHron2006.pdf">Table 5</a></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Drag</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">−14.21155</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">14.21155</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">14.29</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Lift</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">−1.11944</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1.11944</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1.119</p></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>For dimensionless coefficients, divide the obstacle loads by \(\rho U^2 D/2=2\) N/m.
-Using the mean inlet speed of 0.20 m/s gives \(C_D=7.106\) and \(C_L=0.560\).</p>
-</div>
-<div class="paragraph">
-<p>The <a href="../_attachments/TurekHron/cfd1.csv" class="xref attachment">original CSV</a> also gives the pressures at B (0.15, 0.20) m and A (0.60, 0.20) m.
-Their difference \(p_B-p_A=130.16\) Pa spans the obstacle.
-The <a href="../manual.html#fluid-cfd1" class="xref page">two signed force checks</a> pass the model tolerance.</p>
+<p>The measured drag is <strong>14.21155 N/m</strong> on the obstacle. The solver reports −14.21155 N/m on the fluid.
+See the <a href="cfd1.html#compare" class="xref page">steady force comparison</a> for the lift and the relative differences.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_cfd2_3"><a class="anchor" href="#_cfd2_3"></a>3.2. CFD2 · Steady targets</h3>
+<h3 id="_cfd2_3"><a class="anchor" href="#_cfd2_3"></a>3.2. CFD2 · Check both components</h3>
 <div class="paragraph">
-<p><a href="https://wwwold.mathematik.tu-dortmund.de/lsiii/cms/papers/TurekHron2006.pdf">Table 6</a> gives 136.7 N/m of drag and 10.53 N/m of lift on the obstacle.
-The JSON checkers therefore expect −136.7 and −10.53 N/m.
-These are targets for a future run.</p>
+<p>The published targets are 136.7 N/m of drag and 10.53 N/m of lift.
+The <a href="cfd2.html#compare" class="xref page">finer solution</a> gives <strong>136.48932 N/m</strong> and <strong>10.47629 N/m</strong>, respectively.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_cfd3_3"><a class="anchor" href="#_cfd3_3"></a>3.3. CFD3 · Follow the inlet ramp</h3>
+<h3 id="_cfd3_3"><a class="anchor" href="#_cfd3_3"></a>3.3. CFD3 · Check the observation window</h3>
 <div id="ImageModelingCFDTurekHronResultsCFD3" class="imageblock">
 <div class="content">
-<a class="image" href="../_images/fluid-cfd3-start.svg"><img src="../_images/fluid-cfd3-start.svg" alt="Over 0.1 seconds the signed drag falls to −8.53 N/m while lift rises to 0.0684 N/m."></a>
+<a class="image" href="../_images/TurekHron/cfd3-traces.png"><img src="../_images/TurekHron/cfd3-traces.png" alt="The loads change during the inlet ramp. The alternating lift develops later, after the inlet speed is constant."></a>
 </div>
-<div class="title">Figure 2. Signed forces on the fluid during the first ten time steps. The initial state is included.</div>
-</div>
-<div class="paragraph">
-<p>Use the prescribed ramp to compute the mean inlet speed at each sample.
-Subtract the two pressure columns in the <a href="../_attachments/TurekHron/cfd3-start.csv" class="xref attachment">measurement CSV</a> to obtain the pressure difference across the obstacle.</p>
-</div>
-<table class="tableblock frame-all grid-all stretch striped compact">
-<colgroup>
-<col style="width: 14.2857%;">
-<col style="width: 28.5714%;">
-<col style="width: 28.5714%;">
-<col style="width: 28.5715%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Time (s)</th>
-<th class="tableblock halign-left valign-top">Mean speed (m/s)</th>
-<th class="tableblock halign-left valign-top">B − A (Pa)</th>
-<th class="tableblock halign-left valign-top">Drag on obstacle (N/m)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0.05</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0.003083</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">68.486</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">3.62571</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0.10</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0.012312</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">150.406</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">8.53046</p></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>At 0.1 s the instantaneous Reynolds number is only 1.23.
-The force on the obstacle points downstream with a downward lift of 0.06840 N/m.
-The pressure difference already exceeds the CFD1 value, even though the inlet speed is lower. The inlet is still accelerating.</p>
+<div class="title">Figure 2. Drag, lift and probe pressure difference over ten seconds. Shading marks the two-second inlet ramp.</div>
 </div>
 <div class="paragraph">
-<p>How much impulse does the obstacle receive in the first 0.10 s?
-Integrate <code>-drag_wall2</code> by the trapezoidal rule over all ten intervals of the CSV.
-The downstream impulse per unit depth is 0.38006 N·s/m, giving a mean drag of 3.80063 N/m over the recorded 0.10 s.
-Use the <a href="../manual.html#time-reductions" class="xref page">time integration script</a> to recover the impulse and the mean pressure difference of 69.88071 Pa over the same window.
-Keep dimensional loads during the ramp because the instantaneous inlet speed vanishes at the first sample.</p>
+<p>At 0.10 s the instantaneous Reynolds number is only 1.23.
+At Re = 200 the <a href="cfd3.html#periodic" class="xref page">last complete lift cycles</a> give <strong>4.4100 Hz</strong> and <strong>4.4304 Hz</strong> at time steps of 0.01 s and 0.005 s.
+Compare the <a href="cfd3.html#shear-layers" class="xref page">alternating vortices</a> with the lift on the obstacle.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_geometrical_order"><a class="anchor" href="#_geometrical_order"></a>3.4. What can the mesh comparison establish?</h3>
+<h3 id="_geometrical_order"><a class="anchor" href="#_geometrical_order"></a>3.4. Which comparisons test mesh sensitivity?</h3>
 <div class="paragraph">
-<p>The two CFD3 triangle counts describe the mesh before and after adaptation. Only the adapted mesh was solved.
-To test sensitivity, repeat the same inlet ramp and time step with a finer wall mesh and compare the forces at matching times.
-Keep the field and geometry orders fixed for that comparison.</p>
+<p>A mesh before and after a single import event gives only one solved flow.
+Compare two solved meshes at the same speed, geometry order and time step.
+Caccia and Masarati report two resolutions <a class="citation" id="cite-caccia2021-1" href="#ref-caccia2021">[2, Table 2]</a>.
+Zhang et al. report three for CFD2 and CFD3 <a class="citation" id="cite-zhang2026-1" href="#ref-zhang2026">[3, Table 1]</a>.
+The <a href="../_attachments/TurekHron/literature.csv" class="xref attachment">comparison data</a> keep the mesh labels, units and table numbers for each study.</p>
 </div>
 <div id="_conclusion" class="paragraph">
-<p>The ten time steps cannot establish a shedding frequency.
-A comparison with the periodic benchmark requires full inlet speed and several repeating force cycles, followed by a separate time-step check.</p>
+<p>For a transient study, repeat the time-step check separately on the same mesh.
+The <a href="cfd3.html#periodic" class="xref page">cycle measurements</a> distinguish amplitude from frequency.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_bibliography"><a class="anchor" href="#_bibliography"></a>4. Sources</h2>
+<h2 id="_bibliography"><a class="anchor" href="#_bibliography"></a>4. Data and methods</h2>
 <div class="sectionbody">
 <div id="TurekHron" class="paragraph">
-<p>The <a href="https://wwwold.mathematik.tu-dortmund.de/lsiii/cms/papers/TurekHron2006.pdf">benchmark proposal by S. Turek and J. Hron</a> (2006) defines the fixed-obstacle tests in section 4.1. Tables 5 and 6 give the steady targets. Table 7 concerns periodic flow after start-up.</p>
+<p>The <a href="https://wwwold.mathematik.tu-dortmund.de/lsiii/cms/papers/TurekHron2006.pdf">benchmark paper</a> defines the rigid CFD tests in Tables 5–7.
+Use the forces integrated over the <strong>entire</strong> obstacle. A bare cylinder has a different wake and wetted boundary.</p>
 </div>
 <div id="Chabannes" class="paragraph">
-<p>The CFD1 and CFD3 CSV files reproduce the original <code>fluid.measures/values.csv</code> in the <a href="#_cfd1">steady</a> and <a href="#_cfd3">start-up</a> archives.</p>
+<p>The <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9ce/download">CFD1 archive</a> and <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9db/download">CFD3 start-up archive</a> include the inputs, <code>fluid.measures/values.csv</code> and the last EnSight state of each run.
+The <a href="../_attachments/TurekHron/cfd3-start.fields.zip" class="xref attachment">transient field data</a> also contain the ten earlier states of the same run.</p>
 </div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="references"><a class="anchor" href="#references"></a>5. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-turekHron2006"><p>Turek S, Hron J. Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow. In: Fluid-Structure Interaction. Springer Berlin Heidelberg; 2006. p. 371–85. <a href="https://doi.org/10.1007/3-540-34596-5_15">doi:10.1007/3-540-34596-5_15</a> <a data-pagefind-ignore href="#cite-turekHron2006-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li>
+<li id="ref-caccia2021"><p>Caccia C, Masarati P. Coupling multi-body and fluid dynamics analysis with preCICE and MBDyn. In: 9th edition of the International Conference on Computational Methods for Coupled Problems in Science and Engineering. 2021. <a href="https://doi.org/10.23967/coupled.2021.014">doi:10.23967/coupled.2021.014</a> <a data-pagefind-ignore href="#cite-caccia2021-1" aria-label="Return to citation 2, occurrence 1">↩ 1</a></p></li>
+<li id="ref-zhang2026"><p>Zhang Z, Yang Z, Golubev V, Liu L, Chen G. Numerical Simulation Method for Fluid–Structure Interaction of Deformable Structures Based on Multibody Dynamics. Aerospace. 2026 Jul 30;13(8):691. <a href="https://doi.org/10.3390/aerospace13080691">doi:10.3390/aerospace13080691</a> <a data-pagefind-ignore href="#cite-zhang2026-1" aria-label="Return to citation 3, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">
   <span class="prev"><a href="../cyclone/index.html">Water in a cyclone</a></span>
-  <span class="next"><a href="../flow_past_cylinder/index.html">Compare the inputs</a></span>
+  <span class="next"><a href="cfd1.html">CFD1 · Steady wake</a></span>
 </nav>
 </article>
   </div>

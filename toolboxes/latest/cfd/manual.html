@@ -518,6 +518,15 @@ MathJax.Hub.Config({
     <a class="nav-link" href="TurekHron/index.html">Cylinder and bar</a>
 <ul class="nav-list">
   <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="TurekHron/cfd1.html">CFD1 · Steady wake</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="TurekHron/cfd2.html">CFD2 · Mesh sensitivity</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="TurekHron/cfd3.html">CFD3 · From rest to shedding</a>
+  </li>
+  <li class="nav-item" data-depth="4">
     <a class="nav-link" href="flow_past_cylinder/index.html">Compare the inputs</a>
   </li>
 </ul>
@@ -889,10 +898,10 @@ MathJax.Hub.Config({
     <a class="nav-link" href="../maxwell/Inductor/index.html">Inductor Benchmark</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../maxwell/Torus/index.html">Torus Benchmark</a>
+    <a class="nav-link" href="../maxwell/Tws/index.html">Team Workshop 13 Benchmark</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../maxwell/Tws/index.html">Team Workshop 13 Benchmark</a>
+    <a class="nav-link" href="../maxwell/Torus/index.html">Torus Benchmark</a>
   </li>
 </ul>
   </li>
@@ -951,10 +960,10 @@ MathJax.Hub.Config({
     <a class="nav-link" href="../hdg/case-catalog.html">HDG examples</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../hdg/hdg_coupledpoisson.html">HDG Coupled Poisson Command Reference</a>
+    <a class="nav-link" href="../hdg/hdg_elasticity.html">HDG Elasticity Command Reference</a>
   </li>
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../hdg/hdg_elasticity.html">HDG Elasticity Command Reference</a>
+    <a class="nav-link" href="../hdg/hdg_coupledpoisson.html">HDG Coupled Poisson Command Reference</a>
   </li>
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../hdg/hdg_poisson.html">HDG Poisson Command Reference</a>
@@ -1133,7 +1142,7 @@ For a worked example with an exact solution, follow the <a href="pipestokes/inde
 </div>
 </div>
 <div class="sect1">
-<h2 id="release-case"><a class="anchor" href="#release-case"></a>1. Turek–Hron CFD1</h2>
+<h2 id="release-case"><a class="anchor" href="#release-case"></a>1. Turek–Hron flow benchmarks</h2>
 <div class="sectionbody">
 <div class="imageblock">
 <div class="content">
@@ -1212,7 +1221,8 @@ A memory request records the reservation. Peak memory was unavailable.</p>
 </div>
 </div>
 <div class="paragraph">
-<p>The reference job took 7 s with a 4 GiB memory request.</p>
+<p>The reference job took 7 s with a 4 GiB memory request.
+Inspect the <a href="TurekHron/cfd1.html#fields" class="xref page">CFD1 wake and pressure</a> or compare the <a href="TurekHron/cfd2.html#model" class="xref page">adapted CFD2 inputs</a> at Re = 100.</p>
 </div>
 <div class="paragraph">
 <p>Read <code>fluid.measures/values.csv</code> to compare drag and lift on <code>wall2</code>.
@@ -1273,14 +1283,35 @@ This is a pressure difference across the obstacle. A channel pressure loss would
 </div>
 </div>
 <div class="sect2">
-<h3 id="fluid-cfd3-start"><a class="anchor" href="#fluid-cfd3-start"></a>1.2. Inspect start-up and mesh adaptation</h3>
+<h3 id="fluid-cfd2"><a class="anchor" href="#fluid-cfd2"></a>1.2. Compare two steady meshes</h3>
+<div class="paragraph">
+<p>The <a href="TurekHron/cfd2.html#model" class="xref page">CFD2 configuration</a> raises <code>Parameters.ubar</code> from 0.20 to 1.0 m/s and adds a second <code>json.filename</code> pointing to <code>cfd3_meshadapt.json</code>.
+Its <code>after_import</code> event adapts the grid before Newton iteration.
+Keep the material and boundary conditions fixed. Reduce <code>Parameters.hfar</code> in the metric from 0.030 to 0.020 m to reduce the target sizes at the walls and in the wake.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid turek-cfd2
+fpp run fluid turek-cfd2-fine</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>At <a href="TurekHron/cfd2.html#fields" class="xref page">each resolution</a>, check the <code>wall2</code> forces in <code>fluid.measures/values.csv</code>.
+The lift changes by about 1% even though the residuals of both steady solves are below \(10^{-12}\).
+Compare the <a href="TurekHron/cfd2.html#run" class="xref page">wake profiles</a> to see whether the same change appears in the velocity field.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="fluid-cfd3-start"><a class="anchor" href="#fluid-cfd3-start"></a>1.3. Inspect start-up and mesh adaptation</h3>
 <div class="listingblock wrap">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid cfd3-start</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The reference job took 60 s with a 4 GiB memory request.</p>
+<p>The reference job took 60 s with a 4 GiB memory request.
+Use the <a href="TurekHron/cfd3.html#fields" class="xref page">CFD3 time slider</a> to match each field with its force and probe readings.
+Select <strong>Inlet ramp</strong> to reproduce the measurements in this section.</p>
 </div>
 <div class="paragraph">
 <p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3.cfg">CFD3 configuration</a> loads the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3.json">flow model</a> and the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3_meshadapt.json">mesh adaptation file</a> in that order.
@@ -1382,6 +1413,26 @@ The ZIP contains all 11 samples in <code>fluid.measures/values.csv</code> and th
 </div>
 <div class="paragraph">
 <p>Open <code>fluid.exports/Export.case</code> from the ZIP or find it under <code>./feelppdb/toolboxes/fluid/TurekHron/cfd3/P2P1G1/np_1/</code> after a default run.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="fluid-cfd3-cycles"><a class="anchor" href="#fluid-cfd3-cycles"></a>1.4. Measure periodic loads</h3>
+<div class="paragraph">
+<p>The <a href="../fpp-studies.html#_cfd" class="xref page">external catalog</a> also provides two runs with <code>ts.time-final=10</code>.
+They use separate output directories and the same adapted mesh. Only <code>ts.time-step</code> changes in the solver settings.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid turek-cfd3
+fpp run fluid turek-cfd3-dt005</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Count the initial state at rest. The 0.010 s run records 1,001 samples through 10.000 s.
+The 0.005 s run records 2,000 samples through 9.995 s. Check the <a href="TurekHron/cfd3.html#run" class="xref page">last recorded time</a> before comparing the two series.
+In each <code>fluid.measures/values.csv</code>, negate <code>lift_wall2</code> and <code>drag_wall2</code> to obtain the obstacle loads before measuring the cycles.
+Identify successive rising zeros of lift. Compare the lengths and extrema of several complete cycles before using the <a href="TurekHron/cfd3.html#periodic" class="xref page">periodic reference</a>.
+The <a href="TurekHron/cfd3.html#analysis" class="xref page">analysis script</a> uses all measurements even when you keep only a short window of fields for viewing.</p>
 </div>
 </div>
 </div>
@@ -2215,20 +2266,21 @@ Inspect distance and mesh together before comparing forces across a remeshing ev
 <div class="paragraph">
 <p>Check the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fluid/fluidmechanics.hpp#L2443-L2454">measurement and export calls</a> separately.
 <code>exporter.freq</code> controls the cadence of saved fields. Read the actual times in <code>values.csv</code> and the EnSight time set before deciding which samples can be compared.
-The <a href="#fluid-cfd3-start">CFD3 start-up</a> contains 11 scalar observations and one stored field. Only the scalar history supports time statistics here.</p>
+The <a href="#fluid-cfd3-start">CFD3 start-up archive</a> retains 11 measurement rows and the final EnSight state.
+The <a href="TurekHron/cfd3.html#fields" class="xref page">interactive series</a> pairs each row with its original velocity and pressure fields.</p>
 </div>
 <div class="paragraph">
 <p>Download <a href="_attachments/TurekHron/cfd3-start.csv" class="xref attachment">cfd3-start.csv</a> and <a href="_attachments/TurekHron/flow_history.py" class="xref attachment">flow_history.py</a>.
 Run <code>python3 flow_history.py cfd3-start.csv</code> to check the start-up interval, form \(p_B-p_A\) at each timestamp and compute the <a href="theory.html#flow-time-statistics" class="xref page">time integrals and means</a>.
 The pressure signal has a mean of 69.88071 Pa over the first 0.10 s. Reversing the signed fluid drag gives a downstream impulse on the obstacle of 0.38006 N·s/m.
-Use the <a href="stokes_boundary_layer/index.html" class="xref page">oscillating plate</a> to study amplitude and lag over complete cycles.</p>
+For oscillations, compare the <a href="TurekHron/cfd3.html#periodic" class="xref page">lift periods and force extrema</a> or measure amplitude and lag against the prescribed motion of an <a href="stokes_boundary_layer/index.html" class="xref page">oscillating plate</a>.</p>
 </div>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_run_simulation"><a class="anchor" href="#_run_simulation"></a>2.7. Run and check the case</h3>
 <div class="paragraph">
-<p>Use the <a href="#release-case">CFD1 and CFD3 commands</a> for the archived inputs.
+<p>Use the <a href="#release-case">Turek–Hron commands</a> for the archived inputs.
 For a local variation, copy the complete CFG, JSON files and geometry into a new directory.
 Keep the relative paths together and use the <a href="fluid.html" class="xref page">Fluid command reference</a> to select that CFG.
 Record all overrides, the mesh size, the number of ranks and the final time with your measurements.

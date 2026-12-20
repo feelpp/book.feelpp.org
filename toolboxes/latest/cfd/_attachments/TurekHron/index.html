@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flow around a cylinder and rigid bar</title>
+  <link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1 id="case">Cylinder and bar</h1>
+      <select id="series" aria-label="Select a mesh or time series"></select>
+    </header>
+    <p id="status" role="status">Loading the saved fields…</p>
+    <noscript>Use the field plots and measurement tables on the study page without JavaScript.</noscript>
+    <section id="display" hidden>
+      <div class="controls">
+        <select id="field" aria-label="Flow field">
+          <option>Speed</option>
+          <option>Horizontal velocity</option>
+          <option>Vorticity</option>
+          <option>Pressure</option>
+        </select>
+        <label><input id="mesh" type="checkbox"> Mesh</label>
+        <button id="extent" type="button" aria-pressed="false">Full channel</button>
+        <button id="reset" type="button">Reset view</button>
+      </div>
+      <div id="view" role="img"></div>
+      <div class="legend">
+        <div id="gradient"></div>
+        <div class="scale"><span id="min"></span><strong id="units"></strong><span id="max"></span></div>
+      </div>
+      <div id="timeline" hidden>
+        <div class="times">
+          <button type="button" id="play">Play</button>
+          <input id="step" type="range" min="0" step="1" aria-label="Saved time">
+          <output id="time" for="step"></output>
+        </div>
+      </div>
+      <dl>
+        <div><dt>Drag</dt><dd id="drag"></dd></div>
+        <div><dt>Lift</dt><dd id="lift"></dd></div>
+        <div><dt>Pressure B − A</dt><dd id="dp"></dd></div>
+      </dl>
+      <footer><span id="resolution"></span><span id="state"></span><a id="download" download>Field data ↓</a></footer>
+    </section>
+  </main>
+  <script type="module">
+    import('./viewer.js').then(m => m.start()).catch(() => {
+      document.querySelector('#display').hidden = true
+      document.querySelector('#status').textContent =
+        'The interactive fields could not load. Check WebGL and the data connection, or use the figures and CSV on the study page.'
+    })
+  </script>
+</body>
+</html>
