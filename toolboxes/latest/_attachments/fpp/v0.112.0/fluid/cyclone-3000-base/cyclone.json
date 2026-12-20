@@ -1,0 +1,116 @@
+{
+  "Name": "Water in a cyclone",
+  "ShortName": "cyclone",
+  "Models": {
+    "fluid": {
+      "setup": {
+        "equation": "Navier-Stokes"
+      }
+    }
+  },
+  "Meshes": {
+    "fluid": {
+      "Import": {
+        "filename": "$cfgdir/cyclone.geo",
+        "hsize": 0.0015
+      }
+    }
+  },
+  "Parameters": {
+    "Q": 9.769539078156315e-06,
+    "chi": "t<0.004:t",
+    "a": "(x-0.0029)/0.0021:x",
+    "b": "(z-0.1296)/0.0044:z",
+    "areaProfile": 2.3738390639395185e-07
+  },
+  "Materials": {
+    "internal_volume": {
+      "rho": 998,
+      "mu": 0.001
+    }
+  },
+  "BoundaryConditions": {
+    "fluid": {
+      "velocity": {
+        "wall": {
+          "expr": "{0,0,0}"
+        },
+        "inlet": {
+          "expr": "{0,Q*(1-chi*(1+cos(250*pi*t))/2)*a*(1-a)*b*(1-b)/areaProfile,0}:Q:chi:t:a:b:areaProfile"
+        }
+      },
+      "normal_stress": {
+        "gas_outlet": {
+          "expr": "0"
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "fluid": {
+      "Exports": {
+        "fields": [
+          "velocity",
+          "pressure"
+        ]
+      },
+      "Measures": {
+        "FlowRate": {
+          "inlet": {
+            "markers": "inlet",
+            "direction": "exterior_normal"
+          },
+          "gas_outlet": {
+            "markers": "gas_outlet",
+            "direction": "exterior_normal"
+          },
+          "wall": {
+            "markers": "wall",
+            "direction": "exterior_normal"
+          }
+        },
+        "Statistics": {
+          "p_inlet": {
+            "type": "mean",
+            "field": "pressure",
+            "markers": "inlet"
+          },
+          "p_gas_outlet": {
+            "type": "mean",
+            "field": "pressure",
+            "markers": "gas_outlet"
+          }
+        },
+        "Points": {
+          "barrel": {
+            "coord": "{0.0035,0,0.129}",
+            "fields": [
+              "velocity",
+              "pressure"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "InitialConditions": {
+    "fluid": {
+      "velocity": {
+        "Expression": {
+          "rest": {
+            "markers": "internal_volume",
+            "expr": "{0,0,0}"
+          }
+        }
+      },
+      "pressure": {
+        "Expression": {
+          "rest": {
+            "markers": "internal_volume",
+            "expr": "0"
+          }
+        }
+      }
+    }
+  }
+}

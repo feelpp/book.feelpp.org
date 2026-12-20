@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Water in a cyclone · Flow explorer</title>
+    <link rel="stylesheet" href="screen.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="top"><strong>Inlet Reynolds number</strong><span id="state"></span></div>
+        <div id="steps" role="group" aria-label="Inlet Reynolds number"></div>
+        <div class="row">
+          <select id="run" aria-label="Study and mesh"></select>
+          <span id="mesh"></span>
+        </div>
+      </header>
+      <section class="layout">
+        <div id="picture">
+          <div
+            id="view"
+            aria-label="Interactive cyclone pressure and velocity. Drag to rotate and scroll to zoom."
+          ></div>
+          <div class="tools">
+            <button id="reset">Reset</button><button id="side">Side</button
+            ><button id="top">Top</button><button id="full">Full height</button>
+          </div>
+          <div class="key">
+            <strong id="quantity">Pressure (Pa)</strong>
+            <div id="palette"></div>
+            <div class="row"><span id="min"></span><span id="max"></span></div>
+          </div>
+          <p id="status" role="status">Reading the first field…</p>
+        </div>
+        <aside>
+          <label for="plane">Pressure slices</label>
+          <select id="plane">
+            <option value="all">All three planes</option>
+            <option value="132">Inlet · 132 mm</option>
+            <option value="128">Below tube · 128 mm</option>
+            <option value="124">Barrel · 124 mm</option>
+            <option value="shell">Outer surface</option>
+            <option value="none">Off</option>
+          </select>
+          <label class="light" for="alpha">Opacity <output id="alphaVal"></output></label>
+          <input type="range" min="0" max="100" step="5" value="65" id="alpha" />
+          <label
+            ><input type="checkbox" checked id="iso" /><i class="iso"></i>Speed isosurface</label
+          >
+          <label for="threshold" class="light"
+            >Speed / U <output id="thresholdVal"></output
+          ></label>
+          <input id="threshold" type="range" min="0.05" max="2" step="0.05" value="0.4" />
+          <label class="light" for="opacity">Opacity <output id="opacityVal"></output></label>
+          <input type="range" min="0" max="100" step="5" value="30" id="opacity" />
+          <label
+            ><input type="checkbox" id="stream" checked /><i class="lines"></i>Streamlines</label
+          >
+          <label><input type="checkbox" id="edges" />Mesh on slices</label>
+          <label><input type="checkbox" id="rescale" />Fit pressure to frame</label>
+          <label><input type="checkbox" id="skin" checked />Vessel outline</label>
+          <small id="notice"></small>
+        </aside>
+      </section>
+      <div class="data">
+        <div><small>Target mean U</small><strong id="speed"></strong></div>
+        <div><small>Pressure Δp</small><strong id="delta"></strong></div>
+        <div><small>Ring mean uθ</small><strong id="swirl"></strong></div>
+      </div>
+      <footer>
+        <div id="clock" hidden>
+          <div class="row">
+            <button id="play">Play</button
+            ><input id="time" type="range" aria-label="Recorded time" min="0" step="1" /><output
+              id="instant"
+            ></output>
+          </div>
+          <svg
+            id="chart"
+            viewBox="0 0 640 64"
+            role="img"
+            aria-label="Pressure difference in pascals over recorded time"
+          ></svg>
+        </div>
+        <p id="caption"></p>
+        <a href="compare.html" target="_blank" rel="noopener">Compare two scenes</a> ·
+        <a href="comparison.csv">Measurements (CSV)</a> ·
+        <a id="download" download>Fields (ZIP)</a> · <a id="source" download>Replay (ZIP)</a> ·
+        <a id="recipe" download>Recipe (JSON)</a>
+      </footer>
+    </main>
+    <script type="module" src="viewer.js"></script>
+  </body>
+</html>
