@@ -1,14 +1,14 @@
-#! /bin/sh
+#!/usr/bin/env bash
+set -euo pipefail
 
-dir=${1:-.}
-ref=$(node -p "require('./scripts/containers/manuals').sourceRef()") || exit 1
-for i in $(find $dir -name "*.adoc" | grep pages ); do
-    if grep "^:page-jupyter:" $i 1> /dev/null; then
-        echo -n "Generating Jupyter Notebook for $i... "
-        ipynb=$(echo $i | sed 's/.*\/pages\///' )
-        dir=$(dirname $ipynb)
-        mkdir -p jupyter/$dir
-        asciidoctor -r asciidoctor-jupyter -b jupyter -a "feelpp-git-tag=$ref" $i -o jupyter/$dir/$(basename $ipynb .adoc).ipynb
-        echo "jupyter/$dir/$(basename $ipynb .adoc).ipynb created"
-    fi;
+pages=${1:?expected a module directory}/pages
+output=${2:?expected a collector output directory}
+ref=$(node -p "require('./scripts/containers/manuals').sourceRef()")
+mkdir -p "$output"
+find "$pages" -type f -name '*.adoc' -print0 | while IFS= read -r -d '' page; do
+    grep -q '^:page-jupyter:' "$page" || continue
+    relative=${page#"$pages/"}
+    notebook="$output/${relative%.adoc}.ipynb"
+    mkdir -p "$(dirname "$notebook")"
+    asciidoctor -r asciidoctor-jupyter -b jupyter -a "feelpp-git-tag=$ref" "$page" -o "$notebook"
 done

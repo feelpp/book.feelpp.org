@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
+import { checkNotebooks } from './check-notebooks.mjs'
 import { commands } from './toolbox-commands.js'
 import { sourceRef } from './containers/manuals.js'
 
@@ -164,4 +165,5 @@ for (const [page, root] of [['home/index.html', '..'], ['user/latest/cpp/laplaci
   assert(html.includes(`data-site-root-path="${root}"`), `Incorrect search base on ${page}`)
   assert.match(html, /id="search-query"/, `Missing search box on ${page}`)
 }
+checkNotebooks(site)
 console.log(`Verified Pagefind search for ${english.page_count} pages`)
