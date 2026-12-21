@@ -45,6 +45,29 @@ const indexed = url => {
   return page.content
 }
 
+// Keep the first simulation and the shared field views reachable in both books.
+const startPage = read('/user/latest/install/start.html')
+for (const path of [
+  'csm/cantilever',
+  'csm/NAFEMS-le10',
+  'csm/pendulum2D',
+  'csm/pendulum3D',
+  'electric/quarterturn',
+  'heat/thermo2d',
+  'thermoelectric/joule-heating',
+  'heatfluid/naturalconvection',
+]) {
+  const url = '/toolboxes/latest/' + path + '/index.html'
+  assert(startPage.includes('../../..' + url), 'Missing first simulation link to ' + path)
+  assert(indexed(url).length, 'Empty field study in Pagefind: ' + path)
+  const html = read(url)
+  const trail = html.match(/<nav class="breadcrumbs"[^>]*>([\s\S]*?)<\/nav>/)?.[1]
+  assert.match(trail, /href="\.\.\/index\.html">[^<]+<\/a><\/li>\s*<li>Field studies<\/li>/,
+    'Missing gallery breadcrumb on ' + path)
+  assert.equal(html.match(/class="xref attachment study-view"/g)?.length, path === 'csm/cantilever' ? 2 : 1,
+    'Missing or duplicate viewer link on ' + path)
+}
+
 const study = '/toolboxes/latest/cfpdes/cahn-hilliard/index.html'
 const studyHtml = read(study)
 
