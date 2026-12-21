@@ -29,6 +29,7 @@ class SceneLinks(HTMLParser):
     def __init__(self, page: str) -> None:
         super().__init__()
         self.scenes: list[str] = []
+        self.studies: list[str] = []
         self.downloads: list[str] = []
         self.feed(page)
 
@@ -36,7 +37,10 @@ class SceneLinks(HTMLParser):
         if tag != "a":
             return
         link = dict(attrs)
-        if "vtk-scene" in link.get("class", "").split():
+        classes = link.get("class", "").split()
+        if "study-view" in classes:
+            self.studies.append(link["href"])
+        elif "vtk-scene" in classes:
             self.scenes.append(link["href"])
         elif "href" in link:
             self.downloads.append(link["href"])
@@ -105,7 +109,9 @@ class Scenes(unittest.TestCase):
         guide = START.read_text()
         self.assertIn(f"/archive/{self.manifest['launcher']}.zip#subdirectory=ops/cli", guide)
         beam = self.results["solid-cantilever"]
-        self.assertEqual(SceneLinks(guide).scenes, [check.download_url(beam, "scene")])
+        start = SceneLinks(guide)
+        self.assertEqual(start.studies, ["../../../toolboxes/latest/csm/_attachments/cantilever/solid-cantilever.json"])
+        self.assertIn(check.download_url(beam, "scene"), start.downloads)
         for key, record in self.results.items():
             with self.subTest(key=key):
                 module = record["folder"].split("/")[0]
@@ -121,3 +127,47 @@ class Scenes(unittest.TestCase):
                 if "time" in self.views[key]:
                     self.assertIn(f"{key}.svg", body)
                     self.assertIn("Time mean", body)
+
+    @unittest.skipUnless(START.is_file(), "Build the Antora site first")
+    def test_study_indexes(self) -> None:
+        """Check field identities across the installation guide, Toolbox and result catalog."""
+        studies = {
+            "csm/cantilever": ["cantilever-2d", "solid-cantilever"],
+            "csm/NAFEMS-le10": ["solid-le10"],
+            "csm/pendulum2D": ["solid-pendulum-2d"],
+            "csm/pendulum3D": ["solid-pendulum-3d-start"],
+            "electric/quarterturn": ["electric-quarter-turn"],
+            "heat/thermo2d": ["heat-thermo2d"],
+            "thermoelectric/joule-heating": ["thermoelectric-test"],
+            "heatfluid/naturalconvection": ["heatfluid-cavity"],
+        }
+        guide = SceneLinks(START.read_text())
+        checked = set()
+        for path, keys in studies.items():
+            with self.subTest(path=path):
+                target = f"../../../toolboxes/latest/{path}/index.html"
+                anchor = "#solid-3d" if path == "csm/cantilever" else ""
+                self.assertIn(target + anchor, guide.downloads)
+                page = START.parent / target
+                document = page.read_text()
+                if anchor:
+                    self.assertIn(f'id="{anchor[1:]}"', document)
+                slug = path.split("/")[1]
+                links = SceneLinks(document)
+                self.assertCountEqual(links.studies, [f"../_attachments/{slug}/{key}.json" for key in keys])
+                for href in links.studies:
+                    index = page.parent / href
+                    record = json.loads(index.read_bytes())[index.stem]
+                    self.assertEqual(record["scene"]["format"], "surface-1")
+                    if "samples" in record:
+                        table = record["samples"]
+                        data = (index.parent / table["href"]).read_bytes()
+                        self.assertEqual(hashlib.sha256(data).hexdigest(), table["sha256"])
+                    if index.stem in self.results:
+                        registered = self.results[index.stem]
+                        for asset in ("scene", "archive"):
+                            self.assertEqual(record[asset]["file_id"], registered[asset + "_id"])
+                            self.assertEqual(record[asset]["sha256"], registered[asset + "_sha256"])
+                        checked.add(index.stem)
+        self.assertEqual(checked, {"solid-cantilever", "electric-quarter-turn", "heat-thermo2d",
+                                   "thermoelectric-test", "heatfluid-cavity"})
