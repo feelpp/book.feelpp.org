@@ -35,6 +35,8 @@ class Reference(unittest.TestCase):
             png.parent.mkdir(parents=True)
             script.write_bytes(cantilever.SCRIPT.read_bytes())
             recipe.write_bytes(cantilever.RECIPE.read_bytes())
+            for source in (cantilever.VIEW, cantilever.LOCK):
+                (script.parent / source.name).write_bytes(source.read_bytes())
             png.write_bytes(self.png.read_bytes())
             command = [sys.executable, "-IS", str(script), "--check"]
             subprocess.run(command, check=True, capture_output=True)
@@ -42,6 +44,7 @@ class Reference(unittest.TestCase):
             for path, data in (
                 (script, script.read_bytes() + b"\n"),
                 (png, b"damaged"),
+                (script.parent / cantilever.VIEW.name, b"{}"),
                 (recipe, json.dumps(changed).encode()),
             ):
                 with self.subTest(path=path.name):
@@ -58,7 +61,7 @@ class Reference(unittest.TestCase):
             archive = Path(name) / "wrong.zip"
             archive.write_bytes(b"wrong dataset")
             with self.assertRaisesRegex(ValueError, "SHA-256"):
-                cantilever.read_case(archive, Path(name), self.recipe)
+                cantilever.reproduce(archive, self.recipe, Path(name) / "beam.png")
 
     def test_published_guide(self) -> None:
         """Check the figure, quantities and public ZIP link in the built book."""

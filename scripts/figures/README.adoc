@@ -17,28 +17,33 @@ python3 -m unittest discover -s scripts/figures
 ----
 
 The first command also works before the build.
-It checks the SHA-256 fingerprints of the recipe, renderer and PNG.
+It checks the SHA-256 fingerprints of the archived recipe, the local view settings, the wrapper and the PNG.
 The tests compare the published image, download link and values on the first simulation page with the recipe.
 Other components can use `image::user:install:solid/cantilever.png[]` when they discuss the same case and edition.
 
 == Reproduce the figure
 
-Run the following command at the book root.
-It downloads the public ZIP by file ID and verifies its SHA-256 before opening the export.
-Only this refresh requires Python 3.12 and the packages listed in the renderer.
-The first run of `uv` can download Python and the wheels.
+The optional reproduction command uses the `feelpp.results.beam` module.
+The Antora build and the offline checks run without that package.
+The scientific recipe `cantilever.json` matches the file on Girder.
+Its renderer fingerprint describes the original export.
+The local `cantilever-view.json` defines the current labels, units and colour limits.
+The separate `cantilever.lock.json` protects the four versioned files.
+
+Set `RESULTS_WHEEL` to a local wheel with the beam renderer.
+From the book root, create a separate environment with the plotting versions used for the published image.
 
 [source,bash]
 ----
-uv run --python 3.12 scripts/figures/cantilever.py --girder
+uv venv --python 3.12 .venv-figures
+uv pip install --python .venv-figures/bin/python "$RESULTS_WHEEL" numpy==2.2.6 matplotlib==3.10.3 pillow==13.0.0
+PYTHON=.venv-figures/bin/python
+"$PYTHON" -I scripts/figures/cantilever.py --archive cantilever-solid-3d-p1.zip
 ----
 
-To use a local copy of the ZIP instead, run the following command.
-
-[source,bash]
-----
-uv run --python 3.12 scripts/figures/cantilever.py --archive cantilever-solid-3d-p1.zip
-----
+To fetch the ZIP by its public file ID, replace `--archive cantilever-solid-3d-p1.zip` with `--girder`.
+Both commands verify the ZIP before reading it and restore the local PNG only if its digest
+matches the reviewed figure. They leave the archived recipe and the public files on Girder unchanged.
 
 The archive contains `inputs/` and a single-rank EnSight Gold export.
 Extract it and open `solid.exports/Export.case` in ParaView for an independent inspection.
