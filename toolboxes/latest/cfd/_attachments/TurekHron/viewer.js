@@ -3,7 +3,7 @@
 import {
   vtkActor, vtkMapper, vtkColorTransferFunction, vtkGenericRenderWindow,
   vtkDataArray, vtkPolyData, unzipSync, strFromU8,
-} from '../../../cfpdes/_attachments/populations/vtk-modules.js'
+} from '../../../../../_/js/vtk-scene.js'
 import { curl } from './vorticity.js'
 
 const $ = (id) => document.getElementById(id)

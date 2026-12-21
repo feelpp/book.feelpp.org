@@ -33,7 +33,7 @@ async function data() {
 async function scene(fallback) {
   if (!document.createElement('canvas').getContext('webgl2')) throw new Error('WebGL unavailable')
   const { vtkPolyData, vtkActor, vtkMapper, vtkGenericRenderWindow } =
-    await import('../../../cfpdes/_attachments/populations/vtk-modules.js')
+    await import('../../../../../_/js/vtk-scene.js')
   const view = $('view')
   view.hidden = false
   const win = vtkGenericRenderWindow.newInstance({

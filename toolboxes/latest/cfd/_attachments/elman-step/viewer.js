@@ -9,7 +9,7 @@ import {
   vtkPolyData,
   unzipSync,
   strFromU8,
-} from '../../../cfpdes/_attachments/populations/vtk-modules.js'
+} from '../../../../../_/js/vtk-scene.js'
 
 const $ = (id) => document.getElementById(id)
 const fmt = (v, places = 3) =>
