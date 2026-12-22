@@ -1,0 +1,98 @@
+{
+  "Name": "Taylor–Green transport at Pe = 10 in 3D",
+  "ShortName": "taylor-3d-pe10",
+  "Models": {
+    "cfpdes": {
+      "equations": [
+        "tracer"
+      ]
+    },
+    "tracer": {
+      "setup": {
+        "unknown": {
+          "basis": "Pch1",
+          "name": "concentration",
+          "symbol": "u"
+        },
+        "coefficients": {
+          "d": "1",
+          "c": "1/Pe:Pe",
+          "beta": "{sin(pi*x)*cos(pi*y)*cos(pi*z),-0.5*cos(pi*x)*sin(pi*y)*cos(pi*z),-0.5*cos(pi*x)*cos(pi*y)*sin(pi*z)}:x:y:z",
+          "f": "0"
+        }
+      }
+    }
+  },
+  "Parameters": {
+    "Pe": 10
+  },
+  "Meshes": {
+    "cfpdes": {
+      "Import": {
+        "filename": "$cfgdir/cube.geo",
+        "hsize": 0.08333333333333333
+      }
+    }
+  },
+  "Materials": {
+    "fluid": {
+      "markers": "Omega"
+    }
+  },
+  "BoundaryConditions": {
+    "tracer": {
+      "Dirichlet": {
+        "sink": {
+          "markers": "Gamma_D",
+          "expr": "0"
+        }
+      },
+      "Neumann": {
+        "insulated": {
+          "markers": "Gamma_N",
+          "expr": "0"
+        }
+      }
+    }
+  },
+  "InitialConditions": {
+    "tracer": {
+      "concentration": {
+        "Expression": {
+          "pulses": {
+            "markers": "Omega",
+            "expr": "((1-2.5*sqrt((x+0.6)^2+(y+0.6)^2+(z+0.6)^2))>0)*(1-2.5*sqrt((x+0.6)^2+(y+0.6)^2+(z+0.6)^2))^3*(3*(2.5*sqrt((x+0.6)^2+(y+0.6)^2+(z+0.6)^2))+1)+((1-2.5*sqrt((x)^2+(y)^2+(z)^2))>0)*(1-2.5*sqrt((x)^2+(y)^2+(z)^2))^3*(3*(2.5*sqrt((x)^2+(y)^2+(z)^2))+1)+((1-2.5*sqrt((x-0.6)^2+(y-0.6)^2+(z-0.6)^2))>0)*(1-2.5*sqrt((x-0.6)^2+(y-0.6)^2+(z-0.6)^2))^3*(3*(2.5*sqrt((x-0.6)^2+(y-0.6)^2+(z-0.6)^2))+1):x:y:z"
+          }
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "cfpdes": {
+      "Exports": {
+        "fields": [
+          "tracer.concentration"
+        ]
+      },
+      "Measures": {
+        "Statistics": {
+          "mass": {
+            "type": "integrate",
+            "expr": "tracer_u:tracer_u",
+            "markers": "Omega"
+          },
+          "squared": {
+            "type": "integrate",
+            "expr": "tracer_u^2:tracer_u",
+            "markers": "Omega"
+          },
+          "outflux": {
+            "type": "integrate",
+            "expr": "-tracer_dn_u/Pe:tracer_dn_u:Pe",
+            "markers": "Gamma_D"
+          }
+        }
+      }
+    }
+  }
+}

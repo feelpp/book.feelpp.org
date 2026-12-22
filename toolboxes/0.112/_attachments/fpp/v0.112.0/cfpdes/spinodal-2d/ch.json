@@ -1,0 +1,89 @@
+{
+  "Name": "Cahn–Hilliard spinodal decomposition in 2D",
+  "ShortName": "spinodal-2d",
+  "Models": {
+    "cfpdes": {
+      "equations": [
+        "equation1",
+        "equation2"
+      ]
+    },
+    "equation1": {
+      "setup": {
+        "unknown": {
+          "basis": "Pch1",
+          "name": "c",
+          "symbol": "c"
+        },
+        "coefficients": {
+          "d": "1",
+          "gamma": "{-M*equation2_grad_mu_0,-M*equation2_grad_mu_1}:equation2_grad_mu_0:equation2_grad_mu_1:M"
+        }
+      }
+    },
+    "equation2": {
+      "setup": {
+        "unknown": {
+          "basis": "Pch1",
+          "name": "mu",
+          "symbol": "mu"
+        },
+        "coefficients": {
+          "gamma": "{lambda*equation1_grad_c_0,lambda*equation1_grad_c_1}:equation1_grad_c_0:equation1_grad_c_1:lambda",
+          "a": "1",
+          "f": "2*A*equation1_c*(1-equation1_c)*(1-2*equation1_c):A:equation1_c"
+        }
+      }
+    }
+  },
+  "Parameters": {
+    "M": 1,
+    "lambda": 0.01,
+    "A": 100
+  },
+  "Meshes": {
+    "cfpdes": {
+      "Import": {
+        "filename": "$cfgdir/square.geo",
+        "hsize": 0.01
+      }
+    }
+  },
+  "Materials": {
+    "mixture": {
+      "markers": "Omega"
+    }
+  },
+  "BoundaryConditions": {},
+  "InitialConditions": {
+    "equation1": {
+      "c": {
+        "Expression": {
+          "seed": {
+            "markers": "Omega",
+            "expr": "0.5+0.001*(cos(4*pi*x)*cos(22*pi*y)-cos(22*pi*x)*cos(6*pi*y)-cos(12*pi*x)*cos(19*pi*y)+cos(17*pi*x)*cos(14*pi*y)-cos(19*pi*x)*cos(10*pi*y)+cos(8*pi*x)*cos(21*pi*y)+cos(14*pi*x)*cos(16*pi*y)-cos(21*pi*x)*cos(3*pi*y)+cos(3*pi*x)*cos(19*pi*y)-cos(17*pi*x)*cos(17*pi*y)):x:y"
+          }
+        }
+      }
+    },
+    "equation2": {
+      "mu": {
+        "Expression": {
+          "initial": {
+            "markers": "Omega",
+            "expr": "0"
+          }
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "cfpdes": {
+      "Exports": {
+        "fields": [
+          "all"
+        ]
+      }
+    }
+  }
+}

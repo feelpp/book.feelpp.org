@@ -1,0 +1,251 @@
+{
+  "Name": "ISO 10211:2007 Thermal bridges in building construction : Case 2",
+  "ShortName": "ThermalBridges : Case 2",
+  "Parameters": {
+    "h_top": "1.0/0.06",
+    "h_bottom": "1.0/0.11",
+    "T0_top": 0,
+    "T0_bottom": 20,
+    "k_concrete": 1.15,
+    "k_wood": 0.12,
+    "k_insulation": 0.029,
+    "k_alu": 230
+  },
+  "Meshes": {
+    "heat": {
+      "Import": {
+        "filename": "$cfgdir/case2.geo",
+        "hsize": 0.001
+      }
+    }
+  },
+  "Materials": {
+    "Concrete": {
+      "markers": "mat1",
+      "k": "k_concrete:k_concrete",
+      "Cp": "880",
+      "rho": "2300"
+    },
+    "Wood": {
+      "markers": "mat2",
+      "k": "k_wood:k_wood",
+      "Cp": "2500",
+      "rho": "500"
+    },
+    "Insulation": {
+      "markers": "mat3",
+      "k": "k_insulation:k_insulation",
+      "Cp": "1000",
+      "rho": "150"
+    },
+    "Aluminium": {
+      "markers": "mat4",
+      "k": "k_alu:k_alu",
+      "Cp": "900",
+      "rho": "2700"
+    }
+  },
+  "BoundaryConditions": {
+    "heat": {
+      "convective_heat_flux": {
+        "top": {
+          "h": "h_top:h_top",
+          "Text": "T0_top:T0_top"
+        },
+        "bottom": {
+          "h": "h_bottom:h_bottom",
+          "Text": "T0_bottom:T0_bottom"
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "heat": {
+      "Exports": {
+        "fields": [
+          "temperature",
+          "pid"
+        ]
+      },
+      "Save": {
+        "Fields": {
+          "names": [
+            "temperature"
+          ]
+        }
+      },
+      "Measures": {
+        "Normal-Heat-Flux": {
+          "bottom": {
+            "markers": "bottom",
+            "direction": "inward"
+          },
+          "top": {
+            "markers": "top",
+            "direction": "inward"
+          }
+        },
+        "Statistics": {
+          "Check_Heat-Flux_top": {
+            "type": "integrate",
+            "expr": "-materials_Concrete_k*heat_dn_T - h_top*(heat_T-T0_top):materials_Concrete_k:heat_dn_T:heat_T:h_top:T0_top",
+            "markers": "top"
+          },
+          "Check_Heat-Flux_bottom": {
+            "type": "integrate",
+            "expr": "-materials_Aluminium_k*heat_dn_T - h_bottom*(heat_T-T0_bottom):materials_Aluminium_k:heat_dn_T:heat_T:h_bottom:T0_bottom",
+            "markers": "bottom"
+          },
+          "CheckGeneric_Heat-Flux_%1_1%": {
+            "type": "integrate",
+            "expr": "-materials_%1_2%_k*heat_dn_T - h_%1_1%*(heat_T-T0_%1_1%):materials_%1_2%_k:heat_dn_T:heat_T:h_%1_1%:T0_%1_1%",
+            "markers": "%1_1%",
+            "index1": [
+              [
+                "top",
+                "Concrete"
+              ],
+              [
+                "bottom",
+                "Aluminium"
+              ]
+            ]
+          },
+          "Inward-Heat-Flux_bottom": {
+            "type": "integrate",
+            "expr": "-h_bottom*(heat_T-T0_bottom):heat_T:h_bottom:T0_bottom",
+            "markers": "bottom"
+          },
+          "Inward-Heat-Flux_V2_bottom": {
+            "type": "integrate",
+            "expr": "-heat_nflux:heat_nflux",
+            "markers": "bottom"
+          },
+          "film_top": {
+            "type": "integrate",
+            "expr": "h_top*(T0_top-heat_T):h_top:T0_top:heat_T",
+            "markers": "top"
+          }
+        },
+        "Points": {
+          "point%1_1%": {
+            "coord": "%1_2%",
+            "fields": "temperature",
+            "index1": [
+              [
+                "A",
+                "{0,0.0475}"
+              ],
+              [
+                "B",
+                "{0.5,0.0475}"
+              ],
+              [
+                "C",
+                "{0,0.0415}"
+              ],
+              [
+                "D",
+                "{0.015,0.0415}"
+              ],
+              [
+                "E",
+                "{0.5,0.0415}"
+              ],
+              [
+                "F",
+                "{0,0.0365}"
+              ],
+              [
+                "G",
+                "{0.015,0.0365}"
+              ],
+              [
+                "H",
+                "{0,0}"
+              ],
+              [
+                "I",
+                "{0.5,0}"
+              ]
+            ]
+          }
+        }
+      },
+      "Checkers": {
+        "Measures": {
+          "Points_point%1_1%_field_temperature": {
+            "value": "%1_2%",
+            "tolerance": 0.1,
+            "index1": [
+              [
+                "A",
+                "7.1"
+              ],
+              [
+                "B",
+                "0.8"
+              ],
+              [
+                "C",
+                "7.9"
+              ],
+              [
+                "D",
+                "6.3"
+              ],
+              [
+                "E",
+                "0.8"
+              ],
+              [
+                "F",
+                "16.4"
+              ],
+              [
+                "G",
+                "16.3"
+              ],
+              [
+                "H",
+                "16.8"
+              ],
+              [
+                "I",
+                "18.3"
+              ]
+            ]
+          },
+          "Statistics_Check_Heat-Flux_top_integrate": {
+            "value": 0,
+            "tolerance": 0.5
+          },
+          "Statistics_Check_Heat-Flux_bottom_integrate": {
+            "value": 0,
+            "tolerance": 0.5
+          },
+          "Statistics_CheckGeneric_Heat-Flux_%1%_integrate": {
+            "value": 0,
+            "tolerance": 0.5,
+            "index1": [
+              "top",
+              "bottom"
+            ]
+          },
+          "Statistics_Inward-Heat-Flux_bottom_integrate": {
+            "value": 9.5,
+            "tolerance": 0.1
+          },
+          "Statistics_Inward-Heat-Flux_V2_bottom_integrate": {
+            "value": 9.5,
+            "tolerance": 0.1
+          },
+          "Normal_Heat_Flux_bottom": {
+            "value": 9.5,
+            "tolerance": 0.1
+          }
+        }
+      }
+    }
+  }
+}

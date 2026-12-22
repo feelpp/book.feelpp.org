@@ -1,0 +1,127 @@
+{
+  "Name": "Steady conduction in a five-heater building",
+  "ShortName": "FiveHeaters",
+  "Parameters": {
+    "hwall": "1/(0.06+0.01/0.5+0.3/0.8+0.20/0.032+0.016/0.313+0.14)",
+    "hdoor": "1/(0.06+0.06/0.150+0.1/0.029+0.14)",
+    "Tout": 275
+  },
+  "Meshes": {
+    "heat": {
+      "Import": {
+        "filename": "$cfgdir/building.geo",
+        "hsize": 0.1
+      }
+    }
+  },
+  "Materials": {
+    "air": {
+      "markers": "air",
+      "k": 1.0
+    },
+    "internal-walls": {
+      "markers": "internal-walls",
+      "k": 0.25
+    },
+    "internal-doors": {
+      "markers": "internal-doors",
+      "k": 0.13
+    }
+  },
+  "BoundaryConditions": {
+    "heat": {
+      "temperature": {
+        "kitchen": {
+          "markers": "heater-kitchen",
+          "expr": "320"
+        },
+        "livingroom": {
+          "markers": "heater-livingroom",
+          "expr": "325"
+        },
+        "bedroom1": {
+          "markers": "heater-bedroom1",
+          "expr": "315"
+        },
+        "bedroom2": {
+          "markers": "heater-bedroom2",
+          "expr": "312"
+        },
+        "bathroom": {
+          "markers": "heater-bathroom",
+          "expr": "298"
+        }
+      },
+      "convective_heat_flux": {
+        "wall": {
+          "markers": "exterior-walls",
+          "h": "hwall:hwall",
+          "Text": "Tout:Tout"
+        },
+        "door": {
+          "markers": "front-door",
+          "h": "hdoor:hdoor",
+          "Text": "Tout:Tout"
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "heat": {
+      "Exports": {
+        "fields": [
+          "temperature"
+        ]
+      },
+      "Measures": {
+        "Normal-Heat-Flux": {
+          "kitchen": {
+            "markers": "heater-kitchen",
+            "direction": "inward"
+          },
+          "livingroom": {
+            "markers": "heater-livingroom",
+            "direction": "inward"
+          },
+          "bedroom1": {
+            "markers": "heater-bedroom1",
+            "direction": "inward"
+          },
+          "bedroom2": {
+            "markers": "heater-bedroom2",
+            "direction": "inward"
+          },
+          "bathroom": {
+            "markers": "heater-bathroom",
+            "direction": "inward"
+          },
+          "wall": {
+            "markers": "exterior-walls",
+            "direction": "inward"
+          },
+          "door": {
+            "markers": "front-door",
+            "direction": "inward"
+          }
+        },
+        "Statistics": {
+          "air": {
+            "markers": "air",
+            "field": "temperature",
+            "type": "mean"
+          },
+          "wall": {
+            "markers": "exterior-walls",
+            "expr": "hwall*(heat_T-Tout):hwall:Tout:heat_T",
+            "type": "integrate"
+          },
+          "door": {
+            "markers": "front-door",
+            "expr": "hdoor*(heat_T-Tout):hdoor:Tout:heat_T",
+            "type": "integrate"
+          }
+        }
+      }
+    }
+  }
+}

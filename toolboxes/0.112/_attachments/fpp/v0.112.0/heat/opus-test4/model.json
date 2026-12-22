@@ -1,0 +1,186 @@
+{
+  "Name": "OPUS",
+  "ShortName": "opus-test4",
+  "Parameters": {
+    "flow": 0.001
+  },
+  "Meshes": {
+    "heat": {
+      "Import": {
+        "filename": "$cfgdir/eads.geo",
+        "hsize": 0.0005
+      }
+    }
+  },
+  "Models": {
+    "heat": [
+      {
+        "name": "chips",
+        "materials": [
+          "IC1",
+          "IC2"
+        ],
+        "setup": {
+          "heat-sources": {
+            "type": "heat-source",
+            "expr": "1e6*(1-exp(-t)):t"
+          }
+        }
+      },
+      {
+        "name": "board",
+        "materials": [
+          "Pcb"
+        ],
+        "setup": {}
+      },
+      {
+        "name": "duct",
+        "materials": [
+          "Air"
+        ],
+        "setup": {
+          "convection": "{0,(x>0.004)*(x<0.006)*750*flow*(1-((x-0.005)/0.001)^2)*(1-exp(-t/3))}:x:flow:t"
+        }
+      }
+    ]
+  },
+  "Materials": {
+    "Pcb": {
+      "k": 0.2,
+      "rho": 1,
+      "Cp": 2000000
+    },
+    "IC1": {
+      "k": 2,
+      "rho": 1,
+      "Cp": 1400000
+    },
+    "IC2": {
+      "k": 2,
+      "rho": 1,
+      "Cp": 1400000
+    },
+    "Air": {
+      "k": 0.03,
+      "rho": 1,
+      "Cp": 1100
+    }
+  },
+  "BoundaryConditions": {
+    "heat": {
+      "temperature": {
+        "inlet": {
+          "markers": [
+            "Air/Input",
+            "Pcb/Input"
+          ],
+          "expr": "300"
+        }
+      }
+    }
+  },
+  "InitialConditions": {
+    "heat": {
+      "temperature": {
+        "Expression": {
+          "uniform": {
+            "expr": "300"
+          }
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "heat": {
+      "Exports": {
+        "fields": [
+          "temperature"
+        ]
+      },
+      "Measures": {
+        "Statistics": {
+          "Pcb": {
+            "markers": "Pcb",
+            "type": "mean",
+            "expr": "heat_T:heat_T"
+          },
+          "energyPcb": {
+            "markers": "Pcb",
+            "type": "integrate",
+            "expr": "2000000*(heat_T-300):heat_T"
+          },
+          "IC1": {
+            "markers": "IC1",
+            "type": [
+              "min",
+              "max",
+              "mean"
+            ],
+            "expr": "heat_T:heat_T"
+          },
+          "energyIC1": {
+            "markers": "IC1",
+            "type": "integrate",
+            "expr": "1400000*(heat_T-300):heat_T"
+          },
+          "IC2": {
+            "markers": "IC2",
+            "type": [
+              "min",
+              "max",
+              "mean"
+            ],
+            "expr": "heat_T:heat_T"
+          },
+          "energyIC2": {
+            "markers": "IC2",
+            "type": "integrate",
+            "expr": "1400000*(heat_T-300):heat_T"
+          },
+          "Air": {
+            "markers": "Air",
+            "type": "mean",
+            "expr": "heat_T:heat_T"
+          },
+          "energyAir": {
+            "markers": "Air",
+            "type": "integrate",
+            "expr": "1100*(heat_T-300):heat_T"
+          },
+          "outlet": {
+            "markers": "Air/Output",
+            "type": "mean",
+            "expr": "heat_T:heat_T"
+          },
+          "source": {
+            "markers": [
+              "IC1",
+              "IC2"
+            ],
+            "type": "integrate",
+            "expr": "1e6*(1-exp(-t)):t"
+          },
+          "flowOut": {
+            "markers": "Air/Output",
+            "type": "integrate",
+            "expr": "(x>0.004)*(x<0.006)*750*flow*(1-((x-0.005)/0.001)^2)*(1-exp(-t/3)):x:flow:t"
+          },
+          "advected": {
+            "markers": "Air/Output",
+            "type": "integrate",
+            "expr": "(x>0.004)*(x<0.006)*750*flow*(1-((x-0.005)/0.001)^2)*(1-exp(-t/3))*1100*(heat_T-300):x:flow:heat_T:t"
+          },
+          "inletLoss": {
+            "markers": [
+              "Air/Input",
+              "Pcb/Input"
+            ],
+            "type": "integrate",
+            "expr": "heat_nflux:heat_nflux"
+          }
+        }
+      }
+    }
+  }
+}

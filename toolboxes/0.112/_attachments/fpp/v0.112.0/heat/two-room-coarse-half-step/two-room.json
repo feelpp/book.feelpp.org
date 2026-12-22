@@ -1,0 +1,121 @@
+{
+  "Name": "Heat conduction in two rooms",
+  "ShortName": "TwoRooms",
+  "Parameters": {
+    "kground": 0.001,
+    "kroof": 2.9,
+    "hwall": "1/(0.06+0.01/0.5+0.3/0.8+0.20/0.032+0.016/0.313+0.14)"
+  },
+  "Meshes": {
+    "heat": {
+      "Import": {
+        "filename": "$cfgdir/two-room.geo",
+        "hsize": 0.02
+      }
+    }
+  },
+  "Materials": {
+    "Air": {
+      "markers": [
+        "air",
+        "air2"
+      ],
+      "k": "kground+(kroof-kground)*y^6:y:kroof:kground",
+      "rho": "1",
+      "Cp": "1004"
+    },
+    "Plaster": {
+      "markers": "internal-walls",
+      "k": "0.25",
+      "Cp": "1000",
+      "rho": "150"
+    }
+  },
+  "InitialConditions": {
+    "heat": {
+      "temperature": {
+        "Expression": {
+          "initial": {
+            "expr": "280"
+          }
+        }
+      }
+    }
+  },
+  "BoundaryConditions": {
+    "heat": {
+      "temperature": {
+        "heaters": {
+          "markers": [
+            "heater1",
+            "heater2"
+          ],
+          "expr": "310"
+        }
+      },
+      "convective_heat_flux": {
+        "envelope": {
+          "markers": [
+            "exterior-walls",
+            "exterior-walls-iw"
+          ],
+          "h": "hwall:hwall",
+          "Text": "280"
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "heat": {
+      "Exports": {
+        "fields": [
+          "temperature"
+        ]
+      },
+      "Measures": {
+        "Normal-Heat-Flux": {
+          "heater1": {
+            "markers": "heater1",
+            "direction": "inward"
+          },
+          "heater2": {
+            "markers": "heater2",
+            "direction": "inward"
+          },
+          "envelope": {
+            "markers": [
+              "exterior-walls",
+              "exterior-walls-iw"
+            ],
+            "direction": "inward"
+          }
+        },
+        "Statistics": {
+          "left": {
+            "markers": "air",
+            "field": "temperature",
+            "type": "mean"
+          },
+          "right": {
+            "markers": "air2",
+            "field": "temperature",
+            "type": "mean"
+          },
+          "partition": {
+            "markers": "internal-walls",
+            "field": "temperature",
+            "type": "mean"
+          },
+          "film": {
+            "markers": [
+              "exterior-walls",
+              "exterior-walls-iw"
+            ],
+            "expr": "hwall*(280-heat_T):hwall:heat_T",
+            "type": "integrate"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "Name": "Ventilated cabin in 3D",
+  "Models": {
+    "fluid": {
+      "equations": "Navier-Stokes"
+    }
+  },
+  "Parameters": {
+    "Uin": 0.75,
+    "qbody": 37.1
+  },
+  "Meshes": {
+    "heatfluid": {
+      "Import": {
+        "filename": "$cfgdir/cabin.geo",
+        "hsize": 0.4
+      }
+    }
+  },
+  "Materials": {
+    "Fluid": {
+      "rho": 1,
+      "mu": 0.0005,
+      "k": 0.0145,
+      "Cp": 1000,
+      "beta": 0.00366
+    }
+  },
+  "InitialConditions": {
+    "heat": {
+      "temperature": {
+        "Expression": {
+          "air": {
+            "markers": "Fluid",
+            "expr": 293.15
+          }
+        }
+      }
+    }
+  },
+  "BoundaryConditions": {
+    "fluid": {
+      "velocity": {
+        "inlet": {
+          "expr": "{0,-Uin*(1-(x/0.05)^2)*(1-exp(-5*t))*(1-(z/0.4)^2),0}:x:z:t:Uin"
+        },
+        "no_slip": {
+          "markers": [
+            "walls",
+            "passengers"
+          ],
+          "expr": "{0,0,0}"
+        }
+      },
+      "normal_stress": {
+        "outlet1": {
+          "expr": "0"
+        },
+        "outlet2": {
+          "expr": "0"
+        }
+      }
+    },
+    "heat": {
+      "temperature": {
+        "inlet": {
+          "expr": "288.15+5*exp(-t):t"
+        }
+      },
+      "heat_flux": {
+        "passengers": {
+          "expr": "qbody:qbody"
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "heatfluid": {
+      "Exports": {
+        "fields": [
+          "fluid.velocity",
+          "fluid.pressure",
+          "heat.temperature"
+        ],
+        "expr": {
+          "p2Audit": {
+            "expr": "x^2+y^2+z^2:x:y:z",
+            "representation": [
+              "element"
+            ]
+          },
+          "atCentroid": {
+            "expr": "{fluid_U_0,fluid_U_1,fluid_U_2}:fluid_U_0:fluid_U_1:fluid_U_2",
+            "representation": [
+              "element"
+            ]
+          },
+          "gradientX": {
+            "expr": "{fluid_grad_U_00,fluid_grad_U_01,fluid_grad_U_02}:fluid_grad_U_00:fluid_grad_U_01:fluid_grad_U_02",
+            "representation": [
+              "element"
+            ]
+          },
+          "gradientY": {
+            "expr": "{fluid_grad_U_10,fluid_grad_U_11,fluid_grad_U_12}:fluid_grad_U_10:fluid_grad_U_11:fluid_grad_U_12",
+            "representation": [
+              "element"
+            ]
+          },
+          "gradientZ": {
+            "expr": "{fluid_grad_U_20,fluid_grad_U_21,fluid_grad_U_22}:fluid_grad_U_20:fluid_grad_U_21:fluid_grad_U_22",
+            "representation": [
+              "element"
+            ]
+          }
+        }
+      },
+      "Measures": {
+        "Statistics": {
+          "volume": {
+            "markers": "Fluid",
+            "expr": "1",
+            "type": "integrate"
+          },
+          "air": {
+            "markers": "Fluid",
+            "expr": "heat_T:heat_T",
+            "type": [
+              "mean",
+              "min",
+              "max"
+            ]
+          },
+          "speed": {
+            "markers": "Fluid",
+            "expr": "fluid_U_magnitude:fluid_U_magnitude",
+            "type": [
+              "mean",
+              "max"
+            ]
+          },
+          "energy": {
+            "markers": "Fluid",
+            "expr": "1000*(heat_T-293.15):heat_T",
+            "type": "integrate"
+          },
+          "bodyArea": {
+            "markers": "passengers",
+            "expr": "1",
+            "type": "integrate"
+          },
+          "bodyHeat": {
+            "markers": "passengers",
+            "expr": "qbody:qbody",
+            "type": "integrate"
+          },
+          "bodyT": {
+            "markers": "passengers",
+            "expr": "heat_T:heat_T",
+            "type": [
+              "mean",
+              "max"
+            ]
+          },
+          "supplyArea": {
+            "markers": "inlet",
+            "expr": "1",
+            "type": "integrate"
+          },
+          "supplyT": {
+            "markers": "inlet",
+            "expr": "heat_T:heat_T",
+            "type": "mean"
+          },
+          "inletLoss": {
+            "markers": "inlet",
+            "expr": "heat_nflux:heat_nflux",
+            "type": "integrate"
+          },
+          "supply": {
+            "markers": "inlet",
+            "expr": "fluid_U_1:fluid_U_1",
+            "type": "integrate"
+          },
+          "supplyPower": {
+            "markers": "inlet",
+            "expr": "1000*fluid_U_1*(heat_T-293.15):fluid_U_1:heat_T",
+            "type": "integrate"
+          },
+          "left": {
+            "markers": "outlet1",
+            "expr": "-fluid_U_0:fluid_U_0",
+            "type": "integrate"
+          },
+          "leftPower": {
+            "markers": "outlet1",
+            "expr": "-1000*fluid_U_0*(heat_T-293.15):fluid_U_0:heat_T",
+            "type": "integrate"
+          },
+          "right": {
+            "markers": "outlet2",
+            "expr": "fluid_U_0:fluid_U_0",
+            "type": "integrate"
+          },
+          "rightPower": {
+            "markers": "outlet2",
+            "expr": "1000*fluid_U_0*(heat_T-293.15):fluid_U_0:heat_T",
+            "type": "integrate"
+          }
+        }
+      }
+    }
+  }
+}

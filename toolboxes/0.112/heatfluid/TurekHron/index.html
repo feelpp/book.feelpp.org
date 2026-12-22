@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Heated flow past a cylinder and a fixed bar :: Feel++ Docs</title>
+    <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/heatfluid/TurekHron/index.html">
+    <link rel="prev" href="../naturalconvection/index.html">
+    <link rel="next" href="../channel_flow_with_viscous_heating/index.html">
+    <meta name="description" content="Follow a warm inlet stream through a wake and test whether a small energy imbalance guarantees accurate local temperatures.">
+    <meta name="generator" content="Antora 3.2.3">
+<link rel="stylesheet" href="../../../../_/css/site.css">
+
+<!-- Font Awesome webfont CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link rel="stylesheet" href="../../../../_/css/listing.css">
+<link rel="icon" href="../../../../_/img/favicon.ico" type="image/x-icon">
+<script>!function(l,p){if(l.protocol!==p&&l.host=="docs.antora.org"){l.protocol=p}else if(/\.gitlab\.io$/.test(l.host)){l.replace(p+"//docs.antora.org"+l.pathname.substr(l.pathname.indexOf("/",1))+l.search+l.hash)}}(location,"https:")</script>
+
+
+
+<script type="text/x-mathjax-config">
+MathJax.Hub.Config({
+  messageStyle: "none",
+  tex2jax: {
+    inlineMath: [['$','$'], ['\\(','\\)']],
+    displayMath: [['$$','$$'], ['\\[','\\]']],
+    processEscapes: true,
+    processEnvironments: true,
+    ignoreClass: "nostem|nolatexmath"
+  },
+  asciimath2jax: {
+    delimiters: [["\\$", "\\$"]],
+    ignoreClass: "nostem|noasciimath"
+  },
+
+  TeX: {
+      Macros: {
+      bold: ["{\\bf #1}",1],
+      calTh: "{\\mathcal{T}_h}",
+      card: ["{\\operatorname{card}(#1)}",1],
+      card: ["{\\operatorname{card}(#1)}",1],
+      Ck: ["{\\mathcal{C}^{#1}}",1],
+      deformt: ["{\\mathbf{\\varepsilon(#1)}}",1],
+      diam: "{\\operatorname{diam}}",
+      dim: ["{\\operatorname{dim}(#1)}",1],
+      disp: ["{\\mathbf{#1}}",1],
+      domain: "{\\Omega}",
+      ds: "",
+      essinf: "{\\operatorname{ess}\\, \\operatorname{inf}}",
+      F:"{\\mathcal{F}}",
+      geo: "{\\mathrm{geo}}",
+      Ich: ["{\\mathcal{I}^{#1}_{c,h}#2}",2],
+      Id: "{\\mathcal{I}}",
+      Ilag: ["{\\mathcal{I}^{\\mathrm{lag}}_{#1}}",1],
+      jump: ["{[\\![ #1 ]\\!]}",1],
+      n:"{\\mathbf{n}}",
+      Ne: "{N_{\\mathrm{e}}}",
+      Next: "{\\mathrm{n}}",
+      nf: "{n_f}",
+      ngeo: "{n_{\\mathrm{geo}}}",
+      Nma: "{N_{\\mathrm{ma}}}",
+      NN: "{\\mathbb N}",
+      Nno: "{N_{\\mathrm{no}}}",
+      Nso: "{N_{\\mathrm{so}}}",
+      opdim: "{\\operatorname{dim}}",
+      p: "{\\mathrm{p}}",
+      P:"{\\mathcal{P}}",
+      Pch: ["{P^{#1}_{c,h}}",1],
+      Pcho: ["{P^{#1}_{c,h,0}}",1],
+      Pk: ["{\\mathcal{P}^{#1}}",1],
+      poly: ["{\\mathbb{#1}",1],
+      poly: ["{\\mathbb{#1}}",1],
+      prect: ["{\\left\\(#1\\right\\)}",1],
+      q:"{\\mathbf{q}}",
+      Qch: ["{Q^{#1}_{c,h}}",1],
+      Qk: ["{\\mathcal{Q}^{#1}}",1],
+      R: ["{\\mathbb{R}^{#1}}",1],
+      RR: "{\\mathbb R}",
+      set: ["{\\left\\{#1\\right\\}}",1],
+      stresst: ["{\\mathbf{\\sigma(#1)}}",1],
+      T:"{\\mathcal{T}}",
+      tr: "{\\operatorname{tr}}",
+      v:"{\\mathbf{v}}",
+      vertiii: ["\\left\\vert\\kern-0.25ex\\left\\vert\\kern-0.25ex\\left\\vert #1 \\right\\vert\\kern-0.25ex\\right\\vert\\kern-0.25ex\\right\\vert",1]
+  },
+  extensions: ["mhchem.js"] 
+  }
+});
+</script>
+<script src="../../../../_/mathjax/MathJax.js?config=TeX-AMS_CHTML"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-65761593-1"></script>
+<script>function gtag(){dataLayer.push(arguments)};window.dataLayer=window.dataLayer||[];gtag('js',new Date());gtag('config','UA-65761593-1')</script>
+<script>var uiRootPath = '../../../../_'</script>
+
+<script type='text/javascript' src='https://platform-api.sharethis.com/js/sharethis.js#property=5f34e90f94876f0012457ea1&product=sop' async='async'></script>
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar  navbar-expand-sm bg-dark navbar-dark">
+    <div class="navbar-brand">
+      <div class="navbar-item feelpp-logo">
+        <a href="https://docs.feelpp.org"><img src="../../../../_/img/feelpp-logo.svg" alt="Feel++ logo"/></a>
+      </div>
+      <button class="navbar-burger" data-target="topbar-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <div class="navbar-item search hide-for-print">
+          <form class="search" role="search">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/>
+            </svg>
+            <input type="text" placeholder="Search Feel++ Docs" class="query" id="search-query" aria-label="Search documentation" autocomplete="off">
+          </form>
+        </div>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <div class="navbar-link">Manuals</div>
+          <div class="navbar-dropdown">
+            <a class="navbar-item" href="https://docs.feelpp.org/user/">User</a>
+            <a class="navbar-item" href="https://docs.feelpp.org/dev/">Developer</a>
+            <a class="navbar-item" href="https://docs.feelpp.org/toolbox/">Toolbox</a>
+          </div>
+        </div>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <div class="navbar-link" data-title="Support">
+            <span class="icon"><img src="../../../../_/img/octicons-24.svg#view-comment-discussion"></span>
+          </div>
+          <div class="navbar-dropdown is-right">
+            <a class="navbar-item has-icon" href="https://join.slack.com/t/feelpp/shared_invite/zt-2qe0q9hw-4pVbhohCXUE6Po9Ma8dbiQ" target="_blank" rel="noopener">
+              <span class="icon"><img src="../../../../_/img/slack-icon.svg"></span>
+              <span>Chat</span>
+            </a>
+            <a class="navbar-item has-icon" href="https://github.com/orgs/feelpp/discussions" target="_blank" rel="noopener">
+              <span class="icon"><img src="../../../../_/img/octicons-16.svg#view-discussion-closed"></span>
+              <span>Discussions</span>
+            </a>
+            <a class="navbar-item has-icon" href="https://github.com/feelpp/toolbox" target="_blank" rel="noopener">
+              <span class="icon"><img src="../../../../_/img/octicons-16.svg#view-mark-github"></span>
+              <span>Source</span>
+            </a>
+            <a class="navbar-item has-icon" href="https://linkedin.com/company/feelpp" target="_blank" rel="noopener">
+              <span class="icon"><img src="../../../../_/img/social-icon/LinkedIn_black.svg"></span>
+              <span>LinkedIn</span>
+            </a>
+            <a class="navbar-item has-icon" href="https://github.com/feelpp/toolbox/issues" target="_blank" rel="noopener">
+              <span class="icon"><img src="../../../../_/img/octicons-16.svg#view-bug"></span>
+              <span>Issues</span>
+            </a>
+          </div>
+        </div>
+        <div class="navbar-item has-dropdown is-hoverable download-item">
+            <div class="navbar-item"><a href="../../../../user/latest/install/index.html" class="download-btn">Get Feel++</a></div>
+        </div>
+        <div class="navbar-item">
+          <a class="navbar-brand"  href="https://www.cemosis.fr">
+            <img class="cemosis-logo"  src="../../../../_/img/cemosis-logo.svg" alt="Cemosis logo"/>
+          </a>
+        </div>
+        <div class="navbar-item">
+          <a class="navbar-brand" href="https://www.cnrs.fr">
+            <img class="cnrs-logo" src="../../../../_/img/logo-cnrs.svg" alt="CNRS logo"/>
+          </a>
+        </div>
+        <div class="navbar-item">
+          <a class="navbar-brand" href="https://www.unistra.fr">
+            <img class="unistra-logo" src="../../../../_/img/unistra-logo.svg" alt="Université de Strasbourg logo"/>
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<a href="#" class="menu-expand-toggle"></a>
+<div class="nav-container" data-component="toolboxes" data-version="0.112">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <h3 class="title"><a href="../../index.html">Toolboxes Manual</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../examples.html">Examples by Toolbox</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../fpp-studies.html">Run a study with fpp</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../advection-examples.html">Advection</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../alemesh-examples.html">Moving meshes</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../levelset-examples.html">Level sets</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../generator-examples.html">Case generators</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../cited-by.html">Cited works</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../cfpdes/index.html">Coefficient Form PDEs (CFPDE)</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Reference</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/theory.html">Theory</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/manual.html">JSON and CFG</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/coefficientformpdes.html">Command</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/case-catalog.html">All inputs</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Transport and diffusion</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/advection-skew/index.html">Franca–Valentin oblique advection</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/skew-supg/index.html">Oblique advection with SUPG and shock capturing</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/rotating-hill/index.html">Rotating Gaussian hill</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/taylor-green-vortex/index.html">Taylor–Green vortex</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/drift-diffusion-1/index.html">Drift and diffusion</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/reaction-diffusion/index.html">Reaction and diffusion</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Nonlinear problems</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/cahn-hilliard/index.html">Cahn–Hilliard phase separation</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/prey-predator/index.html">Prey and predator waves</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/p-laplacian/index.html">Regularized p-Laplacian</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/bratu/index.html">Bratu on a square</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/toolbox.html">Bratu configuration</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/unit-square.html">Compare the square problems</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Flow and heat transfer</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/stokes-cavity/index.html">Stokes flow in a cavity</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/cfd2/index.html">Cylinder and bar</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/forced-convection/index.html">Forced convection</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/natural-convection/index.html">Buoyant flow in a tall cavity</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/heat-plate/index.html">Transient heat conduction</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/heat/ISO_10211_2007/index.html">Thermal bridge</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Meshes and mechanics</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/two-spaces/index.html">Two equations on one mesh</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/l-shaped/index.html">Reentrant corners</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/harmonic/index.html">Harmonic mesh motion</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/beam/index.html">Linear elasticity</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Electromagnetism</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/magnetic/index.html">Magnetostatic potential</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/joule/index.html">Two-region Joule heating</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfpdes/magnet/index.html">Magnet cooling</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../csm/index.html">Computational Solid Mechanics</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/cantilever/index.html">Cantilever bending</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/NAFEMS-le10/index.html">NAFEMS LE10 plate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/pendulum2D/index.html">Plane pendulum</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/pendulum3D/index.html">Three-dimensional pendulum</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Manuals</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/manual.html">Computational Solid Mechanics</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/solid.html">Solid Mechanics Command Reference</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/case-catalog.html">Solid mechanics examples</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/theory.html">Theory of Solid Mechanics</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/NAFEMS-le1/index.html">NAFEMS LE1 plate in tension</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/solenoid/index.html">Radial displacement of a solenoid</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/TurekHron/index.html">Turek–Hron beam under gravity</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/sensor/index.html">A strain gauge support under opposing loads</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/suspension/index.html">A suspension arm under a sinusoidal traction</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/vierendeel-truss/index.html">A Vierendeel frame under a parabolic load</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/t-beam/index.html">Bending of a clamped T-beam</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/spring/index.html">Extension of a helical spring</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/point-force/index.html">Point force on a clamped square</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/rotating-winch/index.html">Rigid rotation of a winch link</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/sheet-rounding/index.html">Rounding the inside corner of a gusset plate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/ribs/index.html">Stiffening an angle bracket with ribs</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../csm/torsion-bar/index.html">Torsion of a square bar</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../cfd/index.html">Computational Fluid Mechanics</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Reference</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfd/theory.html">Theory</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfd/manual.html">JSON and CFG</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfd/theory-turbulence.html">Turbulence</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfd/fluid.html">Command</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfd/case-catalog.html">All inputs</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Walls and ducts</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfd/stokes_boundary_layer/index.html">Oscillating plate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfd/pipestokes/index.html">Straight channel</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfd/spring/index.html">Helical tube</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Recirculation and swirl</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfd/lid-driven-cavity/index.html">Lid-driven cavity</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../cfd/backwardstep/index.html">Backward-facing steps</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../cfd/laminar_isothermal_backward_facing_step/index.html">Isothermal step</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../cfd/backwardstep/elman.html">Planar channel and square duct</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfd/cyclone/index.html">Water in a cyclone</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Cylinder benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../cfd/TurekHron/index.html">Cylinder and bar</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../cfd/TurekHron/cfd1.html">CFD1 · Steady wake</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../cfd/TurekHron/cfd2.html">CFD2 · Mesh sensitivity</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../cfd/TurekHron/cfd3.html">CFD3 · From rest to shedding</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../cfd/flow_past_cylinder/index.html">Compare the inputs</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfd/oscillating_cylinder/index.html">Oscillating cylinder</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../heat/index.html">Heat Transfer</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/thermo2d/index.html">Thermo2D plate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/motor/index.html">BMW motor</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Heat loss and insulation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/ISO_10211_2007/index.html">Thermal bridges</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/2Dbuilding/index.html">Two-room building</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/3Dbuilding/index.html">Building with five heaters</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Diffusion</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/cell/index.html">Uptake at a spherical membrane</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/stent/index.html">Drug delivery from a stent</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Cooling and radiation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/opus/index.html">Electronic components</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/radiative_cavity/index.html">Radiative cavities</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Reference</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/theory.html">Theory</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/manual.html">JSON and CFG</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/heat.html">Command</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/case-catalog.html">All inputs</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/modeling.html">Model and glossary</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../index.html">Heat &amp; Fluid</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../naturalconvection/index.html">Natural convection</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Heat transfer in channels</span>
+<ul class="nav-list">
+  <li class="nav-item is-current-page" data-depth="3">
+    <a class="nav-link" href="index.html">Heated flow past a cylinder</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../channel_flow_with_viscous_heating/index.html">Viscous heating in a channel</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Indoor flows</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../2Dbuilding_NS/index.html">Two-room building</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../cabin/index.html">Aircraft cabin</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Reference</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../theory.html">Theory</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../manual.html">JSON and CFG</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../heatfluid.html">Command</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../case-catalog.html">All inputs</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../fsi/index.html">Fluid Structure Interaction</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Manuals</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/manual.html">Fluid Structure Interaction</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/theory.html">Fluid Structure Interaction</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/fsi.html">Fluid–Structure Interaction Command Reference</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/case-catalog.html">Fluid–structure interaction examples</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/TurekHron/index.html">Turek-Hron FSI Benchmark</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/box/index.html">Inflatable box</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/structure/index.html">Inflatable structure</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/lid-driven-cavity/index.html">Lid-driven Cavity Flow benchmark</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/wavepressure2d/index.html">Wave Pressure 2D</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../fsi/wavepressure3d/index.html">Wave Pressure 3D</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../electric/index.html">Electric</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/quarterturn/index.html">Quarter-turn conductor</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Current in conductors</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/busbar/index.html">Busbar</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/electromagnets/index.html">HL-31 electromagnets</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Convergence test</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/convergence-square/index.html">Convergence on a square</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Reference</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/theory.html">Theory</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/manual.html">JSON and CFG</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/electric.html">Command</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/case-catalog.html">All inputs</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../thermoelectric/index.html">Thermo-Electric</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../thermoelectric/joule-heating/index.html">Joule heating</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Water-cooled conductors</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../thermoelectric/quarterturn/index.html">Water-cooled quarter turn</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../thermoelectric/electromagnet/index.html">HL-31 electromagnet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Thermoelectric cooling</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../thermoelectric/peltier/index.html">Peltier cooling</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Reference</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../thermoelectric/theory.html">Theory</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../thermoelectric/manual.html">JSON and CFG</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../thermoelectric/thermoelectric.html">Command</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../thermoelectric/case-catalog.html">All inputs</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../maxwell/index.html">Maxwell</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../maxwell/manual.html">Theory and Formulations</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Maxwell.html">Modeling</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/resistive-magnets-coupling.html">Coupled \(A-V-J-E-T\) Resistive Magnet Model</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Strategy.html">Variational Formulations and Solver Strategy</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/benchmarking.html">Benchmarking and Validation</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../maxwell/mqs/index.html">Maxwell Quasi-Static Models</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/mqs/AV.html">\(A-V\) formulation</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Tws/index.html">TEAM Workshop 13</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Torus/index.html">Torus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Inductor/index.html">Inductor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Harmonic/index.html">Harmonic Content and Multipoles</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Manuals</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/benchmarking.html">Benchmarking and validation</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/resistive-magnets-coupling.html">Coupled \(A-V-J-E-T\) model for resistive magnets</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/case-catalog.html">Maxwell examples</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Maxwell.html">Maxwell modeling</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/manual.html">Maxwell Theory and Formulations</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Strategy.html">Variational formulations and resolution strategy</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Harmonic/index.html">Harmonic Content &amp; Multipoles magnets</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Inductor/index.html">Inductor Benchmark</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Tws/index.html">Team Workshop 13 Benchmark</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../maxwell/Torus/index.html">Torus Benchmark</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../multifluid/index.html">Multifluid Flow</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Manuals</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../multifluid/case-catalog.html">Multifluid flow examples</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../multifluid/manual.html">Multifluid toolbox manual</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../multifluid/theory.html">Theory of Multifluid Flows</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../multifluid/drop2d/index.html">2D Drops Benchmark</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../multifluid/drop3d/index.html">3D Drop benchmark</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../hdg/index.html">Hybrized Discontinuous Galerkin</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Manuals</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/hdg_coupledpoisson.html">HDG Coupled Poisson Command Reference</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/hdg_elasticity.html">HDG Elasticity Command Reference</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/case-catalog.html">HDG examples</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/hdg_poisson.html">HDG Poisson Command Reference</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/manual.html">Hybrid Discontinuous Galerkin User Manual</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/theory.html">Hybridizable Discontinuous Galerkin Methods</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/usquare/index.html">Examples of 2D Darcy flows</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/red/index.html">RED: floating-gate nMOS transistor</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../hdg/2Dchannel/index.html">Darcy flow through a channel</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Toolboxes Manual</span>
+    <span class="version">0.112</span>
+  </div>
+  <ul class="components">
+      <li class="component">
+        <a class="title" href="../../../../user/latest/index.html">User Manual</a>
+          <ul class="versions">
+              <li class="version is-latest">
+                <a href="../../../../user/latest/index.html">latest</a>
+              </li>
+              <li class="version">
+                <a href="../../../../user/0.112/index.html">0.112</a>
+              </li>
+              <li class="version">
+                <a href="../../../../user/0.110/index.html">0.110</a>
+              </li>
+              <li class="version">
+                <a href="../../../../user/0.109/index.html">0.109</a>
+              </li>
+          </ul>
+      </li>
+      <li class="component is-current">
+        <a class="title" href="../../../latest/index.html">Toolboxes Manual</a>
+          <ul class="versions">
+              <li class="version is-latest">
+                <a href="../../../latest/index.html">latest</a>
+              </li>
+              <li class="version is-current">
+                <a href="../../index.html">0.112</a>
+              </li>
+              <li class="version">
+                <a href="../../../0.110/index.html">0.110</a>
+              </li>
+              <li class="version">
+                <a href="../../../0.109/index.html">0.109</a>
+              </li>
+          </ul>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../mor/latest/index.html">Model Order Reduction Manual</a>
+          <ul class="versions">
+              <li class="version is-latest">
+                <a href="../../../../mor/latest/index.html">latest</a>
+              </li>
+              <li class="version">
+                <a href="../../../../mor/0.112/index.html">0.112</a>
+              </li>
+              <li class="version">
+                <a href="../../../../mor/0.110/index.html">0.110</a>
+              </li>
+              <li class="version">
+                <a href="../../../../mor/0.109/index.html">0.109</a>
+              </li>
+          </ul>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../dev/latest/index.html">Developer manuals</a>
+          <ul class="versions">
+              <li class="version is-latest">
+                <a href="../../../../dev/latest/index.html">latest</a>
+              </li>
+              <li class="version">
+                <a href="../../../../dev/0.112/index.html">0.112</a>
+              </li>
+              <li class="version">
+                <a href="../../../../dev/0.110/index.html">0.110</a>
+              </li>
+              <li class="version">
+                <a href="../../../../dev/0.109/index.html">0.109</a>
+              </li>
+          </ul>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../feelpp-project/index.html">Template Project</a>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../contribute/index.html">Toolboxes Contribution Guide</a>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../data/index.html">Data Manual</a>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../math/index.html">Feel++ Mathematics</a>
+      </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+  <button class="nav-toggle"></button>
+    <a href="../../../../home/index.html" class="home-link"></a>
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../../index.html">Toolboxes Manual</a></li>
+    <li><a href="../index.html">Heat &amp; Fluid</a></li>
+    <li>Heat transfer in channels</li>
+    <li><a href="index.html">Heated flow past a cylinder</a></li>
+  </ul>
+</nav>
+
+  <div class="page-versions">
+  <button class="version-menu-toggle" title="Show other versions of page">0.112</button>
+  <div class="version-menu">
+    <a class="version" href="../../../latest/heatfluid/TurekHron/index.html">latest</a>
+    <a class="version is-current" href="index.html">0.112</a>
+    <a class="version is-missing" href="../../../0.110/index.html">0.110</a>
+    <a class="version is-missing" href="../../../0.109/index.html">0.109</a>
+  </div>
+</div>
+
+    <div class="edit-this-page"><a href="https://github.com/feelpp/toolbox/blob/v0.112/toolboxes/modules/heatfluid/pages/TurekHron/index.adoc">Edit this Page</a></div>
+  
+  <div class="page-downloads">
+  <span class="label">Download as</span>
+  <ul class="download-options">
+    <li>
+      <a onclick="print(this)" href="#" data-toggle="tooltip" data-placement="left" title="Print to PDF"
+         class="pdf-download">
+        <img class="pdf-file-icon icon" src="../../../../_/img/pdf.svg"/> .pdf
+      </a>
+    </li>
+  </ul>
+</div>
+</div>
+
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Heated flow past a cylinder and a fixed bar</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="../index.html" class="xref page">Heat &amp; Fluid gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../heatfluid.html" class="xref page">Command</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
+</div>
+<div class="paragraph">
+<p><strong>Can a small global heat imbalance hide a large local error?</strong>
+At 3 s the fine mesh gives a cumulative gap of just 0.044% of net heat input.
+Yet 15.46% of the fluid area is at least 0.01 K colder than any prescribed temperature.
+The warm inlet stream should never cool below the ambient fluid or become hotter than its inlet peak.</p>
+</div>
+<div class="paragraph">
+<p><a href="../_attachments/TurekHron/history.json" class="xref attachment study-view">Follow temperature rise and speed</a></p>
+</div>
+<div class="paragraph">
+<p><a id="_fields"></a>The view opens on <strong>Pe = 2</strong>, a separate diffusivity control that shows how the wake develops over 10 s.
+Compare its first 0.10 s with <strong>Euler</strong> to inspect the effect of the thermal time scheme.
+Switch to <strong>Base · 10 ms</strong> for the original material coefficients. Move to 0.96 s to see a cold region at the obstacle.
+At 2.93 s inspect the hot spot just below the end of the bar.
+Use <strong>Compare with</strong> to follow the same 301 instants on the finer mesh or at half the time step.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Temperature rise is \(T-293.15\) in kelvin. Use <strong>Each frame</strong> for local contrast, especially for the 5 ms run. Its full range extends from −25 to +25 K. Try <strong>Sym log</strong> for signed values.</p>
+</li>
+<li>
+<p>Speed uses the velocities at triangle vertices. The viewer linearly interpolates those values. The quadratic velocity used for the solver integrals also has edge degrees of freedom.</p>
+</li>
+<li>
+<p>Each chart shows an area-weighted mean over the fluid. Use the <a href="../_attachments/TurekHron/matched.csv" class="xref attachment">matched measurements</a> to locate a probe, a flux or a force at the same time.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_measure_the_effect_of_resolution"><a class="anchor" href="#_measure_the_effect_of_resolution"></a>1. Measure the effect of resolution</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_numerical_experiments"></a>The three runs below use the original material coefficients and start from rest.
+The prescribed velocity reaches its nominal value at 2 s. The histories show only one further second at that speed.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28%;">
+<col style="width: 22%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Run</th>
+<th class="tableblock halign-left valign-top">Triangles</th>
+<th class="tableblock halign-left valign-top">Lowest rise (K)</th>
+<th class="tableblock halign-left valign-top">Highest rise (K)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Base, 10 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3 425</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−0.603</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1.914</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fine, 10 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6 396</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−0.545</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1.253</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Base, 5 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3 425</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−24.031</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+24.762</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>These are extrema over the saved vertices and times from 0 to 3 s.
+The 5 ms run records its integral measurements at every step and its fields every second step.
+The Gaussian inlet adds at most 0.99736 K.
+The base mesh reaches +1.914 K at 2.93 s near \((0.5945,0.1809)\) m and falls back to +1.045 K at the next saved time.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="../_images/TurekHron/wake.png" alt="Signed temperature rise at 0.96 and 2.93 seconds">
+</div>
+<div class="title">Figure 1. Base mesh near the cylinder. The large rings mark the extrema. Dashed blue lines mark 293.14 K. The small white circle locates the wake probe.</div>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="../_images/TurekHron/startup.png" alt="Lowest temperature rise and fraction below 293.14 K with heat transport through the channel">
+</div>
+<div class="title">Figure 2. The top panel uses logarithmic spacing below −0.65 K. The cold area comes from intersecting each triangle with the region below 293.14 K. The dashed inlet reference shows heat carried by the prescribed flow on the fine mesh.</div>
+</div>
+<div class="paragraph">
+<p>The finer mesh reduces the cold area at 3 s from 22.12% to 15.46%.
+The heat leaving through the film on the obstacle falls by 14.3%.
+Halving the time step hardly changes the integrated heat at 3 s, but amplifies the local excursion near the bar tip.
+At 2.93 s, adjacent vertices record −24.031 K and +24.762 K relative to ambient.
+The film rate reaches 2 861 W/m at that instant.
+Two levels give a sensitivity check. They cannot establish convergence of a thermal layer much thinner than either mesh.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 27%;">
+<col style="width: 23%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">At 3 s</th>
+<th class="tableblock halign-left valign-top">Wake rise (K)</th>
+<th class="tableblock halign-left valign-top">Film (W/m)</th>
+<th class="tableblock halign-left valign-top">Outlet (kW/m)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Base, 10 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.9173</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1 638</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">626.12</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fine, 10 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.9105</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1 403</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">637.30</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Base, 5 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.9185</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1 646</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">625.22</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The wake probe lies at \((0.8,0.2)\) m, downstream of the bar.
+The outlet carries heat stored during the ramp, so its instantaneous rate can exceed the inlet rate.
+The heated stream reaches the outlet well after it reaches the probe.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="../_images/TurekHron/cuts.png" alt="Temperature rise as a function of height at three stations">
+</div>
+<div class="title">Figure 3. The inlet, wake and outlet cuts use the same 165 heights at 3 s. The continuous inlet curve is known analytically. The downstream traces are computed.</div>
+</div>
+<div class="paragraph">
+<p>Download the <a href="../_attachments/TurekHron/cuts.csv" class="xref attachment">three cuts</a> to compare values at fixed height. The fourth curve shows the separate diffusivity control.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_why_the_temperature_oscillates"><a class="anchor" href="#_why_the_temperature_oscillates"></a>2. Why the temperature oscillates</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_input_parameters"></a>The clearances around the obstacle are large compared with the thermal diffusion length.
+For a characteristic length \(D=0.1\) m and mean inlet speed \(U=2\) m/s, the transport numbers are</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+\alpha &amp;= k/(\rho C_p),\\
+Re_D &amp;= \rho U D/\mu=200,\\
+Pe_D &amp;= U D/\alpha,\\
+Bi_D &amp;= h_f D/k.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p><a id="_materials"></a>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/ForcedConvection/TurekHron/cfd3.json">distributed model</a> assigns \(\rho=1000\) kg/m³, \(\mu=1\) Pa·s and \(C_p=4185\) J/(kg·K) to <code>Fluid</code>.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatassembly.hpp#L80-L131">thermal assembly</a> uses <code>k</code> as conductivity in W/(m·K). It multiplies the time and advection terms by \(\rho C_p\).
+Treating <code>k</code> as diffusivity would change the experiment.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 36%;">
+<col style="width: 32%;">
+<col style="width: 32%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Quantity</th>
+<th class="tableblock halign-left valign-top">Original inputs</th>
+<th class="tableblock halign-left valign-top">Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(k\) (W/(m·K))</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.000029</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">418 500</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\alpha\) (m²/s)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(6.93\,10^{-12}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(Pe_D\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(2.89\,10^{10}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(Bi_D\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(1.38\,10^7\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.000956</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(D^2/\alpha\) (s)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(1.44\,10^9\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.1</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The original diffusion length \(\sqrt{\alpha t}\) is only 4.56 µm at 3 s.
+Even the finer mesh targets 7.5 mm near the cylinder.
+The model uses Galerkin least squares (GLS) for temperature <a class="citation" id="cite-hughes1989-1" href="#ref-hughes1989">[1]</a>.
+With P1 temperature and constant conductivity the element Laplacian vanishes, leaving a streamline test in the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatupdatestabilizationgls.hpp#L488-L561">GLS assembly</a>.
+A streamline term alone does not enforce a discrete maximum principle <a class="citation" id="cite-barrenechea2024-1" href="#ref-barrenechea2024">[2]</a>.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Treat the high-Péclet temperature and wall heat transfer as <strong>resolution diagnostics</strong>.
+The minimum, maximum and cold area quantify the violation of the physical bounds.
+Neither the algebraic convergence checks nor the global energy comparison establish local accuracy.
+Before using those temperatures in design, test a bound-preserving transport scheme or justify a different set of material data with independent measurements.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_separate_heat_diffusion_from_vortex_shedding"><a class="anchor" href="#_separate_heat_diffusion_from_vortex_shedding"></a>3. Separate heat diffusion from vortex shedding</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <strong>Pe = 2</strong> control deliberately increases only \(k\) and uses that value in the two gradient measurements.
+The film coefficient, mesh, inlet and flow solver are unchanged from the base run.
+This artificial conductivity lets heat diffuse across a cylinder diameter in 0.1 s.
+It does not represent the original thermal material.</p>
+</div>
+<div class="paragraph">
+<p>At 3 s the wake rise falls from 0.9173 K in the original base run to 0.1615 K in the control. The film rate falls from 1 638 to 724 W/m.
+At 10 s the wake rise is 0.1617 K, the film rate is still 724 W/m and the outlet carries 553.62 kW/m.
+Most of the domain now has almost uniform temperature. Inspect the speed field to see vortices shed from the bar.</p>
+</div>
+<div class="paragraph">
+<p>The hot inlet first adds heat by conduction. Later it absorbs heat where the incoming fluid is colder than the channel interior.
+Over 10 s the net outward energy inferred from the inlet reaction is 574.73 kJ/m. The reconstructed gradient gives 702.03 kJ/m.
+The archived <code>implied_inlet_reaction_J_m</code> uses the inward convention (−574.73 kJ/m), while <code>raw_inlet_J_m</code> is positive outward.
+The 127.31 kJ/m difference shows why this gradient alone is a poor measure of boundary exchange on the base mesh.</p>
+</div>
+<div class="sect2">
+<h3 id="_why_check_the_first_two_steps"><a class="anchor" href="#_why_check_the_first_two_steps"></a>3.1. Why check the first two steps?</h3>
+<div class="paragraph">
+<p>At 10 and 20 ms the fluid is still at rest, yet the inlet vertices are already warmer than their neighbours.
+At 10 ms a weight of 0.5 in the heat equation produces a maximum rise of 1.1753 K at \(x=0.00879\) m and \(y=0.20223\) m, inside the first layer.
+At 30 ms a second excursion reaches 1.0363 K.
+The hottest imposed vertex on this mesh rises only 0.9758 K.</p>
+</div>
+<div class="paragraph">
+<p>The short <strong>Euler</strong> run changes just the thermal weight to 1.
+It uses the same conductivity, mesh, 10 ms step, initial temperature and inlet values as the long control.
+In all 11 saved states the maximum rise stays at the inlet value of 0.9758 K.
+Both schemes start with 855 J/m of excess heat.
+After 10 ms they store 8 735 J/m at weight 0.5 and 6 700 J/m at weight 1.
+After 100 ms the difference has narrowed from 2 036 to 186 J/m.
+This comparison describes the first ten steps on one mesh. It does not establish a general maximum principle for backward Euler.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="../_images/TurekHron/onset.png" alt="Startup trajectories for theta one half and backward Euler at Péclet number two">
+</div>
+<div class="title">Figure 4. Peak rise and stored excess heat over the first 100 ms. The dashed line marks the maximum of the continuous Gaussian inlet.</div>
+</div>
+<div class="paragraph">
+<p>Download the <a href="../_attachments/TurekHron/onset.csv" class="xref attachment">11 shared samples</a> or check the <a href="heatfluid-informations.html#_check_the_inlet_reaction_while_the_fluid_is_at_rest" class="xref page">inlet reaction at rest</a>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_compare_the_hydrodynamic_forces"><a class="anchor" href="#_compare_the_hydrodynamic_forces"></a>3.2. Compare the hydrodynamic forces</h3>
+<div class="paragraph">
+<p>The fixed geometry follows the <a href="../../cfd/TurekHron/cfd3.html" class="xref page">CFD3 flow problem</a> <a class="citation" id="cite-turekHron2006-1" href="#ref-turekHron2006">[3, Table 7]</a>.
+Both flows have the same nominal inlet speed. The <a href="../../cfd/TurekHron/index.html" class="xref page">flow-only study</a> uses an adapted mesh and starts the cosine ramp immediately.
+The heated case holds the velocity at zero through 20 ms. Its thermal boundary data are specific to this example.
+With <code>use-natural-convection=false</code> and <code>beta=0</code>, Feel++ <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heatfluid/heatfluid.cpp#L749-L758">solves flow before heat</a>.
+The temperature cannot feed back on the forces.
+Over the first 301 common states of the two 10 ms base-mesh runs, changing conductivity alters neither drag nor lift by more than 0.000000001 N/m.
+Exported velocities at the vertices agree within \(3\times10^{-11}\) m/s.</p>
+</div>
+<div class="paragraph">
+<p>The first rising zero of lift after the ramp occurs at 7.449 s, compared with 5.228 s in the flow-only study.
+The heated run records 11 complete cycles. The last one spans 9.704–9.936 s.
+Its lift half-range is still growing, from 339.80 N/m in the preceding cycle to 358.70 N/m, an increase of 5.56%.
+The table compares this <strong>developing wake</strong> with the periodic references. The 10 s run is too short to claim a settled amplitude.
+Mesh resolution and the initial flow prescription differ between the two Feel++ studies, so their difference does not isolate a single effect.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="../_images/TurekHron/forces.png" alt="Force history and final cycle of lift and drag against the hydrodynamic reference">
+</div>
+<div class="title">Figure 5. The top panel shows lift against clock time. The lower panels align each final complete cycle at a rising zero of lift. The dashed levels are the extrema reported by Turek and Hron.</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 31%;">
+<col style="width: 25%;">
+<col style="width: 26%;">
+<col style="width: 18%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Source</th>
+<th class="tableblock halign-left valign-top">Drag (N/m)</th>
+<th class="tableblock halign-left valign-top">Lift (N/m)</th>
+<th class="tableblock halign-left valign-top">Hz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Heat &amp; Fluid</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">413.77 ± 2.78</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−41.64 ± 358.70</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.3152</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">CFD3, 10 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">437.23 ± 5.65</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−11.09 ± 432.06</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.4100</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Turek and Hron <a class="citation" id="cite-turekHron2006-2" href="#ref-turekHron2006">[3, Table 7]</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">439.45 ± 5.6183</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−11.893 ± 437.81</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.3956</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Caccia and Masarati, 49k mesh <a class="citation" id="cite-caccia2021-1" href="#ref-caccia2021">[4, Table 2]</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">441.45 ± 5.17</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−15.51 ± 412.03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.41</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The centre and half-range use extrema of each load over one complete lift cycle.
+Linear interpolation locates the two rising zeros.
+The <a href="../_attachments/TurekHron/cycles.csv" class="xref attachment">cycle table</a> also gives a quadratic estimate of each amplitude.
+Download the <a href="../_attachments/TurekHron/phase.csv" class="xref attachment">last heated cycle</a> and the <a href="../../cfd/_attachments/TurekHron/cfd3.csv" class="xref attachment">flow-only trace</a> to repeat the phase comparison.
+Neither publication supplies an exact thermal reference for this inlet and wall law.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_geometry_and_boundary_data"><a class="anchor" href="#_geometry_and_boundary_data"></a>4. Geometry and boundary data</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_geometry"></a><a id="ImageModelingCFDTurekHronGeometry"></a>The channel is 2.5 m long and 0.41 m high.
+A fixed cylinder of radius 0.05 m is centred at \((0.2,0.2)\) m.
+The rigid, 0.02 m thick bar extends to \(x=0.6\) m.
+The fluid domain excludes both solids. All extensive quantities are per metre of span.</p>
+</div>
+<div class="paragraph">
+<p><a id="_initial_condition"></a>The flow starts at rest with zero gauge pressure.
+The initial fluid temperature is \(T_0=293.15\) K, with the hot inlet already assigned at its vertices.
+Subtract the <strong>measured</strong> initial heat content when computing stored energy.</p>
+</div>
+<div class="paragraph">
+<p><a id="_boundary_conditions"></a>Use the following physical names from the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/ForcedConvection/TurekHron/cfd.geo">geometry</a>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 31%;">
+<col style="width: 69%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Marker</th>
+<th class="tableblock halign-left valign-top">Flow and thermal data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>inlet</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">At \(x=0\), impose the axial profile below and zero transverse velocity. Set temperature to \(T_0+G(y)\).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>wall1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No slip on the channel walls. No conductive heat crosses them.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>wall2</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No slip on the cylinder and bar. Use <code>convective_heat_flux</code> with <code>h=4000</code> W/(m²·K) and <code>Text=293.15</code> K.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>outlet</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Zero prescribed traction at \(x=2.5\) m. Conductive flux vanishes, while the flow carries heat out.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>line-downstream</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Construction line in the wake. It imposes no boundary data. Probes use the surrounding fluid elements.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>For height \(y\) in metres, set \(H=0.41\) m and \(\sigma=0.02\) m.
+The full-speed parabola and the Gaussian temperature rise are</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+u_*(y)&amp;=6U\,y(H-y)/H^2,\\
+z&amp;=(y-0.2)/\sigma,\\
+G(y)&amp;=\frac{0.05}{\sigma\sqrt{2\pi}}e^{-z^2/2}.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>The Gaussian has area 0.05 K·m on the full real line.
+The velocity is zero through 0.02 s, then follows \(u_*(1-\cos(\pi t/2))/2\) until 2 s and stays at \(u_*\) thereafter.
+The older <a href="https://github.com/feelpp/toolbox/blob/25ea998b/toolboxes/modules/heatfluid/examples/TurekHron/TurekHron.json">manual input</a> used a 300 K band, a different start and no active film.
+The runs here retain the packaged Gaussian, start gate and film.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_check_heat_and_force_signs"><a class="anchor" href="#_check_heat_and_force_signs"></a>5. Check heat and force signs</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_measures"></a>Use the outward normal of the fluid. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatassembly.hpp#L195-L211">Robin term</a> removes heat at the positive rate</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+\theta &amp;= T-T_0,\\
+W &amp;= \int_{\rm wall2}h_f\theta\,ds,\\
+E &amp;= \int_\Omega \rho C_p\theta\,dA.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>The inlet and outlet transport measurements both use the positive \(x\) direction.
+They integrate \(\rho C_p u_x\theta\) over each end.
+At full speed the continuous inlet gives 621.402 kW/m.
+Two-point Gauss quadrature of the P2 velocity and P1 inlet trace gives 621.220 kW/m on the base mesh and 621.324 kW/m on the finer mesh.</p>
+</div>
+<div class="paragraph">
+<p>Define the direct balance gap with \(G_{\rm in}\) equal to the <strong>outward</strong> conductive rate from the reconstructed inlet gradient.</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+B &amp;= F_{\rm out}-F_{\rm in},\\
+R &amp;= \Delta E+\int_0^t(B+W)\,dt,\\
+R_g &amp;= R+\int_0^t G_{\rm in}\,dt.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>Integrate over all solver steps using trapezoids for weight 0.5 and right endpoints for backward Euler.
+On the fine mesh at 3 s, \(\Delta E=732.673\) kJ/m and the net input including the raw conductive term is 732.348 kJ/m.
+The +0.326 kJ/m gap measures how well that gradient closes the balance.</p>
+</div>
+<div class="paragraph">
+<p>The imposed inlet temperature can exchange heat through a reaction on constrained degrees of freedom.
+The reaction inferred from the weak residual uses the volume integral of \(\rho C_p\mathbf u\cdot\nabla T\) in place of \(B\).
+The measured integrals agree to within 0.0000005 W/m in the original runs.
+This closure is inferred from the same measurements, so it cannot independently verify a flux.
+Direct P1 gradients also miss the thin layer at the obstacle. At 3 s on the fine mesh they give just 0.00212 W/m there, while the imposed film law gives 1 403 W/m.</p>
+</div>
+<div class="paragraph">
+<p>For forces on the obstacle use <code>-drag_wall2</code> and <code>-lift_wall2</code>.
+Measure \(p_B-p_A\) from the upstream nose \(B=(0.15,0.2)\) to the downstream tip \(A=(0.6,0.2)\).
+At 3 s the pressure difference rises from 7 326 Pa on the base mesh to 7 441 Pa on the fine mesh.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_run_the_case"><a class="anchor" href="#_run_the_case"></a>6. Run the case</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_running_the_case"></a>Use <a href="https://docs.feelpp.org/user/0.112/install/start.html">fpp</a> with the <a href="../../fpp-studies.html" class="xref page">external catalog</a> and a fresh output directory for each run.</p>
+</div>
+<div id="command-line" class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp --release 0.112.0 run heatfluid heated-cylinder-coarse --dry-run
+fpp --release 0.112.0 run heatfluid heated-cylinder-coarse
+fpp --release 0.112.0 run heatfluid heated-cylinder-fine
+fpp --release 0.112.0 run heatfluid heated-cylinder-half-step
+fpp --release 0.112.0 run heatfluid heated-cylinder-pe2
+fpp --release 0.112.0 run heatfluid heated-cylinder-pe2-be</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><a id="_data_files"></a>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/ForcedConvection/TurekHron/cfd3.cfg">distributed CFG</a> and <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/ForcedConvection/TurekHron/cfd3.json">model</a> enable a moving refinement pattern.
+For the comparisons each run uses a fixed, graded mesh so the field vertices and triangles remain identical over time.
+The 5 ms and 10 ms base runs share their mesh.
+The temperature, velocity and pressure spaces are continuous P1, P2 and P1, respectively.
+Both solvers use the theta method with weight 0.5, except for the short startup control which sets the heat weight to one.</p>
+</div>
+<div class="paragraph">
+<p>Open <a href="heatfluid-informations.html" class="xref page">inputs, solver checks and reproducible archives</a> to inspect the five configurations.
+In ParaView, open <code>heatfluid.exports/Export.case</code>, select <code>heat_fluid.heat.temperature</code> and subtract 293.15 K.
+Use <code>heat_fluid.fluid.pressure</code> for the pressure drop and <code>heat_fluid.fluid.velocity</code> to see the wake.
+The <a href="../_attachments/TurekHron/history.json" class="xref attachment">viewer index</a> records the files, times and checksums for each run.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>7. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-hughes1989"><p>Hughes TJR, Franca LP, Hulbert GM. A new finite element formulation for computational fluid dynamics: VIII. The galerkin/least-squares method for advective-diffusive equations. Computer Methods in Applied Mechanics and Engineering. 1989 May;73(2):173–89. <a href="https://doi.org/10.1016/0045-7825%2889%2990111-4">doi:10.1016/0045-7825(89)90111-4</a> <a data-pagefind-ignore href="#cite-hughes1989-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li>
+<li id="ref-barrenechea2024"><p>Barrenechea GR, John V, Knobloch P. Finite Element Methods Respecting the Discrete Maximum Principle for Convection-Diffusion Equations. SIAM Review. 2024 Feb;66(1):3–88. <a href="https://doi.org/10.1137/22m1488934">doi:10.1137/22m1488934</a> <a data-pagefind-ignore href="#cite-barrenechea2024-1" aria-label="Return to citation 2, occurrence 1">↩ 1</a></p></li>
+<li id="ref-turekHron2006"><p>Turek S, Hron J. Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow. In: Fluid-Structure Interaction. Springer Berlin Heidelberg; 2006. p. 371–85. <a href="https://doi.org/10.1007/3-540-34596-5_15">doi:10.1007/3-540-34596-5_15</a> <a data-pagefind-ignore href="#cite-turekHron2006-1" aria-label="Return to citation 3, occurrence 1">↩ 1</a> <a data-pagefind-ignore href="#cite-turekHron2006-2" aria-label="Return to citation 3, occurrence 2">↩ 2</a></p></li>
+<li id="ref-caccia2021"><p>Caccia C, Masarati P. Coupling multi-body and fluid dynamics analysis with preCICE and MBDyn. In: 9th edition of the International Conference on Computational Methods for Coupled Problems in Science and Engineering. 2021. <a href="https://doi.org/10.23967/coupled.2021.014">doi:10.23967/coupled.2021.014</a> <a data-pagefind-ignore href="#cite-caccia2021-1" aria-label="Return to citation 4, occurrence 1">↩ 1</a></p></li></ol>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="../naturalconvection/index.html">Natural convection</a></span>
+  <span class="next"><a href="../channel_flow_with_viscous_heating/index.html">Viscous heating in a channel</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <div class="container">
+    <div class="sharethis-inline-share-buttons"></div>
+    <div class="footer-links">
+      <div class="col">
+        <div class="footer-logo">
+          <a href="https://www.cemosis.fr" class="icon">
+            <img src="../../../../_/img/logoCemosisTransparent.png" alt="Cemosis">
+          </a>
+        </div>
+      </div>
+      <div class="col">
+        <ul>
+          <li><a href="https://docs.cemosis.fr" target="_blank" rel="noopener">Projects Documentation</a></li>
+          <li><a href="https://join.slack.com/t/feelpp/shared_invite/zt-2qe0q9hw-4pVbhohCXUE6Po9Ma8dbiQ" target="_blank" rel="noopener">Forums(Slack)</a></li>
+        </ul>
+      </div>
+      <div class="col">
+        <ul>
+          <li><a href="https://www.cemosis.fr" target="_blank" rel="noopener">Cemosis</a></li>
+          <li><a href="https://www.cemosis.fr/news" target="_blank" rel="noopener">News</a></li>
+          <li><a href="https://www.cemosis.fr/projects" target="_blank" rel="noopener">Projects</a></li>
+        </ul>
+      </div>
+      <div class="col">
+        <ul>
+          <li><a href="https://docs.feelpp.org" target="_blank" rel="noopener">Feel++ Documentation</a></li>
+          <li><a href="http://docs.feelpp.org/user/">Get Started</a></li>
+          <li><a href="http://docs.feelpp.org/user//install/distributions/">Downloads</a></li>
+        </ul>
+      </div>
+      <div class="col">
+        <ul class="social-icons">
+          <li>
+            <svg  width="14" height="14" viewBox="0 0 32 32"> <path id="facebook" class="cls-1" d="M29,0H3A2.652,2.652,0,0,0,0,3V29a2.652,2.652,0,0,0,3,3H16V18H12V14h4V12a6.452,6.452,0,0,1,6-6h4v4H22a2.151,2.151,0,0,0-2,2v2h6l-1,4H20V32h9a2.652,2.652,0,0,0,3-3V3A2.652,2.652,0,0,0,29,0Z"/></svg>
+            <a href="https://www.facebook.com/cemosis.fr" class="icon">
+            Facebook
+            </a>
+          </li>
+          <li>
+            <svg  width="14" height="14" viewBox="0 0 32.1 26.1"> <path id="twitter" class="cls-1" d="M32,7.1a11.836,11.836,0,0,1-3.8,1,6.462,6.462,0,0,0,2.9-3.6,12.606,12.606,0,0,1-4.2,1.6A6.492,6.492,0,0,0,22.1,4a6.594,6.594,0,0,0-6.6,6.6,7.719,7.719,0,0,0,.2,1.5A18.458,18.458,0,0,1,2.2,5.2a6.294,6.294,0,0,0-.9,3.3A6.765,6.765,0,0,0,4.2,14a6.109,6.109,0,0,1-3-.8v.1a6.543,6.543,0,0,0,5.3,6.4,4.678,4.678,0,0,1-1.7.2,4.869,4.869,0,0,1-1.2-.1,6.679,6.679,0,0,0,6.1,4.6,12.917,12.917,0,0,1-8.2,2.8,9.151,9.151,0,0,1-1.6-.1,18.438,18.438,0,0,0,10.1,3c12.1,0,18.7-10,18.7-18.7v-.8A13.336,13.336,0,0,0,32,7.2Z" transform="translate(0.1 -4)"/></svg>
+            <a href="https://twitter.com/cemosis" class="icon">
+              Twitter
+            </a>
+          </li>
+          <li>
+          <svg  width="14" height="14" viewBox="0 0 32 32"> <path id="linkedin" class="cls-1" d="M29,0H3A3.076,3.076,0,0,0,0,3V29a3.009,3.009,0,0,0,3,3H29a2.946,2.946,0,0,0,3-3V3A3.009,3.009,0,0,0,29,0ZM12,26H8V12h4ZM10,10a2,2,0,1,1,2-2A2.006,2.006,0,0,1,10,10ZM26,26H22V18a2,2,0,0,0-4,0v8H14V12h4v2.5c.8-1.1,2.1-2.5,3.5-2.5A4.736,4.736,0,0,1,26,17Z"/></svg>
+              <a href="https://www.linkedin.com/company/cemosis" class="icon">
+             Linkedin
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-terms">
+      <div class="footer-terms-copyright">
+          <span>© 2026 Cemosis, Université de Strasbourg</span>
+      </div>
+      <div class="footer-terms-links">
+        <a href="terms-of-use.html">Terms of Use</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="cookie-policy.html">Cookie Policy</a>
+        <a href="support-policy.html">Support Policy</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script id="site-script" data-search="pagefind" src="../../../../_/js/site.js" data-site-url="https://docs.feelpp.org" data-site-root-path="../../../.." data-ui-root-path="../../../../_"></script>
+
+
+<!-- Font Awesome JS removed to use webfont icons only -->
+<script async src="../../../../_/js/vendor/highlight.js"></script>
+
+
+<script type="text/javascript">
+function toggleFullScreen() {
+   var doc = window.document;
+   var docEl = doc.documentElement;
+
+   var requestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+   var cancelFullScreen = doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+
+   if(!doc.fullscreenElement && !doc.mozFullScreenElement && !doc.webkitFullscreenElement && !doc.msFullscreenElement) {
+       requestFullScreen.call(docEl);
+   }
+   else {
+       cancelFullScreen.call(doc);
+   }
+}
+</script>
+  </body>
+</html>

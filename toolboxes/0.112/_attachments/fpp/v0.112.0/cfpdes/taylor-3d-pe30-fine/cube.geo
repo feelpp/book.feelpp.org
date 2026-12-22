@@ -1,0 +1,19 @@
+// The absorbing face is the base of the extrusion at z = -1.
+n = 36;
+h = 2/n;
+Point(1) = {-1, -1, -1, h};
+Point(2) = { 1, -1, -1, h};
+Point(3) = { 1,  1, -1, h};
+Point(4) = {-1,  1, -1, h};
+Line(1) = {1, 2};
+Line(2) = {2, 3};
+Line(3) = {3, 4};
+Line(4) = {4, 1};
+Line Loop(1) = {1, 2, 3, 4};
+Plane Surface(1) = {1};
+Transfinite Curve {1:4} = n+1;
+Transfinite Surface {1} Alternate;
+cube[] = Extrude {0, 0, 2} { Surface{1}; Layers{n}; };
+Physical Surface("Gamma_D") = {1};
+Physical Surface("Gamma_N") = {cube[0], cube[2], cube[3], cube[4], cube[5]};
+Physical Volume("Omega") = {cube[1]};

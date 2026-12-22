@@ -1,0 +1,90 @@
+{
+  "Name": "rotating_hill_advection",
+  "ShortName": "rotating_hill_advection",
+  "Models": {
+    "cfpdes": {
+      "equations": "equation1"
+    },
+    "equation1": {
+      "setup": {
+        "unknown": {
+          "basis": "Pdh1",
+          "name": "solution",
+          "symbol": "u"
+        },
+        "coefficients": {
+          "d": 1,
+          "beta": "{y,-x}:x:y"
+        }
+      }
+    }
+  },
+  "Meshes": {
+    "cfpdes": {
+      "Import": {
+        "filename": "$cfgdir/circle.geo",
+        "hsize": 0.025
+      }
+    }
+  },
+  "Materials": {
+    "mymat1": {
+      "markers": "Omega"
+    }
+  },
+  "InitialConditions": {
+    "equation1": {
+      "solution": {
+        "Expression": {
+          "myic": {
+            "markers": "Omega",
+            "expr": "exp(-10*((x-0.3)^2 +(y-0.3)^2)):x:y"
+          }
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "cfpdes": {
+      "Exports": {
+        "fields": [
+          "equation1.solution"
+        ],
+        "expr": {
+          "dx": {
+            "expr": "equation1_grad_u_0:equation1_grad_u_0",
+            "representation": [
+              "element"
+            ]
+          },
+          "dy": {
+            "expr": "equation1_grad_u_1:equation1_grad_u_1",
+            "representation": [
+              "element"
+            ]
+          }
+        }
+      },
+      "Measures": {
+        "Statistics": {
+          "mass": {
+            "type": "integrate",
+            "expr": "equation1_u:equation1_u",
+            "markers": "Omega"
+          },
+          "squared": {
+            "type": "integrate",
+            "expr": "equation1_u^2:equation1_u",
+            "markers": "Omega"
+          },
+          "error2": {
+            "type": "integrate",
+            "expr": "(equation1_u-exp(-10*((x-0.3*(cos(t)+sin(t)))^2+(y-0.3*(cos(t)-sin(t)))^2)))^2:x:y:t:equation1_u",
+            "markers": "Omega",
+            "quad": 8
+          }
+        }
+      }
+    }
+  }
+}

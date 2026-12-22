@@ -1,0 +1,180 @@
+{
+  "Name": "Stokes boundary layer",
+  "ShortName": "oscillating_plate",
+  "Models": {
+    "fluid": {
+      "setup": {
+        "equation": "StokesTransient"
+      }
+    }
+  },
+  "Meshes": {
+    "fluid": {
+      "Import": {
+        "filename": "$cfgdir/stokes.geo"
+      },
+      "DistanceToRange": {
+        "plate": {
+          "markers": "plate"
+        }
+      },
+      "MeshAdaptation": [
+        {
+          "event": "after_import",
+          "metric": "hw+(hb-hw)*min(meshes_fluid_distanceToRange_plate/band,1):hw:hb:meshes_fluid_distanceToRange_plate:band"
+        }
+      ]
+    }
+  },
+  "Parameters": {
+    "U0": 1,
+    "frequency": 1,
+    "hw": 0.11283791670955126,
+    "hb": 0.36,
+    "band": 1.692568750643269
+  },
+  "Materials": {
+    "Fluid": {
+      "rho": 1,
+      "mu": 1
+    }
+  },
+  "BoundaryConditions": {
+    "fluid": {
+      "velocity": {
+        "plate": {
+          "expr": "{U0*sin(2*pi*frequency*t),0}:U0:frequency:t"
+        },
+        "top": {
+          "component": "y",
+          "expr": "0"
+        },
+        "ends": {
+          "markers": [
+            "left",
+            "right"
+          ],
+          "component": "y",
+          "expr": "0"
+        }
+      }
+    }
+  },
+  "InitialConditions": {
+    "fluid": {
+      "velocity": {
+        "Expression": {
+          "rest": {
+            "markers": "Fluid",
+            "expr": "{0,0}"
+          }
+        }
+      },
+      "pressure": {
+        "Expression": {
+          "gauge": {
+            "markers": "Fluid",
+            "expr": "0"
+          }
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "fluid": {
+      "Exports": {
+        "fields": [
+          "velocity",
+          "pressure"
+        ]
+      },
+      "Measures": {
+        "Points": {
+          "plate": {
+            "coord": "{4,0}",
+            "fields": "velocity"
+          },
+          "ceiling": {
+            "coord": "{4,5}",
+            "fields": "velocity"
+          },
+          "mid01": {
+            "coord": "{4,0.1}",
+            "fields": [
+              "velocity",
+              "pressure"
+            ]
+          },
+          "left01": {
+            "coord": "{0,0.1}",
+            "fields": "velocity"
+          },
+          "right01": {
+            "coord": "{8,0.1}",
+            "fields": "velocity"
+          },
+          "mid02": {
+            "coord": "{4,0.2}",
+            "fields": [
+              "velocity",
+              "pressure"
+            ]
+          },
+          "left02": {
+            "coord": "{0,0.2}",
+            "fields": "velocity"
+          },
+          "right02": {
+            "coord": "{8,0.2}",
+            "fields": "velocity"
+          },
+          "mid04": {
+            "coord": "{4,0.4}",
+            "fields": [
+              "velocity",
+              "pressure"
+            ]
+          },
+          "left04": {
+            "coord": "{0,0.4}",
+            "fields": "velocity"
+          },
+          "right04": {
+            "coord": "{8,0.4}",
+            "fields": "velocity"
+          },
+          "mid08": {
+            "coord": "{4,0.8}",
+            "fields": [
+              "velocity",
+              "pressure"
+            ]
+          },
+          "left08": {
+            "coord": "{0,0.8}",
+            "fields": "velocity"
+          },
+          "right08": {
+            "coord": "{8,0.8}",
+            "fields": "velocity"
+          },
+          "mid20": {
+            "coord": "{4,2}",
+            "fields": [
+              "velocity",
+              "pressure"
+            ]
+          },
+          "left20": {
+            "coord": "{0,2}",
+            "fields": "velocity"
+          },
+          "right20": {
+            "coord": "{8,2}",
+            "fields": "velocity"
+          }
+        }
+      }
+    }
+  }
+}

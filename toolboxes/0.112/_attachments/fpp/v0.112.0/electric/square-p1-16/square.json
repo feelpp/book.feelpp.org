@@ -1,0 +1,32 @@
+{
+  "Name": "Harmonic potential on a square",
+  "ShortName": "square",
+  "Meshes": {
+    "electric": {
+      "Import": {"filename": "$cfgdir/square.geo", "hsize": 0.0625}
+    }
+  },
+  "Materials": {"omega": {"sigma": "1"}},
+  "BoundaryConditions": {
+    "electric": {
+      "electric_potential": {"boundary": {"expr": "exp(x)*cos(y):x:y"}}
+    }
+  },
+  "PostProcess": {
+    "electric": {
+      "Exports": {"fields": ["electric-potential", "electric-field", "joules-losses"]},
+      "Measures": {
+        "Norm": {
+          "voltage": {
+            "field": "electric-potential",
+            "type": ["L2-error", "SemiH1-error", "H1-error", "SemiH1"],
+            "solution": "exp(x)*cos(y):x:y",
+            "grad_solution": "{exp(x)*cos(y),-exp(x)*sin(y)}:x:y",
+            "quad": 8,
+            "quad1": 8
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>The linear elasticity equation with Coefficient Form PDEs toolbox :: Feel++ Docs</title>
+    <link rel="canonical" href="https://docs.feelpp.org/user/latest/python/pyfeelpptoolboxes/cfpdes.linearelasticity.html">
+    <link rel="prev" href="cfpdes.poisson.html">
+    <link rel="next" href="../pyfeelppmor/index.html">
+    <meta name="generator" content="Antora 3.2.3">
+<link rel="stylesheet" href="../../../../_/css/site.css">
+
+<!-- Font Awesome webfont CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link rel="stylesheet" href="../../../../_/css/listing.css">
+<link rel="icon" href="../../../../_/img/favicon.ico" type="image/x-icon">
+<script>!function(l,p){if(l.protocol!==p&&l.host=="docs.antora.org"){l.protocol=p}else if(/\.gitlab\.io$/.test(l.host)){l.replace(p+"//docs.antora.org"+l.pathname.substr(l.pathname.indexOf("/",1))+l.search+l.hash)}}(location,"https:")</script>
+
+
+
+<script type="text/x-mathjax-config">
+MathJax.Hub.Config({
+  messageStyle: "none",
+  tex2jax: {
+    inlineMath: [['$','$'], ['\\(','\\)']],
+    displayMath: [['$$','$$'], ['\\[','\\]']],
+    processEscapes: true,
+    processEnvironments: true,
+    ignoreClass: "nostem|nolatexmath"
+  },
+  asciimath2jax: {
+    delimiters: [["\\$", "\\$"]],
+    ignoreClass: "nostem|noasciimath"
+  },
+
+  TeX: {
+      Macros: {
+      bold: ["{\\bf #1}",1],
+      calTh: "{\\mathcal{T}_h}",
+      card: ["{\\operatorname{card}(#1)}",1],
+      card: ["{\\operatorname{card}(#1)}",1],
+      Ck: ["{\\mathcal{C}^{#1}}",1],
+      deformt: ["{\\mathbf{\\varepsilon(#1)}}",1],
+      diam: "{\\operatorname{diam}}",
+      dim: ["{\\operatorname{dim}(#1)}",1],
+      disp: ["{\\mathbf{#1}}",1],
+      domain: "{\\Omega}",
+      ds: "",
+      essinf: "{\\operatorname{ess}\\, \\operatorname{inf}}",
+      F:"{\\mathcal{F}}",
+      geo: "{\\mathrm{geo}}",
+      Ich: ["{\\mathcal{I}^{#1}_{c,h}#2}",2],
+      Id: "{\\mathcal{I}}",
+      Ilag: ["{\\mathcal{I}^{\\mathrm{lag}}_{#1}}",1],
+      jump: ["{[\\![ #1 ]\\!]}",1],
+      n:"{\\mathbf{n}}",
+      Ne: "{N_{\\mathrm{e}}}",
+      Next: "{\\mathrm{n}}",
+      nf: "{n_f}",
+      ngeo: "{n_{\\mathrm{geo}}}",
+      Nma: "{N_{\\mathrm{ma}}}",
+      NN: "{\\mathbb N}",
+      Nno: "{N_{\\mathrm{no}}}",
+      Nso: "{N_{\\mathrm{so}}}",
+      opdim: "{\\operatorname{dim}}",
+      p: "{\\mathrm{p}}",
+      P:"{\\mathcal{P}}",
+      Pch: ["{P^{#1}_{c,h}}",1],
+      Pcho: ["{P^{#1}_{c,h,0}}",1],
+      Pk: ["{\\mathcal{P}^{#1}}",1],
+      poly: ["{\\mathbb{#1}",1],
+      poly: ["{\\mathbb{#1}}",1],
+      prect: ["{\\left\\(#1\\right\\)}",1],
+      q:"{\\mathbf{q}}",
+      Qch: ["{Q^{#1}_{c,h}}",1],
+      Qk: ["{\\mathcal{Q}^{#1}}",1],
+      R: ["{\\mathbb{R}^{#1}}",1],
+      RR: "{\\mathbb R}",
+      set: ["{\\left\\{#1\\right\\}}",1],
+      stresst: ["{\\mathbf{\\sigma(#1)}}",1],
+      T:"{\\mathcal{T}}",
+      tr: "{\\operatorname{tr}}",
+      v:"{\\mathbf{v}}",
+      vertiii: ["\\left\\vert\\kern-0.25ex\\left\\vert\\kern-0.25ex\\left\\vert #1 \\right\\vert\\kern-0.25ex\\right\\vert\\kern-0.25ex\\right\\vert",1]
+  },
+  extensions: ["mhchem.js"] 
+  }
+});
+</script>
+<script src="../../../../_/mathjax/MathJax.js?config=TeX-AMS_CHTML"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-65761593-1"></script>
+<script>function gtag(){dataLayer.push(arguments)};window.dataLayer=window.dataLayer||[];gtag('js',new Date());gtag('config','UA-65761593-1')</script>
+<script>var uiRootPath = '../../../../_'</script>
+
+<script type='text/javascript' src='https://platform-api.sharethis.com/js/sharethis.js#property=5f34e90f94876f0012457ea1&product=sop' async='async'></script>
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar  navbar-expand-sm bg-dark navbar-dark">
+    <div class="navbar-brand">
+      <div class="navbar-item feelpp-logo">
+        <a href="https://docs.feelpp.org"><img src="../../../../_/img/feelpp-logo.svg" alt="Feel++ logo"/></a>
+      </div>
+      <button class="navbar-burger" data-target="topbar-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <div class="navbar-item search hide-for-print">
+          <form class="search" role="search">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/>
+            </svg>
+            <input type="text" placeholder="Search Feel++ Docs" class="query" id="search-query" aria-label="Search documentation" autocomplete="off">
+          </form>
+        </div>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <div class="navbar-link">Manuals</div>
+          <div class="navbar-dropdown">
+            <a class="navbar-item" href="https://docs.feelpp.org/user/">User</a>
+            <a class="navbar-item" href="https://docs.feelpp.org/dev/">Developer</a>
+            <a class="navbar-item" href="https://docs.feelpp.org/toolbox/">Toolbox</a>
+          </div>
+        </div>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <div class="navbar-link" data-title="Support">
+            <span class="icon"><img src="../../../../_/img/octicons-24.svg#view-comment-discussion"></span>
+          </div>
+          <div class="navbar-dropdown is-right">
+            <a class="navbar-item has-icon" href="https://join.slack.com/t/feelpp/shared_invite/zt-2qe0q9hw-4pVbhohCXUE6Po9Ma8dbiQ" target="_blank" rel="noopener">
+              <span class="icon"><img src="../../../../_/img/slack-icon.svg"></span>
+              <span>Chat</span>
+            </a>
+            <a class="navbar-item has-icon" href="https://github.com/orgs/feelpp/discussions" target="_blank" rel="noopener">
+              <span class="icon"><img src="../../../../_/img/octicons-16.svg#view-discussion-closed"></span>
+              <span>Discussions</span>
+            </a>
+            <a class="navbar-item has-icon" href="https://github.com/feelpp/book.feelpp.org" target="_blank" rel="noopener">
+              <span class="icon"><img src="../../../../_/img/octicons-16.svg#view-mark-github"></span>
+              <span>Source</span>
+            </a>
+            <a class="navbar-item has-icon" href="https://linkedin.com/company/feelpp" target="_blank" rel="noopener">
+              <span class="icon"><img src="../../../../_/img/social-icon/LinkedIn_black.svg"></span>
+              <span>LinkedIn</span>
+            </a>
+            <a class="navbar-item has-icon" href="https://github.com/feelpp/book.feelpp.org/issues" target="_blank" rel="noopener">
+              <span class="icon"><img src="../../../../_/img/octicons-16.svg#view-bug"></span>
+              <span>Issues</span>
+            </a>
+          </div>
+        </div>
+        <div class="navbar-item has-dropdown is-hoverable download-item">
+            <div class="navbar-item"><a href="../../../latest/install/index.html" class="download-btn">Get Feel++</a></div>
+        </div>
+        <div class="navbar-item">
+          <a class="navbar-brand"  href="https://www.cemosis.fr">
+            <img class="cemosis-logo"  src="../../../../_/img/cemosis-logo.svg" alt="Cemosis logo"/>
+          </a>
+        </div>
+        <div class="navbar-item">
+          <a class="navbar-brand" href="https://www.cnrs.fr">
+            <img class="cnrs-logo" src="../../../../_/img/logo-cnrs.svg" alt="CNRS logo"/>
+          </a>
+        </div>
+        <div class="navbar-item">
+          <a class="navbar-brand" href="https://www.unistra.fr">
+            <img class="unistra-logo" src="../../../../_/img/unistra-logo.svg" alt="Université de Strasbourg logo"/>
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<a href="#" class="menu-expand-toggle"></a>
+<div class="nav-container" data-component="user" data-version="0.112">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <h3 class="title"><a href="../../index.html">User Manual</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../index.html">Introduction</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../index.html#feelpp">What is Feel++?</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../index.html#purpose">What is the purpose of this manual ?</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../index.html#scope">What is the scope of this manual?</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../index.html#target">Who is this book for?</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../index.html#discuss">Where to discuss about this manual</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../index.html#contribute">How to contribute to this manual</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../how-feelpp-works.html">How Feel++ works</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../install/index.html">Get Feel++</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../install/start.html">Run Your First Simulation</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../install/get.html">Packages and Platforms</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../install/containers.html">Docker and Apptainer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../install/sources.html">Get Feel++ From Sources</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../install/prerequisites-dev.html">Programming Environment</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../install/linux.html">Linux</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../install/mac.html">Mac</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../install/windows.html">Windows</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../install/compiling-external-projects.html">Compiling Third Party Software</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../install/compile.html">Compiling</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../install/test.html">Testing</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../using/index.html">Using Feel++</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../using/docker.html">Starting Feel++ with Docker</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../using/docker.html#installation">Installation</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../using/docker.html#usage">Usage</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../using/expr.html">Using mathematical expressions</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Using Feel++ Tools</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../using/tools/remotedata.html">Remote Data</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../using/tools/mesh_partitioner.html">Mesh Partitioner</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../using/tools/mesh_exporter.html">Mesh Exporter</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../using/tools/fmu.html">FMI FMU</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../../toolboxes/0.112/index.html">Toolboxes Manuals</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../using/toolboxes/index.html">Toolbox Commands</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../../toolboxes/0.112/cfpdes/coefficientformpdes.html">Coefficient form PDEs</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../../toolboxes/0.112/electric/electric.html">Electrostatics</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../../toolboxes/0.112/cfd/fluid.html">Fluid dynamics</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../../toolboxes/0.112/fsi/fsi.html">Fluid–structure interaction</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../../toolboxes/0.112/hdg/hdg_coupledpoisson.html">HDG coupled Poisson</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../../toolboxes/0.112/hdg/hdg_elasticity.html">HDG elasticity</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../../toolboxes/0.112/hdg/hdg_poisson.html">HDG Poisson</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../../toolboxes/0.112/heat/heat.html">Heat transfer</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../../toolboxes/0.112/heatfluid/heatfluid.html">Heat transfer in fluids</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../../toolboxes/0.112/csm/solid.html">Solid mechanics</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../../toolboxes/0.112/thermoelectric/thermoelectric.html">Thermoelectricity</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../index.html">Using Feel++ in Python</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../pyfeelpp/index.html">pyFeel++</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../pyfeelpp/core.html">Initializing Feel++</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../pyfeelpp/mesh.html">Creating a mesh</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../pyfeelpp/expr.html">Manipulating Expressions</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../pyfeelpp/discr.html">Manipulating functions and function spaces</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../pyfeelpp/integrals.html">Computing integrals</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../pyfeelpp/filters.html">Exporting results for visualisation</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="index.html">pyFeel++ Toolboxes</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="modelproperties.html">Model Properties</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="cfpdes.index.html">Coefficient Formulation PDEs</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="cfpdes.poisson.html">Coefficient Formulation PDEs Poisson Equation</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="4">
+    <a class="nav-link" href="cfpdes.linearelasticity.html">Coefficient Formulation PDEs Linear Elasticity Equation</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../pyfeelppmor/index.html">pyFeel++ MOR</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../pyfeelppmor/parameterSpace.html">Parameter space</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../pyfeelppmor/parameters.html">Parameters</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../pyfeelppmor/petscDouble.html">PETSc vector and matrix</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../pyfeelppmor/toolboxmor.html">Toolbox MOR</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../pyfeelppmor/reducedbasis.html">Python module <code>reducedbasis</code></a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../pyfeelppmor/reducedbasis_offline.html">Offline stage</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../cpp/index.html">Using Feel++ in C++</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../cpp/laplacian.html">Minimal application</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../conclusion/index.html">What&#8217;s Next?</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../../../home/acknowledgments.html">Acknowledgments</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../../home/acknowledgments.html#_funding">Funding</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../../home/acknowledgments.html#_contributors">Contributors</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../../home/consortium.html">Consortium</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../conclusion/glossary.html">Glossary</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">User Manual</span>
+    <span class="version">0.112</span>
+  </div>
+  <ul class="components">
+      <li class="component is-current">
+        <a class="title" href="../../../latest/index.html">User Manual</a>
+          <ul class="versions">
+              <li class="version is-latest">
+                <a href="../../../latest/index.html">latest</a>
+              </li>
+              <li class="version is-current">
+                <a href="../../index.html">0.112</a>
+              </li>
+              <li class="version">
+                <a href="../../../0.110/index.html">0.110</a>
+              </li>
+              <li class="version">
+                <a href="../../../0.109/index.html">0.109</a>
+              </li>
+          </ul>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../toolboxes/latest/index.html">Toolboxes Manual</a>
+          <ul class="versions">
+              <li class="version is-latest">
+                <a href="../../../../toolboxes/latest/index.html">latest</a>
+              </li>
+              <li class="version">
+                <a href="../../../../toolboxes/0.112/index.html">0.112</a>
+              </li>
+              <li class="version">
+                <a href="../../../../toolboxes/0.110/index.html">0.110</a>
+              </li>
+              <li class="version">
+                <a href="../../../../toolboxes/0.109/index.html">0.109</a>
+              </li>
+          </ul>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../mor/latest/index.html">Model Order Reduction Manual</a>
+          <ul class="versions">
+              <li class="version is-latest">
+                <a href="../../../../mor/latest/index.html">latest</a>
+              </li>
+              <li class="version">
+                <a href="../../../../mor/0.112/index.html">0.112</a>
+              </li>
+              <li class="version">
+                <a href="../../../../mor/0.110/index.html">0.110</a>
+              </li>
+              <li class="version">
+                <a href="../../../../mor/0.109/index.html">0.109</a>
+              </li>
+          </ul>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../dev/latest/index.html">Developer manuals</a>
+          <ul class="versions">
+              <li class="version is-latest">
+                <a href="../../../../dev/latest/index.html">latest</a>
+              </li>
+              <li class="version">
+                <a href="../../../../dev/0.112/index.html">0.112</a>
+              </li>
+              <li class="version">
+                <a href="../../../../dev/0.110/index.html">0.110</a>
+              </li>
+              <li class="version">
+                <a href="../../../../dev/0.109/index.html">0.109</a>
+              </li>
+          </ul>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../feelpp-project/index.html">Template Project</a>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../contribute/index.html">Toolboxes Contribution Guide</a>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../data/index.html">Data Manual</a>
+      </li>
+      <li class="component">
+        <a class="title" href="../../../../math/index.html">Feel++ Mathematics</a>
+      </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+  <button class="nav-toggle"></button>
+    <a href="../../../../home/index.html" class="home-link"></a>
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../../index.html">User Manual</a></li>
+    <li><a href="../index.html">Using Feel++ in Python</a></li>
+    <li><a href="index.html">pyFeel++ Toolboxes</a></li>
+    <li><a href="cfpdes.index.html">Coefficient Formulation PDEs</a></li>
+    <li><a href="cfpdes.linearelasticity.html">Coefficient Formulation PDEs Linear Elasticity Equation</a></li>
+  </ul>
+</nav>
+
+  <div class="page-versions">
+  <button class="version-menu-toggle" title="Show other versions of page">0.112</button>
+  <div class="version-menu">
+    <a class="version" href="../../../latest/python/pyfeelpptoolboxes/cfpdes.linearelasticity.html">latest</a>
+    <a class="version is-current" href="cfpdes.linearelasticity.html">0.112</a>
+    <a class="version is-missing" href="../../../0.110/index.html">0.110</a>
+    <a class="version is-missing" href="../../../0.109/index.html">0.109</a>
+  </div>
+</div>
+
+    <div class="edit-this-page"><a href="https://github.com/feelpp/book.feelpp.org/blob/v0.112/docs/user/modules/python/pages/pyfeelpptoolboxes/cfpdes.linearelasticity.adoc">Edit this Page</a></div>
+  
+  <div class="page-downloads">
+  <span class="label">Download as</span>
+  <ul class="download-options">
+    <li>
+      <a onclick="print(this)" href="#" data-toggle="tooltip" data-placement="left" title="Print to PDF"
+         class="pdf-download">
+        <img class="pdf-file-icon icon" src="../../../../_/img/pdf.svg"/> .pdf
+      </a>
+    </li>
+      <li>
+        <a href="../_attachments/pyfeelpptoolboxes/cfpdes.linearelasticity.ipynb"
+           title="Download Jupyter Notebook" data-toggle="tooltip" data-placement="left" class="jupyter-download">
+          <img class="jupyter-file-icon icon" src="../../../../_/img/jupyter-logo.svg"/> .ipynb
+        </a>
+      </li>
+  </ul>
+</div>
+</div>
+
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">The linear elasticity equation with Coefficient Form PDEs toolbox</h1>
+<div class="sect1">
+<h2 id="_introduction"><a class="anchor" href="#_introduction"></a>1. Introduction</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This notebook deals with the finite element approximation of deformable continuum mechanics problems in three space dimensions.
+The domain \(\Omega \subset \mathbb{R}^3\) represents a deformable medium, initially at rest and to which an external loading \(f: \Omega \rightarrow \mathbb{R}^3\) is applied.
+The objective is to determine the displacement field \(u: \Omega \rightarrow \mathbb{R}^3\) induced by this loading once the medium has reached equilibrium.
+It is assumed that the deformations are small enough to be modeled in the framework of linear elasticity.
+For simplicity, it is also assumed that the medium is isotropic.</p>
+</div>
+<div class="paragraph">
+<p>We note \(\sigma: \Omega \rightarrow \mathbb{R}^{3,3}\) the stress field.
+The equilibrium condition is written as follows</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\nabla \cdot \sigma+f=0 \quad \text { in } \Omega\]
+</div>
+</div>
+<div id="def:deformation" class="sidebarblock def">
+<div class="content">
+<div class="title">Strain tensor.</div>
+<div class="paragraph">
+<p>Let us note \(\varepsilon(u): \Omega \rightarrow \mathbb{R}^{3,3}\) the linearized deformation field defined by</p>
+</div>
+<div id="eq-def-epsilon" class="stemblock">
+<div class="content">
+\[\varepsilon(u)=\frac{1}{2}\left(\nabla u+\nabla u^T\right) .\]
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+\(\nabla u\) is the field with values in \(\mathbb{R}^{3,3}\) of components \((\nabla u)_{i j}=\partial_j u_i, i, j \in\{1,2,3\}\).
+</td>
+</tr>
+</table>
+</div>
+<div id="def:stress" class="sidebarblock def">
+<div class="content">
+<div class="title">Stress-strain relation.</div>
+<div class="paragraph">
+<p>In the framework of linear elasticity, the stress field is expressed as a function of the linearized strain field as</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\sigma(u)=\lambda \operatorname{tr}(\varepsilon(u)) \mathcal{I}_3+2 \mu \varepsilon(u)\]
+</div>
+</div>
+<div class="paragraph">
+<p>where \(\lambda\) and \(\mu\) are the Lamé coefficients and \(\mathcal{I}_3\) the identity matrix in \(\mathbb{R}^{3,3}\). Using <a href="#eq-def-epsilon">the definition of the deformation tensor</a>, we get</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\sigma(u)=\lambda(\nabla \cdot u) \mathcal{I}_3+\mu\left(\nabla u+\nabla u^T\right)\]
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>The Lamé coefficients are phenomenological coefficients which, for thermodynamic reasons, are constrained by the relations \(\mu&gt;0\) and \(\lambda+\frac{2}{3} \mu \geq 0\).</p>
+</div>
+<div class="paragraph">
+<p>For simplicity, we assume that \(\lambda \geq 0\) and that the medium is homogeneous so that the coefficients \(\lambda\) and \(\mu\) are constants.
+In some applications, it is more convenient to introduce the Young&#8217;s modulus \(E\) and the Poisson&#8217;s ratio \(\nu\) such that</p>
+</div>
+<div id="prop:young" class="sidebarblock prop">
+<div class="content">
+<div class="title">Relation between Lamé coefficients and Young&#8217;s modulus.</div>
+<div class="stemblock">
+<div class="content">
+\[\left\{\begin{aligned}
+E=\mu \frac{3 \lambda+2 \mu}{\lambda+\mu} \quad \text { and } \quad v = \frac{\lambda} {2  (\lambda + \mu)}\\
+\lambda = \frac{E \ \nu} {(1 + \nu) \ (1 - 2\nu)},\quad \mu = \frac{E} {2  (1 + \nu)}
+
+\end{aligned}
+\right.\]
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>The Poisson coefficient is such that \(-1 \leq \nu&lt;\frac{1}{2}\); moreover, \(\nu \geq 0\) if \(\lambda \geq 0\). A Poisson&#8217;s ratio very close to \(\frac{1}{2}\) (i.e. Lamé coefficients such that the ratio \(\frac{1}{2}\) is very large) characterizes a practically incompressible material.</p>
+</div>
+<div class="paragraph">
+<p>The model problem  must be completed by boundary conditions. In the following, two cases are considered.</p>
+</div>
+<div id="def:dirichlet" class="sidebarblock def">
+<div class="content">
+<div class="title">Homogeneous Dirichlet problem</div>
+<div class="paragraph">
+<p>we impose the boundary condition</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[u=0 \quad \text { on } \partial \Omega\]
+</div>
+</div>
+</div>
+</div>
+<div id="def:neumann" class="sidebarblock def">
+<div class="content">
+<div class="title">Pure traction problem (or Neumann problem)</div>
+<div class="paragraph">
+<p>we impose the boundary condition</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\sigma(u) \cdot n=g \quad \text { on } \partial \Omega\]
+</div>
+</div>
+<div class="paragraph">
+<p>where \(g: \partial \Omega \rightarrow \mathbb{R}^3\) represents a force field applied on the edge of \(\Omega\) and \(n\) the exterior normal to \(\Omega\).</p>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>Other boundary conditions are possible such as, for example, mixed Dirichlet-Neumann conditions.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_the_mathematical_framework"><a class="anchor" href="#_the_mathematical_framework"></a>2. The mathematical framework</h2>
+<div class="sectionbody">
+<div id="eq-def-a" class="sidebarblock def">
+<div class="content">
+<div class="title">Weak formulation.</div>
+<div class="paragraph">
+<p>On \(\left[H^1(\Omega)\right]^3 \times\left[H^1(\Omega)\right]^3\), we introduce the bilinear form</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[a(v, w)=\int_{\Omega} \sigma(v): \varepsilon(w)=\int_{\Omega} \lambda(\nabla \cdot v)(\nabla \cdot w)+\int_{\Omega} 2 \mu \varepsilon(v): \varepsilon(w).\]
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+For two matrices \(\sigma\) and \(\varepsilon\) in \(\mathbb{R}^{3,3}, \sigma: \varepsilon\) denotes their maximal contraction, which is equal to \(\sum_{i, j=1}^3 \sigma_{i j} \varepsilon_{i j}\).
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>It is clear that \(a \in \mathcal{L}\left(\left[H^1(\Omega)\right]^3 \times\left[H^1(\Omega)\right]^3 ; \mathbb{R}\right)\).
+Moreover, the bilinear form \(a\) is symmetric and positive.
+On the other hand, the bilinear form \(a\) is singular.
+Indeed, by introducing the vector space of rigid displacements</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\mathcal{R}=\left\{z \in\left[H^1(\Omega)\right]^3 ; \exists(\alpha, \beta) \in \mathbb{R}^3 \times \mathbb{R}^3, \forall x \in \Omega, z(x)=\alpha+\beta \times x\right\}\]
+</div>
+</div>
+<div class="paragraph">
+<p>we have the equivalence</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[(z \in \mathcal{R}) \Longleftrightarrow\left(\forall v \in \left[H^1(\Omega)\right]^3, a(z, v)=0\right) .\]
+</div>
+</div>
+<div class="paragraph">
+<p>We note that a rigid displacement consists in the compound of a translation and a rotation and that</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\mathcal{R} \cap\left[H_0^1(\Omega)\right]^3=\{0\}\]
+</div>
+</div>
+<div class="paragraph">
+<p>since the only rigid displacement that preserves the boundary is the zero displacement.</p>
+</div>
+<div class="sect2">
+<h3 id="_homogeneous_dirichlet_problem"><a class="anchor" href="#_homogeneous_dirichlet_problem"></a>2.1. Homogeneous Dirichlet problem.</h3>
+<div class="paragraph">
+<p>In order to write the homogeneous Dirichlet problem in weak form, we introduce the functional space</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[V_{\mathrm{D}}=\left[H_0^1(\Omega)\right]^3\]
+</div>
+</div>
+<div class="paragraph">
+<p>and the linear form \(f_{\mathrm{D}} \in V_{\mathrm{D}}^{\prime}\) such that for any \(w \in V_{\mathrm{D}}\),</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[f_{\mathrm{D}}(w)=\int_{\Omega} f \cdot w\]
+</div>
+</div>
+<div id="eq-problem-D" class="sidebarblock prob">
+<div class="content">
+<div class="title">Problem Formulation</div>
+<div class="paragraph">
+<p>We obtain the following problem:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\text { Find } u \in V_{\mathrm{D}} \text { such that }
+a(u, w)=f_{\mathrm{D}}(w), \quad \forall w \in V_{\mathrm{D}} .\]
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>The well-posedness of <a href="#eq-problem-D">the previous problem</a> follows from the following inequality</p>
+</div>
+<div id="lem:1st-korn-ineq" class="sidebarblock lem">
+<div class="content">
+<div class="title">Lemma First Korn inequality.</div>
+<div class="paragraph">
+<p>Let \(\Omega\) be a domain of \(\mathbb{R}^3\). Let \(\|\varepsilon(v)\|_{0, \Omega}=\left(\int_{\Omega} \varepsilon(v): \varepsilon(v)\right)^{\frac{1}{2}}\). There exists a constant \(\boldsymbol{\kappa}_{\Omega}\) such that
+[[1st-korn-ineq]]</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\forall v \in\left[H_0^1(\Omega)\right]^3, \quad \kappa_{\Omega}\|v\|_{1, \Omega} \leq \|\varepsilon(v)\|_{1, \Omega}.\]
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>The <a href="#lem:1st-korn-ineq">inequality</a> implies the coercivity of the bilinear form \(a\) on \(V_{\mathrm{D}}=\left[H_0^1(\Omega)\right]^3\) since</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\forall v \in\left[H_0^1(\Omega)\right]^3, \quad a(v, v) \geq 2 \mu|\varepsilon(v)\|_{0, \Omega}^2 \geq 2 \mu \kappa_{\Omega}^2|v||_{1, \Omega}^2 .\]
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_pure_traction_problem"><a class="anchor" href="#_pure_traction_problem"></a>2.2. Pure traction problem</h3>
+<div class="paragraph">
+<p>The mathematical study of the pure traction problem requires some precautions.</p>
+</div>
+<div class="paragraph">
+<p>Indeed, we cannot look for the solution \(u\) in \(\left[H^1(\Omega)\right]^3\) and ask that for any \(w \in\left[H^1(\Omega)\right]^3\), \(a(u, w)=\int_{\Omega} f \cdot w+\int_{\partial \Omega} g \cdot w\) because the bilinear form \(a\) is singular on \(\left[H^1(\Omega)\right]^3\).</p>
+</div>
+<div id="def:rigid" class="sidebarblock def">
+<div class="content">
+<div class="title">Necessary condition for the existence of a solution.</div>
+<div class="paragraph">
+<p>A necessary condition for the existence of a solution is that</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\forall z \in \mathcal{R}, \quad \int_{\Omega} f \cdot z+\int_{\partial \Omega} g \cdot z=0 .\]
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>This equation expresses the fact that the resultant of all external forces and their moments are zero.
+Moreover, the solution \(u\), if it exists, is determined only to the nearest rigid displacement.
+We therefore consider the functional space</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[V_{\mathrm{N}}=\left\{v \in\left[H^1(\Omega)\right]^3; \int_{\Omega} v=0; \int_{\Omega} \nabla \times v=0\right\},\]
+</div>
+</div>
+<div class="paragraph">
+<p>and the linear form \(f_{\mathrm{N}} \in V_{\mathrm{N}}^{\prime}\) such that for any \(w \in V_{\mathrm{N}}\),</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[f_{\mathrm{N}}(w)=\int_{\Omega} f \cdot w+\int_{\partial \Omega} g \cdot w .\]
+</div>
+</div>
+<div class="paragraph">
+<p>We obtain the following problem:</p>
+</div>
+<div id="pure-traction-problem-varf" class="stemblock">
+<div class="content">
+\[\left\{\begin{array}{l}
+\text { Find } u \in V_{\mathrm{N}} \text { such that } \\
+a(u, w)=f_{\mathrm{N}}(w), \quad \forall w \in V_{\mathrm{N}}
+\end{array}\right.\]
+</div>
+</div>
+<div class="paragraph">
+<p>The well-posedness of <a href="#pure-traction-problem-varf">this problem</a> follows from the following inequality</p>
+</div>
+<div id="lem:2nd-korn-ineq" class="sidebarblock lem">
+<div class="content">
+<div class="title">Lemma Second inequality of Korn.</div>
+<div class="paragraph">
+<p>Let \(\Omega\) be a domain of \(\mathbb{R}^3\). There exists a constant \(\kappa_{\Omega}^{\prime}\) such that
+[[2nd-korn-ineq]]</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\forall v \in\left[H^1(\Omega)\right]^3, \quad \boldsymbol{\kappa}_{\Omega}^{\prime}\|v\|_{1, \Omega} \leq \|\varepsilon(v)\|_{0, \Omega}+\|v\|_{0, \Omega}\]
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>We show that the <a href="#lem:2nd-korn-ineq">inequality</a>  implies the coercivity of the bilinear form \(a\) on \(V_{\mathrm{N}}\).</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>In continuum mechanics, the test function \(w\) involved in the weak formulations is interpreted as an admissible virtual displacement field and the weak formulations express the principle of virtual work. Moreover, the bilinear form \(a\) being symmetric and coercive on \(V_{\mathrm{D}}\) and \(V_{\mathrm{N}}\), the unique solution, respectively, minimizes on \(V_{\mathrm{D}}\) and \(V_{\mathrm{N}}\) the energy functional</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\mathcal{E}_{\mathrm{D}}(v)=\frac{1}{2} \lambda \int_{\Omega}(\nabla \cdot v)^2+\frac{1}{2} \mu \int_{\Omega} \varepsilon(v): \varepsilon(v)-f_{\mathrm{D}}(v)\]
+</div>
+</div>
+<div class="paragraph">
+<p>and</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\mathcal{E}_{\mathrm{N}}(v)=\frac{1}{2} \lambda \int_{\Omega}(\nabla \cdot v)^2+\frac{1}{2} \mu \int_{\Omega} \varepsilon(v): \varepsilon(v)-f_{\mathbb{N}}(v)\]
+</div>
+</div>
+<div class="paragraph">
+<p>We find the principle of least energy. The quadratic terms in \(v\)  represent the elastic energy of deformation and the linear terms the potential energy under the external force field.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_conformal_approximation"><a class="anchor" href="#_conformal_approximation"></a>3. Conformal approximation</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>We consider a conformal approximation of problems by Lagrangian finite elements.
+We suppose that \(\Omega\) is a polyhedron of \(\mathbb{R}^3\) and we consider a regular and conformal family of affine meshes of \(\Omega\) that we note \(\left\{\mathcal{T}_h\right\}_{h&gt;0}\).
+We choose as reference finite element \(\left\{\widehat{K}, \widehat{P}, \widehat{Sigma}\right\}\) a Lagrangian finite element of degree \(k \geq 1\).</p>
+</div>
+<div class="sect2">
+<h3 id="_homogeneous_dirichlet_problem_2"><a class="anchor" href="#_homogeneous_dirichlet_problem_2"></a>3.1. Homogeneous Dirichlet problem</h3>
+<div class="paragraph">
+<p>In order to construct a \(V_{\mathrm{D}}\)-conformal approximation space, we pose</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[V_{\mathrm{D} h}=\left[P_{\mathrm{c}, h}^k\right]^3 \cap\left[H_0^1(\Omega)\right]^3,\]
+</div>
+</div>
+<div class="paragraph">
+<p>The elements of \(V_{\mathrm{D} h}\) are the vector fields of which each component is in \(P_{\mathrm{c}, h}^k\) and which cancel on the boundary of \(\Omega\).
+We consider the following approximate problem:</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\left\{\begin{array}{l}
+\text { Search } u_h \in V_{\mathrm{D} h} \text { such as } \\
+a\left(u_h, w_h\right)=f_{\mathrm{D}}\left(w_h\right), \quad \forall w_h \in V_{\mathrm{D} h},
+\end{array}\right.\]
+</div>
+</div>
+<div class="paragraph">
+<p>which is clearly well-posed since \(a\) is coercive on \(V_{\mathrm{D}}\) and \(V_{\mathrm{D}h} \subset V_{\mathrm{D}}\).</p>
+</div>
+<div id="thm:convergence" class="sidebarblock thm">
+<div class="content">
+<div class="title">Theorem Convergence.</div>
+<div class="paragraph">
+<p>With the above assumptions, we suppose that the unique solution \(u\) is in
+\(\left[H^{k+1}(\Omega) \cap H_0^1(\Omega)\right]^3\). Then, there exists a constant \(c\) such that for all \(h\),</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\left\|u-u_h\right\|_{1, \Omega} \leq c b^k|u|_{k+1, \Omega}\]
+</div>
+</div>
+<div class="paragraph">
+<p>Moreover, if the problem  is regularizing (i.e., if there exists a constant \(c_s\) such that for any \(f \in\left[L^2(\Omega)\right]^3\), the unique solution satisfies \(\|u|_{2, \Omega} \leq c_s\|f|_{0, \Omega}\)), there exists a constant \(c\) such that for any \(h\),</p>
+</div>
+<div id="estimation-conv" class="stemblock">
+<div class="content">
+\[\left\|u-u_h\right\|_{0, \Omega} \leq c h^{k+1}|u|_{k+1, \Omega} .\]
+</div>
+</div>
+</div>
+</div>
+<details id="proof-1" class="proof">
+<summary class="title">Elements of proof</summary>
+<div class="content">
+<div class="paragraph">
+<p>The <a href="#estimation-conv">estimation</a> results from the lemma of Céa  and the interpolation theorem which we apply component by component. The estimate results from the Aubin-Nitsche lemma.</p>
+</div>
+</div>
+</details>
+</div>
+<div class="sect2">
+<h3 id="_pure_traction_problem_2"><a class="anchor" href="#_pure_traction_problem_2"></a>3.2. Pure traction problem</h3>
+<div class="paragraph">
+<p>For the pure traction problem, one way to eliminate the arbitrary rigid displacement at the discrete level is to:</p>
+</div>
+<div class="olist lowerroman">
+<ol class="lowerroman" type="i">
+<li>
+<p>impose that the displacement at one mesh node, \(a_0\), is zero;</p>
+</li>
+<li>
+<p>choose three other mesh nodes, \(a_1, a_2, a_3\), and three unit vectors, \(\tau_1, \tau_2, \tau_3\), such that the set \(\left\{\left(a_i-a_0\right) \times \tau_i\right\}_{1 \leq i \leq 3}\) forms a basis of \(\mathbb{R}^3\);</p>
+</li>
+<li>
+<p>impose that the displacement at the node \(a_i\) along the direction \(\boldsymbol{\tau}_i\) is zero.</p>
+</li>
+</ol>
+</div>
+<div id="def:space-pure-traction" class="sidebarblock def">
+<div class="content">
+<div class="title">Pure Traction approximation space</div>
+<div class="paragraph">
+<p>This leads to the approximation space</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+V_{\mathrm{N} h}=\left\{v_h \in\left[\mathcal{C}^0(\bar{\Omega})\right]^3 ;\right. &amp; \forall K \in \mathcal{T}_h, v_h \circ T_K \in[\widehat{P}]^3 ; \\ &amp; \left.v_h\left(a_0\right)=0 ; v_h\left(a_i\right) \cdot \tau_i=0, i \in\{1,2,3\}\right\} .
+\end{aligned}\]
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>We consider the following approximated problem:</p>
+</div>
+<div id="approx-problem-N" class="stemblock">
+<div class="content">
+\[\left\{\begin{array}{l}
+\text { Find } u_h \in V_{\mathrm{N} h} \text { such as } \\
+a\left(u_h, w_h\right)=f_{\mathrm{N}}\left(w_h\right), \quad \forall w_h \in V_{\mathrm{N} h} .
+\end{array}\right.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Using the second Korn inequality, we show that the bilinear form \(a\) is coercive on \(V_{\mathrm{N} h}\) so that the <a href="#approx-problem-N">discrete problem</a>  is well posed.</p>
+</div>
+<div id="thm:convergence-N" class="sidebarblock thm">
+<div class="content">
+<div class="title">Theorem Convergence.</div>
+<div class="paragraph">
+<p>With the above assumptions, we suppose that the unique solution u of <a href="#pure-traction-problem-varf">continuous problem</a> is in \(\left[H^{k+1}(\Omega)\right]^3 \cap V_{\mathrm{N}}\). Then there exists a constant \(c\) such that for all \(h\),</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\left\|u-u_h\right\|_{1, \Omega} \leq c h^k|u|_{k+1, \Omega} .\]
+</div>
+</div>
+<div class="paragraph">
+<p>Moreover, if \(g=0\) and if the <a href="#pure-traction-problem-varf">problem</a>  is regularizing, (i.e. if there exists a constant \(c_s\) such that for any \(f \in\left[L^2(\Omega)\right]^3\), the unique solution of <a href="#pure-traction-problem-varf">problem</a> with \(g=0\) satisfies \(\left.\|u\|_{2, \Omega} \leq c_s\|f\|_{0, \Omega}\right)\)), there exists a constant \(c\) such that for any \(h\),</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\left\|u-u_h\right\|_{0, \Omega} \leq c h^{k+1}|u|_{k+1, \Omega}\]
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>A sufficient condition for the problems  to be regularizing is that the polyhedron \(\Omega\) is convex and that \(g=0\); see, for example, the book by <a href="#grisvard">Grisvard</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_example"><a class="anchor" href="#_example"></a>3.3. Example</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-python hljs" data-lang="python"># To be done</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_virtually_incompressible_materials_loss_of_coercivity"><a class="anchor" href="#_virtually_incompressible_materials_loss_of_coercivity"></a>4. Virtually incompressible materials: loss of coercivity</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>We are now interested in materials whose ratio of Lamé coefficients is such that
+<a id="coercivity-loss"></a>]</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\frac{\lambda}{\mu} \gg 1\]
+</div>
+</div>
+<div class="paragraph">
+<p>This situation occurs when the <strong>Poisson&#8217;s ratio</strong> is very close to \(\frac{1}{2}\), i.e. for practically incompressible materials.</p>
+</div>
+<div class="paragraph">
+<p>For such materials, it is observed that if we use a mesh that is not fine enough, the discrete solution is polluted by spurious oscillations. This phenomenon, called <strong>coercivity loss</strong>.
+The ratio \(\frac{\lambda}{\mu}\) being very large, it is not reasonable to absorb it in the generic constants \(c\) appearing in the error estimates.
+We consider the bilinear form \(a\) defined <a href="#eq-def-a">above</a>.</p>
+</div>
+<div id="def:alpha-omega" class="sidebarblock def">
+<div class="content">
+<div class="title">Definition Coercivity and Continuity constants.</div>
+<div class="paragraph">
+<p>We pose</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+&amp; \alpha_a=\inf _{v \in V} \frac{a(v, v)}{\|v\|_{1, \Omega}^2} \\
+&amp; \omega_a=\sup _{v \in V} \sup _{w \in V} \frac{a(v, w)}{\|v\|_{1, \Omega}\|w\|_{1, \Omega}}
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>where \(V\) is the functional space on which the continuous problem is posed.</p>
+</div>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Under the <a href="#coercivity-loss">hypothesis</a>, we show that the ratio \(\frac{\omega_a}{\alpha_a}\) is of order \(\frac{\lambda}{\mu}\).
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Using the convergence analysis presented in the previous section, we obtain the error estimate</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\left\|u-u_h\right\|_{1, \Omega} \leq c \frac{\lambda}{\mu} h^k|u|_{k+1, \Omega}\]
+</div>
+</div>
+<div class="paragraph">
+<p>with a constant \(c\) independent of \(h\) and the ratio \(\frac{\lambda}{\mu}\). This estimate shows that the mesh must be fine enough for the error to be controlled.</p>
+</div>
+<div class="sect2">
+<h3 id="_example_of_coercivity_loss"><a class="anchor" href="#_example_of_coercivity_loss"></a>4.1. Example of coercivity loss</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-python hljs" data-lang="python"># TODO</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_bibliography"><a class="anchor" href="#_bibliography"></a>Bibliography</h2>
+<div class="sectionbody">
+<div class="ulist bibliography">
+<ul class="bibliography">
+<li>
+<p><a id="grisvard"></a>[grisvard] GRISVARD (P.), Singularities in Boundary Value Problems. Masson, Paris, France, 1992.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="cfpdes.poisson.html">Coefficient Formulation PDEs Poisson Equation</a></span>
+  <span class="next"><a href="../pyfeelppmor/index.html">pyFeel++ MOR</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <div class="container">
+    <div class="sharethis-inline-share-buttons"></div>
+    <div class="footer-links">
+      <div class="col">
+        <div class="footer-logo">
+          <a href="https://www.cemosis.fr" class="icon">
+            <img src="../../../../_/img/logoCemosisTransparent.png" alt="Cemosis">
+          </a>
+        </div>
+      </div>
+      <div class="col">
+        <ul>
+          <li><a href="https://docs.cemosis.fr" target="_blank" rel="noopener">Projects Documentation</a></li>
+          <li><a href="https://join.slack.com/t/feelpp/shared_invite/zt-2qe0q9hw-4pVbhohCXUE6Po9Ma8dbiQ" target="_blank" rel="noopener">Forums(Slack)</a></li>
+        </ul>
+      </div>
+      <div class="col">
+        <ul>
+          <li><a href="https://www.cemosis.fr" target="_blank" rel="noopener">Cemosis</a></li>
+          <li><a href="https://www.cemosis.fr/news" target="_blank" rel="noopener">News</a></li>
+          <li><a href="https://www.cemosis.fr/projects" target="_blank" rel="noopener">Projects</a></li>
+        </ul>
+      </div>
+      <div class="col">
+        <ul>
+          <li><a href="https://docs.feelpp.org" target="_blank" rel="noopener">Feel++ Documentation</a></li>
+          <li><a href="http://docs.feelpp.org/user/">Get Started</a></li>
+          <li><a href="http://docs.feelpp.org/user//install/distributions/">Downloads</a></li>
+        </ul>
+      </div>
+      <div class="col">
+        <ul class="social-icons">
+          <li>
+            <svg  width="14" height="14" viewBox="0 0 32 32"> <path id="facebook" class="cls-1" d="M29,0H3A2.652,2.652,0,0,0,0,3V29a2.652,2.652,0,0,0,3,3H16V18H12V14h4V12a6.452,6.452,0,0,1,6-6h4v4H22a2.151,2.151,0,0,0-2,2v2h6l-1,4H20V32h9a2.652,2.652,0,0,0,3-3V3A2.652,2.652,0,0,0,29,0Z"/></svg>
+            <a href="https://www.facebook.com/cemosis.fr" class="icon">
+            Facebook
+            </a>
+          </li>
+          <li>
+            <svg  width="14" height="14" viewBox="0 0 32.1 26.1"> <path id="twitter" class="cls-1" d="M32,7.1a11.836,11.836,0,0,1-3.8,1,6.462,6.462,0,0,0,2.9-3.6,12.606,12.606,0,0,1-4.2,1.6A6.492,6.492,0,0,0,22.1,4a6.594,6.594,0,0,0-6.6,6.6,7.719,7.719,0,0,0,.2,1.5A18.458,18.458,0,0,1,2.2,5.2a6.294,6.294,0,0,0-.9,3.3A6.765,6.765,0,0,0,4.2,14a6.109,6.109,0,0,1-3-.8v.1a6.543,6.543,0,0,0,5.3,6.4,4.678,4.678,0,0,1-1.7.2,4.869,4.869,0,0,1-1.2-.1,6.679,6.679,0,0,0,6.1,4.6,12.917,12.917,0,0,1-8.2,2.8,9.151,9.151,0,0,1-1.6-.1,18.438,18.438,0,0,0,10.1,3c12.1,0,18.7-10,18.7-18.7v-.8A13.336,13.336,0,0,0,32,7.2Z" transform="translate(0.1 -4)"/></svg>
+            <a href="https://twitter.com/cemosis" class="icon">
+              Twitter
+            </a>
+          </li>
+          <li>
+          <svg  width="14" height="14" viewBox="0 0 32 32"> <path id="linkedin" class="cls-1" d="M29,0H3A3.076,3.076,0,0,0,0,3V29a3.009,3.009,0,0,0,3,3H29a2.946,2.946,0,0,0,3-3V3A3.009,3.009,0,0,0,29,0ZM12,26H8V12h4ZM10,10a2,2,0,1,1,2-2A2.006,2.006,0,0,1,10,10ZM26,26H22V18a2,2,0,0,0-4,0v8H14V12h4v2.5c.8-1.1,2.1-2.5,3.5-2.5A4.736,4.736,0,0,1,26,17Z"/></svg>
+              <a href="https://www.linkedin.com/company/cemosis" class="icon">
+             Linkedin
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-terms">
+      <div class="footer-terms-copyright">
+          <span>© 2026 Cemosis, Université de Strasbourg</span>
+      </div>
+      <div class="footer-terms-links">
+        <a href="terms-of-use.html">Terms of Use</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="cookie-policy.html">Cookie Policy</a>
+        <a href="support-policy.html">Support Policy</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script id="site-script" data-search="pagefind" src="../../../../_/js/site.js" data-site-url="https://docs.feelpp.org" data-site-root-path="../../../.." data-ui-root-path="../../../../_"></script>
+
+
+<!-- Font Awesome JS removed to use webfont icons only -->
+<script async src="../../../../_/js/vendor/highlight.js"></script>
+
+
+<script type="text/javascript">
+function toggleFullScreen() {
+   var doc = window.document;
+   var docEl = doc.documentElement;
+
+   var requestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+   var cancelFullScreen = doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+
+   if(!doc.fullscreenElement && !doc.mozFullScreenElement && !doc.webkitFullscreenElement && !doc.msFullscreenElement) {
+       requestFullScreen.call(docEl);
+   }
+   else {
+       cancelFullScreen.call(doc);
+   }
+}
+</script>
+  </body>
+</html>
