@@ -1210,7 +1210,8 @@ fpp list --online</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>These studies use the Ubuntu 24.04 profile for Feel++ 0.112.0.
+<p>Most studies use the Ubuntu 24.04 profile for Feel++ 0.112.0.
+The six three-dimensional conductor studies use <a href="#conductor-profile">a separate 0.112.1 profile</a>.
 The launcher selects the runtime. Add <code>--runtime native</code> to use an installed solver.
 With Slurm, add <code>--slurm sbatch</code> to submit the calculation, or <code>--slurm srun</code> for an interactive step.
 The launcher checks the inputs before submission. Use a directory visible from the compute node.</p>
@@ -1247,10 +1248,86 @@ fpp run electric quarter-turn-fine
 fpp run electric quarter-turn-finer</code></pre>
 </div>
 </div>
+<div class="sect2">
+<h3 id="conductor-profile"><a class="anchor" href="#conductor-profile"></a>2.1. Set up the six conductor runs</h3>
+<div class="paragraph">
+<p>The <a href="electric/electromagnets/index.html" class="xref page">HL-31 conductors</a> and the four <a href="#thermoelectric-studies">coupled runs</a> use the <a href="_attachments/fpp/v0.112.1/catalog.json" class="xref attachment">0.112.1 catalog</a>.
+Check <code>fpp info</code> first. The Python launcher in the 0.112.1 tag still ships a profile for 0.112.0.
+If needed, download the <a href="_attachments/fpp/conductors-noble.json" class="xref attachment">verified Noble profile</a> as <code>conductors-noble.json</code>.
+In a new directory containing that file, install the launcher in an isolated environment on Linux x86-64.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">uv venv --python 3.12 .venv
+source .venv/bin/activate
+uv pip install 'https://github.com/feelpp/feelpp/archive/748ec5d5b4c4d20217c50238d4410c7f3337b080.zip#subdirectory=ops/cli'
+python - &lt;&lt;'PY'
+import hashlib
+import sys
+from pathlib import Path
+import feelpp.simulate
+
+data = Path('conductors-noble.json').read_bytes()
+target = Path(feelpp.simulate.__file__).with_name('release.json').resolve()
+if not target.is_relative_to(Path('.venv').resolve()) or sys.prefix == sys.base_prefix:
+    raise SystemExit('Activate the study environment first')
+if hashlib.sha256(data).hexdigest() != 'c22b727cd7181b6ce297423ad2a9b6f7210bf73bde5224ce3f8a44200a5ea660':
+    raise SystemExit('Check the downloaded profile')
+target.write_bytes(data)
+PY
+fpp info
+fpp list --online</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Check for Feel++ 0.112.1 before running. The profile selects the official Noble image and the two drivers used here.
+Add <code>--runtime apptainer --profile noble</code> to select the runtime used on Gaya.
+To replay a downloaded run, extract the ZIP, change to its root and follow its README with <code>--catalog catalog.json</code>.
+The archive uses the local mesh where the online JSON requests a Girder file.
+Run <code>deactivate</code> when you finish to return to the original launcher.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_compare_the_hl_31_conductors"><a class="anchor" href="#_compare_the_hl_31_conductors"></a>2.2. Compare the HL-31 conductors</h3>
+<div class="paragraph">
+<p>The catalog supplies the CFG and JSON.
+The Electric driver fetches the original mesh from Girder at startup.
+Allow network access for the 3.82 MiB single-helix mesh or the 14.99 MiB four-helix mesh.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run electric hl-31-h1
+fpp run electric hl-31-h1h4</code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="heat-transfer"><a class="anchor" href="#heat-transfer"></a>3. Heat transfer</h2>
+<h2 id="thermoelectric-studies"><a class="anchor" href="#thermoelectric-studies"></a>3. Thermo-Electric</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Use the <a href="#conductor-profile">0.112.1 profile</a> for all four runs.
+Start with the <a href="thermoelectric/quarterturn/index.html" class="xref page">cooled sector</a> to check the temperature against a radial solution.
+Use the <a href="thermoelectric/electromagnet/index.html" class="xref page">HL-31 helix</a> to test the same comparison on a winding.
+The sector includes a Gmsh geometry. The helix needs access to the same Girder mesh as Electric H1.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run thermoelectric quarterturn-constant
+fpp run thermoelectric quarterturn-temperature
+fpp run thermoelectric hl-31-h1-constant
+fpp run thermoelectric hl-31-h1-temperature</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>temperature</code> variants update both conductivities from the temperature field.
+Use separate output directories and compare Joule power with the heat removed through both cooling surfaces.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="heat-transfer"><a class="anchor" href="#heat-transfer"></a>4. Heat transfer</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p><a id="_heat_transfer"></a>
@@ -1309,10 +1386,10 @@ fpp run heat plate-film-half-step</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_cfd"><a class="anchor" href="#_cfd"></a>4. CFD</h2>
+<h2 id="_cfd"><a class="anchor" href="#_cfd"></a>5. CFD</h2>
 <div class="sectionbody">
 <div class="sect2">
-<h3 id="_cylinder_and_rigid_bar"><a class="anchor" href="#_cylinder_and_rigid_bar"></a>4.1. Cylinder and rigid bar</h3>
+<h3 id="_cylinder_and_rigid_bar"><a class="anchor" href="#_cylinder_and_rigid_bar"></a>5.1. Cylinder and rigid bar</h3>
 <div class="paragraph">
 <p>Compare <a href="cfd/TurekHron/cfd1.html" class="xref page">CFD1</a> and <a href="cfd/TurekHron/cfd2.html" class="xref page">CFD2</a> on two grids each.
 For <a href="cfd/TurekHron/cfd3.html" class="xref page">CFD3</a>, use the short inlet ramp to check the setup before comparing two time steps over 10 s.</p>
@@ -1330,7 +1407,7 @@ fpp run fluid turek-cfd3-dt005</code></pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_water_in_a_cyclone"><a class="anchor" href="#_water_in_a_cyclone"></a>4.2. Water in a cyclone</h3>
+<h3 id="_water_in_a_cyclone"><a class="anchor" href="#_water_in_a_cyclone"></a>5.2. Water in a cyclone</h3>
 <div class="paragraph">
 <p>Start with <a href="cfd/cyclone/index.html" class="xref page">the cyclone flow explorer</a>.
 Each Reynolds number has a wall-adapted run and a run on the initial mesh with the <code>-base</code> suffix.
@@ -1365,7 +1442,7 @@ fpp run fluid cyclone-4000</code></pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_oscillating_plate"><a class="anchor" href="#_oscillating_plate"></a>4.3. Oscillating plate</h3>
+<h3 id="_oscillating_plate"><a class="anchor" href="#_oscillating_plate"></a>5.3. Oscillating plate</h3>
 <div class="paragraph">
 <p>Compare the five velocity probes in the <a href="cfd/stokes_boundary_layer/index.html" class="xref page">Stokes boundary layer</a>.
 The baseline uses 80 steps per period. Try 40 or 160 steps, then keep 80 steps and double the number of vertical mesh intervals.
@@ -1383,7 +1460,7 @@ fpp run fluid stokes-wall-8</code></pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_lid_driven_cavity"><a class="anchor" href="#_lid_driven_cavity"></a>4.4. Lid-driven cavity</h3>
+<h3 id="_lid_driven_cavity"><a class="anchor" href="#_lid_driven_cavity"></a>5.4. Lid-driven cavity</h3>
 <div class="paragraph">
 <p>Explore the <a href="cfd/lid-driven-cavity/index.html" class="xref page">lid-driven cavity</a> in a square and a cube.
 Compare the steady runs at a Reynolds number of 1,000 first.
@@ -1425,7 +1502,7 @@ fpp run fluid cavity-start-3d-fine</code></pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_backward_facing_step"><a class="anchor" href="#_backward_facing_step"></a>4.5. Backward-facing step</h3>
+<h3 id="_backward_facing_step"><a class="anchor" href="#_backward_facing_step"></a>5.5. Backward-facing step</h3>
 <div class="paragraph">
 <p>Start with the <a href="cfd/laminar_isothermal_backward_facing_step/index.html" class="xref page">velocity profiles</a> at a Reynolds number of 389 on two structured meshes.
 The two adapted variants keep the same physics and refine the wall and step at import.
@@ -1470,7 +1547,7 @@ fpp run fluid step-elman-3d-b</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_coefficient_form_pdes"><a class="anchor" href="#_coefficient_form_pdes"></a>5. Coefficient form PDEs</h2>
+<h2 id="_coefficient_form_pdes"><a class="anchor" href="#_coefficient_form_pdes"></a>6. Coefficient form PDEs</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Compare <a href="cfpdes/prey-predator/index.html" class="xref page">prey and predator densities</a> at the 51 integer times from 0 to 50.
@@ -1553,10 +1630,10 @@ fpp run cfpdes bridge-iso</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_keep_an_offline_copy"><a class="anchor" href="#_keep_an_offline_copy"></a>6. Keep an offline copy</h2>
+<h2 id="_keep_an_offline_copy"><a class="anchor" href="#_keep_an_offline_copy"></a>7. Keep an offline copy</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The <a href="_attachments/fpp/v0.112.0/catalog.json" class="xref attachment">Toolbox catalog</a> records each case, its default directory and the SHA-256 digest of every input.
+<p>The <a href="_attachments/fpp/v0.112.0/catalog.json" class="xref attachment">0.112.0 catalog</a> and <a href="_attachments/fpp/v0.112.1/catalog.json" class="xref attachment">0.112.1 conductor catalog</a> record each case, its default directory and the SHA-256 digest of every input.
 For an offline run, copy the entire release directory from a trusted checkout of <code>feelpp/toolbox</code>, preserving the relative paths.
 From the root of that checkout, verify the inputs and preview the command.</p>
 </div>

@@ -7,7 +7,7 @@
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/thermoelectric/electromagnet/index.html">
     <link rel="prev" href="../quarterturn/index.html">
     <link rel="next" href="../peltier/index.html">
-    <meta name="description" content="Compare the two HL-31 input sets and locate the mesh, cooling surfaces and temperature probes.">
+    <meta name="description" content="Compare two conductivity laws on the same copper helix and check where current and heat leave.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -1180,137 +1180,321 @@ MathJax.Hub.Config({
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="../index.html" class="xref page">Thermo-Electric gallery</a> · <a href="../case-catalog.html#_electromagnets" class="xref page">Electromagnet inputs</a></p>
+<p><a href="../index.html" class="xref page">Thermo-Electric gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../thermoelectric.html" class="xref page">Command</a> · <a href="../case-catalog.html#_electromagnets" class="xref page">All inputs</a></p>
 </div>
 <div class="paragraph">
-<p>How does temperature-dependent conductivity change the heating of a water-cooled copper helix?
-The two models use the same mesh and voltage but different material laws.</p>
+<p><strong>What changes when the copper heats up?</strong>
+At 350 K the variable law reduces electrical conductivity by 17.8% relative to the constant model.
+The thermal conductivity also changes. To interpret a difference in peak temperature, check the electric power and both cooling surfaces.</p>
 </div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-This page describes the packaged inputs. For a calculation with verified fields and power measurements, see <a href="../joule-heating/index.html" class="xref page">Joule heating in two conductors</a>.
-</td>
-</tr>
-</table>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/theory-winding.svg"><img src="../_images/theory-winding.svg" alt="Electrical conductivity falls by about 28 percent between 290 and 400 K. Thermal conductivity stays slightly above the fixed value."></a>
+</div>
+<div class="title">Figure 1. Material properties at prescribed temperatures. The dotted line represents the two constant coefficients after normalization.</div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_data_files"><a class="anchor" href="#_data_files"></a>1. Data files</h2>
+<h2 id="_locate_the_contacts_and_the_two_films"><a class="anchor" href="#_locate_the_contacts_and_the_two_films"></a>1. Locate the contacts and the two films</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Keep the CFG and its matching JSON together. The CFG selects the JSON relative to its own directory.</p>
+<p><a id="_geometry"></a><a id="_boundary_conditions"></a>
+This study isolates the copper conductor H1.
+The <a href="https://girder.math.unistra.fr/api/v1/file/5af862d6b0e9574027047fc8/download">original mesh</a> has 17,898 vertices, 64,099 copper tetrahedra and 26,088 exterior triangles.
+The <a href="../../electric/electromagnets/index.html" class="xref page">Electric comparison</a> also covers four helices.
+The four-helix mesh needs its own terminal markers.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 50%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
+<col style="width: 28.5714%;">
+<col style="width: 14.2857%;">
+<col style="width: 28.5714%;">
+<col style="width: 28.5715%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Material law</th>
-<th class="tableblock halign-left valign-top">Configuration</th>
-<th class="tableblock halign-left valign-top">Model</th>
+<th class="tableblock halign-left valign-top">Faces</th>
+<th class="tableblock halign-left valign-top">Triangles</th>
+<th class="tableblock halign-left valign-top">Electric condition</th>
+<th class="tableblock halign-left valign-top">Heat condition</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Constant conductivities</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/ElectroMagnets/HL-31_H1/HL-31_H1.cfg">Linear CFG</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/ElectroMagnets/HL-31_H1/HL-31_H1.json">Linear JSON</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>V0</code> and <code>V1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">169 each</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0 and 9 V</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Insulated</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Conductivities that depend on temperature</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/ElectroMagnets/HL-31_H1/HL-31_H1_nonlinear.cfg">Nonlinear CFG</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/ElectroMagnets/HL-31_H1/HL-31_H1_nonlinear.json">Nonlinear JSON</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Rint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">9,510</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Insulated</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Water at 290 K</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Rext</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10,810</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Insulated</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Water at 290 K</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Interface</code> and <code>GR_1_Interface</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2,712 and 2,718</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Insulated</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Insulated</p></td>
 </tr>
 </tbody>
 </table>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_geometry"><a class="anchor" href="#_geometry"></a>2. Geometry</h2>
-<div class="sectionbody">
 <div class="paragraph">
-<p>Both JSON files set <code>Meshes.thermoelectric.Import.filename</code> to <code>girder:{file:5af862d6b0e9574027047fc8}</code>.
-Download the <a href="https://girder.math.unistra.fr/api/v1/file/5af862d6b0e9574027047fc8/download">HL-31_H1-coarse.msh mesh</a> to inspect the copper volume and the six boundary groups.</p>
+<p>On each film the outward heat flux is \(h(T-290)\) with \(h=0.085\) W/(mm² K).
+The inner area is 40,009.93 mm² and the outer area 50,181.57 mm².
+Use the <a href="../../electric/_attachments/electromagnets/markers.csv" class="xref attachment">marker inventory (CSV)</a> to check these areas and the six boundary groups.
+The water temperature and the heat transfer coefficient are prescribed.
+There is no coolant velocity or pressure field.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_input_parameters"><a class="anchor" href="#_input_parameters"></a>3. Input parameters</h2>
+<h2 id="material-laws"><a class="anchor" href="#material-laws"></a>2. Compare the material laws</h2>
 <div class="sectionbody">
-<div class="sect2">
-<h3 id="command-line-linear"><a class="anchor" href="#command-line-linear"></a>3.1. Constant conductivities</h3>
 <div class="paragraph">
-<p>The linear model assigns the copper region <code>Cu</code> an electrical conductivity of 53,000 S/mm and a thermal conductivity of 0.370 W/(mm K).</p>
+<p><a id="_data_files"></a><a id="_input_parameters"></a>
+Use millimetres, amperes, watts and kelvin throughout.
+The same steady continuous P1 approximation applies to both fields.</p>
+</div>
+<div class="sect2">
+<h3 id="command-line-linear"><a class="anchor" href="#command-line-linear"></a>2.1. Constant conductivities</h3>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/thermoelectric/cases/ElectroMagnets/HL-31_H1/HL-31_H1.json">constant model</a> sets \(\sigma=53\,000\) S/mm and \(k=0.370\) W/(mm K).
+The automatic solver computes the potential first and passes the Joule losses to Heat.
+The stand-alone Electric input uses 58,000 S/mm on the same H1 mesh at 9 V.
+For uniform conductivity the potential is independent of its value.
+Thus the H1 current and total Joule power here should equal \(53/58\) of the corresponding Electric quantities.
+Compare currents computed with the same definition in both runs.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="command-line-nonlinear"><a class="anchor" href="#command-line-nonlinear"></a>3.2. Temperature-dependent conductivities</h3>
+<h3 id="command-line-nonlinear"><a class="anchor" href="#command-line-nonlinear"></a>2.2. Temperature-dependent conductivities</h3>
 <div class="paragraph">
-<p>The nonlinear model starts at 290 K and evaluates</p>
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/thermoelectric/cases/ElectroMagnets/HL-31_H1/HL-31_H1_nonlinear.json">variable model</a> starts at 290 K.
+The electrical and thermal laws in <code>Materials.Cu</code> are</p>
 </div>
 <div class="stemblock">
 <div class="content">
-\[\sigma(T)=\frac{\sigma_0}{1+\alpha(T-T_0)},\qquad k(T)=\sigma(T)L T .\]
+\[\begin{aligned}
+\sigma(T)&amp;=\frac{\sigma_0}{1+\alpha(T-T_0)},\\
+k(T)&amp;=\sigma(T)\,L\,T .
+\end{aligned}\]
 </div>
 </div>
 <div class="paragraph">
-<p>Here \(\sigma_0\) is 53,000 S/mm at \(T_0=290\) K, \(\alpha=0.0036\) K⁻¹ and the Lorenz number is \(L=2.47\times10^{-8}\) W Ω/K².
-The CFG enables a linear electric solve for the initial Newton iterate.</p>
+<p>Here \(\sigma_0=53\,000\) S/mm, \(T_0=290\) K, \(\alpha=0.0036\) K⁻¹ and \(L=2.47\times10^{-8}\) W Ω/K².
+The JSON calls the last parameter <code>Lorentz</code>.
+In <code>k</code>, <code>sigma</code> refers to the same material&#8217;s electrical conductivity.
+Use <code>materials_Cu_sigma</code> in post-processing expressions.</p>
 </div>
+<div class="paragraph">
+<p>Even at 290 K this law gives 0.379639 W/(mm K), compared with 0.370 in the constant model.
+To isolate electrical feedback in a further comparison, hold <code>k</code> fixed and change only <code>sigma</code>.
+The <a href="../quarterturn/index.html#radial-reference" class="xref page">cooled sector</a> uses a different thermal law.</p>
 </div>
-<div class="sect2">
-<h3 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>3.3. Boundary conditions</h3>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 20%;">
-<col style="width: 40%;">
-<col style="width: 40%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Surface</th>
-<th class="tableblock halign-left valign-top">Electric condition</th>
-<th class="tableblock halign-left valign-top">Thermal condition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>V0</code>, <code>V1</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Ground at V0 and 9 V at V1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Zero imposed heat flux</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Rint</code>, <code>Rext</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Insulated</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Water cooling with <code>h=0.085</code> and <code>Text=290</code></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Interface</code>, <code>GR_1_Interface</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Insulated</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Insulated</p></td>
-</tr>
-</tbody>
-</table>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_outputs"><a class="anchor" href="#_outputs"></a>4. Outputs</h2>
+<h2 id="_run_the_pair"><a class="anchor" href="#_run_the_pair"></a>3. Run the pair</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Inspect the potential, electric field, current density and temperature exported by <code>PostProcess.thermoelectric.Exports</code>.
-Compare the temperature extrema and the probes <code>closeToV0</code> and <code>closeToV1</code> at the same locations for both material laws.
-Use the checks in the matching JSON when interpreting the terminal currents and heat fluxes.</p>
+<p>Use the <a href="../../fpp-studies.html#conductor-profile" class="xref page">0.112.1 profile</a>. The <a href="../../fpp-studies.html#thermoelectric-studies" class="xref page">study catalog</a> provides one CFG and one JSON per run.
+Both request the same mesh via <code>girder:{file:5af862d6b0e9574027047fc8}</code>.
+Allow network access when the solver retrieves this file.</p>
 </div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run thermoelectric hl-31-h1-constant --dry-run
+fpp run thermoelectric hl-31-h1-constant
+fpp run thermoelectric hl-31-h1-temperature</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The temperature-dependent model initializes Newton with a linear electrical solve.
+Its preconditioner uses an additive field split with GAMG for each block.
+Check the reported convergence reasons and confirm that each run writes a fresh <code>thermoelectric.exports/Export.case</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_check_the_heat_and_current_paths"><a class="anchor" href="#_check_the_heat_and_current_paths"></a>4. Check the heat and current paths</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_outputs"></a>
+. In ParaView, compare potential and temperature on identical scales across the pair. Inspect the ends of the winding and a section at \(z=0\).
+. Use the line at \(x=0.6\) and \(y=22\) mm. The three temperature probes <code>closeToV0</code>, <code>middle</code> and <code>closeToV1</code> lie at \(z=108\), 0 and −226 mm respectively. Leave the slots between turns blank. Both end potentials are prescribed, so the middle value is the more informative check.
+. Expect a positive outward current on <code>V0</code> and a negative one on <code>V1</code>. Inspect the sum of <code>Intensity0</code> and <code>Intensity1</code>. Compare <code>Power</code> with \(-9 I_1\) in watts. Direct integration of a P1 boundary gradient can leave a current imbalance. A discrete electrode reaction provides a separate check.
+. Compare <code>CoolingRint</code> plus <code>CoolingRext</code> with <code>Power</code>. The measures <code>FluxV0</code> and <code>FluxV1</code> evaluate temperature gradients at insulated ends. They cannot substitute for the two film integrals.</p>
+</div>
+<div class="paragraph">
+<p>The <code>Checkers</code> entries in the original inputs are regression targets.
+A result on this single coarse mesh cannot establish mesh convergence.</p>
+</div>
+<div class="sect2">
+<h3 id="_compare_the_winding_at_9_v"><a class="anchor" href="#_compare_the_winding_at_9_v"></a>4.1. Compare the winding at 9 V</h3>
+<div class="paragraph">
+<p><a href="../_attachments/electromagnet/fields.json" class="xref attachment study-view">Compare surface temperatures</a></p>
+</div>
+<div class="paragraph">
+<p>In <strong>Range</strong>, choose <strong>Custom</strong> on both panels. Use 250 to 450 K for temperature and 0 to 40 W/mm³ for Joule heating.
+Narrow the latter to 0 to 5 W/mm³ to inspect the turns. This saturates the brightest faces, whose peak values reach 34.79 and 20.94 W/mm³.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/electromagnet/hl-31-h1-sections.png"><img src="../_images/electromagnet/hl-31-h1-sections.png" alt="Central sections for both conductivity laws with matching color scales"></a>
+</div>
+<div class="title">Figure 2. The central section at z = 0 mm uses a common scale for each quantity. The surface view shows the exterior of the same volume.</div>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/electromagnet/hl-31-h1-profiles.png"><img src="../_images/electromagnet/hl-31-h1-profiles.png" alt="Axial profiles in the copper with blank intervals outside the winding"></a>
+</div>
+<div class="title">Figure 3. The axial line crosses 18 copper intervals. Gaps separate the turns. The markers locate the three probes.</div>
+</div>
+<div class="paragraph">
+<p>Download the axial profiles and probe values for
+<a href="../_attachments/electromagnet/hl-31-h1-constant-profile.csv" class="xref attachment">constant properties</a> (<a href="../_attachments/electromagnet/hl-31-h1-constant-trace-probes.csv" class="xref attachment">probes</a>) and
+<a href="../_attachments/electromagnet/hl-31-h1-temperature-profile.csv" class="xref attachment">variable properties</a> (<a href="../_attachments/electromagnet/hl-31-h1-temperature-trace-probes.csv" class="xref attachment">probes</a>).
+Group by <code>segment</code> to preserve the gaps. The CSV gives the mean loss density in the intersected cell. A point evaluation at the middle probe gives 3.002 W/mm³ for the variable law, compared with a cell mean of 3.077 W/mm³.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_check_the_power_balance"><a class="anchor" href="#_check_the_power_balance"></a>4.2. Check the power balance</h3>
+<div class="paragraph">
+<p>These Feel++ 0.112.1 runs used the same 64,099 tetrahedra and an electric GAMG relative tolerance of <code>1e-12</code> for the initial potential.
+The temperature-dependent solve converged in four Newton steps.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 42.8571%;">
+<col style="width: 28.5714%;">
+<col style="width: 28.5715%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Quantity</th>
+<th class="tableblock halign-left valign-top">Constant</th>
+<th class="tableblock halign-left valign-top">Temperature-dependent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Outward current at <code>V0</code> from the electrode reaction (A)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">38,637.658</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">29,484.305</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Joule power (W)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">347,738.928</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">265,358.760</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sum of the cooling films (W)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">347,738.926</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">265,358.749</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Middle probe (K)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">427.104</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">397.987</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum over all volume nodes (K)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">435.875</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">404.733</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>At constant conductivity the potential agrees at all 17,898 exported nodes with the <a href="../../electric/electromagnets/index.html" class="xref page">electrical calculation</a>.
+Integrating the two power densities gives a ratio of 0.91379310336, consistent with the ratio of conductivities.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>For the variable law, the exported current density samples conductivity at the tetrahedron barycentre.
+Multiplying the two exported vectors cell by cell gives 265,321.520 W, about 37.24 W below the solver integral.
+The P1 electric field is constant on each tetrahedron. Integrate the conductivity of the interpolated temperature there and multiply by the squared field magnitude.
+This recovers 265,358.762 W and gives the electrode reactions used above.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_reproduce_the_results"><a class="anchor" href="#_reproduce_the_results"></a>4.3. Reproduce the results</h3>
+<div class="paragraph">
+<p>The ZIP includes the inputs, EnSight fields, measurements and checks for one run.
+Use the <a href="../../fpp-studies.html#conductor-profile" class="xref page">isolated launcher profile</a> with the catalog inside the ZIP.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 80%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Properties</th>
+<th class="tableblock halign-left valign-top">Feel++ 0.112.1 downloads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Constant</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c882db54981c18bc1ea/download">Run ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c8a2db54981c18bc1ed/download">VTK.js</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c8b2db54981c18bc1f0/download">Figure</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c8c2db54981c18bc1f3/download">Recipe</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Variable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c902db54981c18bc1f9/download">Run ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c912db54981c18bc1fc/download">VTK.js</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c932db54981c18bc1ff/download">Figure</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c942db54981c18bc202/download">Recipe</a></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><a href="../_attachments/electromagnet/fields.json" class="xref attachment">View index and SHA-256 digests</a> · <a href="../index.html" class="xref page">Back to the Thermo-Electric gallery</a></p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_scope_of_the_comparison"><a class="anchor" href="#_scope_of_the_comparison"></a>5. Scope of the comparison</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Daversin-Catty derives the coupled voltage and heat equations with water cooling <a class="citation" id="cite-daversinThesis2016-1" href="#ref-daversinThesis2016">[1, Eq. 3.18]</a>.
+The three-dimensional study of a 14-helix insert puts the single winding in context <a class="citation" id="cite-daversin2016-1" href="#ref-daversin2016">[2]</a>.</p>
+</div>
+<div class="paragraph">
+<p>Hild reports results for <code>HL-31_H1</code> under a prescribed current of 30 kA <a class="citation" id="cite-hildThesis2020-1" href="#ref-hildThesis2020">[3, Table 4.8]</a>.
+Under our prescribed voltage of 9 V, the current changes with the material law.
+The distinction matters when comparing peaks. An integral current condition leaves the terminal potential unknown <a class="citation" id="cite-bertoluzza2023-1" href="#ref-bertoluzza2023">[4]</a>.
+Use the thesis to compare the choice of observables. A numerical error against its temperatures would require matching the terminal and cooling data.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="https://www.cemosis.fr/en/projects/jnl-g/">JNL-G project</a> extends the scope to the supply, cooling circuit and measurements.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>6. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-daversinThesis2016"><p>Daversin-Catty C. Reduced basis method applied to large non-linear multi-physics problems. Application to high field magnets design. Université de Strasbourg; 2016. <a href="https://doi.org/10.70675/0b201363zb3d0z42c5zadb6z8276237f17e2">doi:10.70675/0b201363zb3d0z42c5zadb6z8276237f17e2</a> <a data-pagefind-ignore href="#cite-daversinThesis2016-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li>
+<li id="ref-daversin2016"><p>Daversin C, Prud’homme C, Trophime C. Full Three-Dimensional Multiphysics Model of High-Field Polyhelices Magnets. IEEE Transactions on Applied Superconductivity. 2016 Jun;26(4):1–4. <a href="https://doi.org/10.1109/tasc.2016.2516241">doi:10.1109/tasc.2016.2516241</a> <a data-pagefind-ignore href="#cite-daversin2016-1" aria-label="Return to citation 2, occurrence 1">↩ 1</a></p></li>
+<li id="ref-hildThesis2020"><p>Hild R. Contrôle et optimisation de champs magnétiques intenses. Université de Strasbourg; 2020. <a href="https://doi.org/10.70675/3b644675z6948z4e3czba12zd4c56b5c8323">doi:10.70675/3b644675z6948z4e3czba12zd4c56b5c8323</a> <a data-pagefind-ignore href="#cite-hildThesis2020-1" aria-label="Return to citation 3, occurrence 1">↩ 1</a></p></li>
+<li id="ref-bertoluzza2023"><p>Bertoluzza S, Guidoboni G, Hild R, Prada D, Prud’homme C, Sacco R, et al. A HDG Method for Elliptic Problems with Integral Boundary Condition: Theory and Applications. Journal of Scientific Computing. 2023 Feb 15;95(1):6. <a href="https://doi.org/10.1007/s10915-023-02109-5">doi:10.1007/s10915-023-02109-5</a> <a data-pagefind-ignore href="#cite-bertoluzza2023-1" aria-label="Return to citation 4, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">

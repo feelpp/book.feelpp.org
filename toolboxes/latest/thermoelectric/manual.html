@@ -1279,7 +1279,7 @@ The legends are independent. Compare the local loss in W/m³ with the selected r
 </table>
 <div class="paragraph">
 <p><a id="_heat_transfer_problem"></a>
-For the uniform second conductor the law \(Q_J=\sigma\lvert\mathbf E\rvert^2\) <a class="citation" id="cite-yangSteadyCurrents-1" href="#ref-yangSteadyCurrents">[1]</a> gives \(89\times10^6(0.3/2.8)^2\) W/m³.
+For the uniform second conductor the law \(Q_J=\sigma\lvert\mathbf E\rvert^2\) gives \(89\times10^6(0.3/2.8)^2\) W/m³.
 Multiply by 2.8 m² to recover 2,860,714.29 W/m.
 Keep the full linear range to see the zero source outside the conductors.
 Use the cell values for this integral even if a plotting tool interpolates across the interface.</p>
@@ -1454,39 +1454,53 @@ Assigning a voltage space with zero conductivity there would introduce undetermi
 <p>For current data see <a href="../electric/manual.html" class="xref page">Electric</a>. For thermal inputs see <a href="../heat/manual.html" class="xref page">Heat</a>.
 The <a href="theory.html" class="xref page">power balance</a> uses positive <strong>outward</strong> current and positive <strong>inward</strong> heat flux.</p>
 </div>
+<div class="paragraph">
+<p>For water cooling, map the wetted faces to <code>convective_heat_flux</code>. Set <code>h</code> to the film coefficient and <code>Text</code> to the water temperature.
+This implements the two wall conditions in Hild&#8217;s electro-thermal model <a class="citation" id="cite-hildThesis2020-1" href="#ref-hildThesis2020">[1, Eqs. 4.7f–g]</a> when the remaining thermal faces are insulated.
+Use consistent units for the mesh and film. The cooled sector uses 0.08 W/(mm² K), equivalent to 80,000 W/(m² K).</p>
+</div>
+<div class="paragraph">
+<p>Decide which terminal quantity is prescribed before selecting a configuration.
+The <a href="electromagnet/index.html" class="xref page">H1 example</a> fixes the voltage drop and measures current.
+Prescribing total current on an equipotential electrode with unknown voltage requires an integral condition.
+Bertoluzza and colleagues give an HDG formulation for this problem <a class="citation" id="cite-bertoluzza2023-1" href="#ref-bertoluzza2023">[2]</a>. A pointwise flux condition prescribes more information.</p>
+</div>
 </div>
 <div class="sect2">
 <h3 id="quarter-turn"><a class="anchor" href="#quarter-turn"></a>2.4. Switch on temperature feedback</h3>
 <div class="paragraph">
-<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/ElectroMagnets/quarterturn/quarterturn.cfg">constant</a> and <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/ElectroMagnets/quarterturn/quarterturn_nonlinear.cfg">nonlinear</a> configurations share <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/ElectroMagnets/quarterturn/quarterturn.json">one 3D model</a>.
-Run them in separate output directories.
-The <a href="quarterturn/index.html" class="xref page">water-cooled benchmark</a> uses different film coefficients and terminal assignments.
-Its internal water temperature is 303 K. The supplied 3D pair below uses 293 K on both cooled surfaces.
-The inputs below describe a comparison to run. The <a href="#thermoelectric-test">two-conductor archive</a> covers only the plane test.</p>
+<p>The <a href="quarterturn/index.html" class="xref page">cooled sector</a> compares two material laws on the same geometry.
+Use the <a href="../fpp-studies.html#thermoelectric-studies" class="xref page">study catalog</a> for both runs.
+Each CFG selects a complete model with its own <code>Materials.omega</code> entry.
+The temperature-dependent conductivities enter both the Joule source and the heat diffusion term <a class="citation" id="cite-daversinThesis2016-1" href="#ref-daversinThesis2016">[3, Eq. 3.18]</a>.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/ElectroMagnets/quarterturn/quarterturn_nonlinear.cfg">original nonlinear CFG</a> uses a legacy material override.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/feel/feelmodels/modelproperties.cpp#L78-L112">0.112 JSON reader</a> handles <code>json.patch</code> and <code>json.merge_patch</code>.
+For a reproducible comparison, inspect the material in the staged <code>model.json</code> before running.</p>
 </div>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Keep <code>Materials.omega.filename</code> set to <code>$cfgdir/omega.json</code> for constant <code>sigma=58e3</code> and <code>k=0.380</code> in the model&#8217;s length units.</p>
+<p>Use millimetres for all lengths, including the units of conductivity and film coefficient.</p>
 </li>
 <li>
-<p>Keep <code>electric.ground</code> on <code>V1</code> and impose <code>dif=0.05</code> on <code>V0</code>. Initialize <code>heat.temperature.Expression.myic1.expr</code> to 290 under <code>InitialConditions</code>.</p>
+<p>Ground <code>V1</code>, set <code>dif=0.05</code> V on <code>V0</code> and initialize <code>heat.temperature.Expression.myic1.expr</code> to 290 K.</p>
 </li>
 <li>
-<p>Under <code>BoundaryConditions.heat.convective_heat_flux.cooling</code> apply <code>h=param_h:param_h</code> and <code>Text=Tw:Tw</code> on <code>Rint</code> and <code>Rext</code> with <code>param_h=0.08</code> and <code>Tw=293</code>. The top, bottom and terminals are thermally insulated.</p>
+<p>Cool both cylindrical surfaces with <code>param_h=0.08</code> W/(mm² K) and <code>Tw=293</code> K. Insulate the top, bottom and terminals.</p>
 </li>
 <li>
-<p>For the nonlinear solve, replace only the material file through <code>json-editions</code>. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/ElectroMagnets/quarterturn/nonlinear_mat.json">conductivity expressions</a> use <code>heat_T</code>, <code>T0=293</code> and <code>alpha=0.0036</code>. Keep the geometry and coefficients in the same unit system.</p>
+<p>In the temperature-dependent case, initialize the coupled solve with the electric subproblem. Ask PETSc to report why it stopped.</p>
 </li>
 </ol>
 </div>
 <div class="listingblock wrap">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">[thermo-electric]
-filename=$cfgdir/quarterturn.json
-json-editions=Materials.omega.filename:$cfgdir/nonlinear_mat.json
+json.filename=$cfgdir/model.json
+solver=automatic
 solver-newton.initial-guess.use-linear-electric=1
 snes-monitor=1
+snes-converged-reason=
 pc-type=fieldsplit
 fieldsplit-type=additive
 
@@ -1498,7 +1512,8 @@ pc-type=gamg</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>For the constant case, omit the material override from the CFG and use the contents of <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/ElectroMagnets/quarterturn/omega.json">omega.json</a>.</p>
+<p>For constant conductivities, use this <code>Materials.omega</code> entry from <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/ElectroMagnets/quarterturn/omega.json">omega.json</a>.
+The automatic solver runs Electric and then Heat.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -1586,7 +1601,9 @@ Sum the product of cell area and loss separately on each conductor before adding
 <div class="sect1">
 <h2 id="_references"><a class="anchor" href="#_references"></a>3. References</h2>
 <div class="sectionbody">
-<ol class="references"><li id="ref-yangSteadyCurrents"><p>Yang SD. Lesson 10. Steady Electric Currents. National Tsing Hua University. <a href="https://www.ee.nthu.edu.tw/sdyang/Courses/EM/Lesson10_Slides.pdf">Source</a> <a data-pagefind-ignore href="#cite-yangSteadyCurrents-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li></ol>
+<ol class="references"><li id="ref-hildThesis2020"><p>Hild R. Contrôle et optimisation de champs magnétiques intenses. Université de Strasbourg; 2020. <a href="https://doi.org/10.70675/3b644675z6948z4e3czba12zd4c56b5c8323">doi:10.70675/3b644675z6948z4e3czba12zd4c56b5c8323</a> <a data-pagefind-ignore href="#cite-hildThesis2020-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li>
+<li id="ref-bertoluzza2023"><p>Bertoluzza S, Guidoboni G, Hild R, Prada D, Prud’homme C, Sacco R, et al. A HDG Method for Elliptic Problems with Integral Boundary Condition: Theory and Applications. Journal of Scientific Computing. 2023 Feb 15;95(1):6. <a href="https://doi.org/10.1007/s10915-023-02109-5">doi:10.1007/s10915-023-02109-5</a> <a data-pagefind-ignore href="#cite-bertoluzza2023-1" aria-label="Return to citation 2, occurrence 1">↩ 1</a></p></li>
+<li id="ref-daversinThesis2016"><p>Daversin-Catty C. Reduced basis method applied to large non-linear multi-physics problems. Application to high field magnets design. Université de Strasbourg; 2016. <a href="https://doi.org/10.70675/0b201363zb3d0z42c5zadb6z8276237f17e2">doi:10.70675/0b201363zb3d0z42c5zadb6z8276237f17e2</a> <a data-pagefind-ignore href="#cite-daversinThesis2016-1" aria-label="Return to citation 3, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">

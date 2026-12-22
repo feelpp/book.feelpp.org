@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>QuarterTurn :: Feel++ Docs</title>
+    <title>Water cooling in a quarter-turn conductor :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/thermoelectric/quarterturn/index.html">
     <link rel="prev" href="../joule-heating/index.html">
     <link rel="next" href="../electromagnet/index.html">
-    <meta name="description" content="Inspect how forced water cooling changes heat transfer in a conductor bend.">
+    <meta name="description" content="Locate the hottest radius and balance Joule heating against cooling on the inner and outer walls.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -1176,378 +1176,364 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">QuarterTurn</h1>
+<h1 class="page">Water cooling in a quarter-turn conductor</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="../index.html" class="xref page">Thermo-Electric gallery</a></p>
+<p><a href="../index.html" class="xref page">Thermo-Electric gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html#quarter-turn" class="xref page">JSON and CFG</a> · <a href="../thermoelectric.html" class="xref page">Command</a> · <a href="../case-catalog.html#_quarter_turn" class="xref page">All inputs</a></p>
 </div>
 <div class="paragraph">
-<p>In this example, we will estimate the rise in temperature due to Joules losses in a stranded conductor. An electrical potential \(V_0\) is applied to the entry/exit of the conductor which is also cooled by a force flow.<br>
-The geometry of the conductor is choosen as to have an analytical expression for the temperature.</p>
+<p><strong>Where is the hottest point in the bend?</strong>
+Current crowds near the inner wall, but the water cools that wall directly.
+The maximum lies inside the copper, about 0.27 mm from the inner wall.
+At a fixed voltage of 0.05 V, temperature feedback lowers the peak by about 56 K in the radial model.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/theory-radial.svg"><img src="../_images/theory-radial.svg" alt="The maximum drops from 474.75 K to 418.99 K when both conductivities depend on temperature."></a>
+</div>
+<div class="title">Figure 1. Temperature at the same 201 radii. The solid line is an analytical solution. The dashed line comes from an independent one-dimensional calculation.</div>
+</div>
+<div class="paragraph">
+<p><a href="../_attachments/quarterturn/radial.csv" class="xref attachment">Radial reference (CSV)</a> · <a href="../_attachments/quarterturn/radial.py" class="xref attachment">Generate and check both profiles (Python)</a></p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_running_the_case"><a class="anchor" href="#_running_the_case"></a>1. Running the case</h2>
+<h2 id="_geometry_and_boundary_conditions"><a class="anchor" href="#_geometry_and_boundary_conditions"></a>1. Geometry and boundary conditions</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The command line to run this case in 2D is</p>
-</div>
-<div id="command-line-2d" class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 4 feelpp_toolbox_thermoelectric --case "github:{path:toolboxes/thermoelectric/cases/cvg}" --case.config-file 2d.cfg</code></pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{path:toolboxes/thermoelectric/cases/cvg}"</pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseconfigfileopt">
-<div class="title">Case config file option</div>
-<div class="content">
-<pre>--case.config-file 2d.cfg</pre>
-</div>
+<p><a id="_geometry"></a><a id="_input_parameters"></a><a id="_model_toolbox"></a>
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/thermoelectric/cases/ElectroMagnets/quarterturn/quarterturn.geo">geometry</a> is a quarter annulus extruded by \(d=4\) mm.
+The radii are \(r_i=1\) and \(r_e=2\) mm. The angle is \(\delta=\pi/2\).
+Both models use continuous P1 elements for temperature and potential, with a target mesh size of 0.05 mm.</p>
 </div>
 <div class="paragraph">
-<p>The command line to run this case in 3D is</p>
+<p><a id="_boundary_conditions"></a></p>
 </div>
-<div id="command-line-3d" class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 4 feelpp_toolbox_thermoelectric --case "github:{path:toolboxes/thermoelectric/cases/cvg}" --case.config-file 3d.cfg</code></pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{path:toolboxes/thermoelectric/cases/cvg}"</pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseconfigfileopt">
-<div class="title">Case config file option</div>
-<div class="content">
-<pre>--case.config-file 3d.cfg</pre>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_geometry"><a class="anchor" href="#_geometry"></a>2. Geometry</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The conductor consists in a rectangular cross section torus which is somehow "cut" to allow for applying electrical potential. The conductor is cooled with a force flow along its cylindrical faces.+
-In 2D, the geometry is as follow:
-<span class="image"><img src="../_images/quarterturn/quarterturn-geo.png" alt="geometry" width="50%"></span><br>
-In 3D, this is the same geometry, but extruded along the z axis.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_input_parameters"><a class="anchor" href="#_input_parameters"></a>3. Input parameters</h2>
-<div class="sectionbody">
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Name</th>
-<th class="tableblock halign-left valign-top">Description</th>
-<th class="tableblock halign-left valign-top">Value</th>
-<th class="tableblock halign-left valign-top">Unit</th>
-<th class="tableblock halign-left valign-top"></th>
+<th class="tableblock halign-left valign-top">Faces</th>
+<th class="tableblock halign-left valign-top">Electric condition</th>
+<th class="tableblock halign-left valign-top">Heat condition</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(r_i\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">internal radius</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>V0</code> on the positive \(y\) axis</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(V=U=0.05\) V</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Insulated</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(r_e\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">external radius</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>V1</code> on the positive \(x\) axis</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ground</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Insulated</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\delta\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">angle</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\pi/2\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(rad\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Rint</code> and <code>Rext</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Insulated</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Water at 293 K</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(V_D\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">electrical potential</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">9</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(V\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(h_i\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">internal transfer coefficient</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(60e3\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W\cdot m^{-2}\cdot K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(T_{wi}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">internal water temperature</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">303</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(h_e\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">external transfer coefficient</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(58e3\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W\cdot m^{-2}\cdot K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(T_{we}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">external water temperature</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">293</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-</tbody>
-</table>
-<div class="sect2">
-<h3 id="_model_toolbox"><a class="anchor" href="#_model_toolbox"></a>3.1. Model &amp; Toolbox</h3>
-<div class="ulist">
-<ul>
-<li>
-<p>This problem is fully described by a Thermo-Electric model, namely a poisson equation for the electrical potential \(V\) and a standard heat equation for the temperature field \(T\) with Joules losses as a source term.</p>
-</li>
-<li>
-<p><strong>toolbox</strong>:  thermoelectric</p>
-</li>
-</ul>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_materials"><a class="anchor" href="#_materials"></a>3.2. Materials</h3>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Name</th>
-<th class="tableblock halign-left valign-top">Description</th>
-<th class="tableblock halign-left valign-top">Marker</th>
-<th class="tableblock halign-left valign-top">Value</th>
-<th class="tableblock halign-left valign-top">Unit</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\sigma\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">electric conductivity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">omega</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(4.8e7\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(S.m^{-1}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thermic conductivity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">omega</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(377\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W/(m.K)\)</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="sect2">
-<h3 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>3.3. Boundary conditions</h3>
-<div class="paragraph">
-<p>The boundary conditions for the electrical probleme are introduced as simple Dirichlet boundary conditions for the electric potential on the entry/exit of the conductor. For the remaining faces, as no current is flowing througth these faces, we add Homogeneous Neumann conditions.</p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Marker</th>
-<th class="tableblock halign-left valign-top">Type</th>
-<th class="tableblock halign-left valign-top">Value</th>
-<th class="tableblock halign-left valign-top"></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">V0</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Dirichlet</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">V1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Dirichlet</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(V_D\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Rint, Rext, top*, bottom*</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Neumann</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>top</code> and <code>bottom</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Insulated</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Insulated</p></td>
 </tr>
 </tbody>
 </table>
 <div class="paragraph">
-<p>As for the heat equation, the forced water cooling is modeled by robin boundary condition with \(Tw\) the temperature of the coolant and \(h\) an heat exchange coefficient.</p>
+<p>On both cylindrical walls <code>convective_heat_flux</code> removes \(h(T-T_w)\) per unit area with \(h=0.08\) W/(mm² K) and \(T_w=293\) K.
+The initial guess of 290 K is separate from the water temperature.
+The cooled and insulated faces use the same two thermal conditions as the high-field magnet model <a class="citation" id="cite-hildThesis2020-1" href="#ref-hildThesis2020">[1, Eqs. 4.7f–g]</a>.</p>
 </div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Marker</th>
-<th class="tableblock halign-left valign-top">Type</th>
-<th class="tableblock halign-left valign-top">Value</th>
-<th class="tableblock halign-left valign-top"></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Rint</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Robin</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(h_i(T-T_{wi})\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Rext</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Robin</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(h_e(T-T_{we})\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">V0, V1, top*, bottom*</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Neumann</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-</tbody>
-</table>
 <div class="paragraph">
-<p>*: only in 3D</p>
-</div>
+<p><a id="_materials"></a>
+For constant properties, \(\sigma_0=58\,000\) S/mm and \(k_0=0.380\) W/(mm K).
+For the second model set \(D=1+\alpha(T-T_w)\) with \(\alpha=0.0036\) K⁻¹.
+Then \(\sigma=\sigma_0/D\) and \(k=k_0 T/(T_w D)\).
+The <a href="../manual.html#quarter-turn" class="xref page">material entries</a> show the expressions used by the solver.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_outputs"><a class="anchor" href="#_outputs"></a>4. Outputs</h2>
+<h2 id="radial-reference"><a class="anchor" href="#radial-reference"></a>2. Derive a radial reference</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The main fields of concern are the electric potential \(V\), the temperature \(T\) and the current density \(\mathbf{j}\) or the electric field \(\mathbf{E}\). // presented in the following figure.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_verification_benchmark"><a class="anchor" href="#_verification_benchmark"></a>5. Verification Benchmark</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The analytical solutions are given by:</p>
+<p><a id="_verification_benchmark"></a>
+Measure \(\theta\) counterclockwise from the positive \(x\) axis.
+A potential linear in angle matches both terminal values and gives zero radial and axial current.
+When conductivity depends on radius alone, the angular current is independent of angle, so its divergence vanishes.
+This reduces the coupled equations <a class="citation" id="cite-daversinThesis2016-1" href="#ref-daversinThesis2016">[2, Eq. 3.18]</a> to one radial heat equation for this geometry.
+With \(g=U/\delta\) the fields are</p>
 </div>
 <div class="stemblock">
 <div class="content">
-\[\begin{align*}
-V&amp;=\frac{V_D}{\delta}\theta=\frac{V_D}{\delta}\operatorname{atan2}(y,x)\\
-\mathbf{E}&amp;=\left( -\frac{V_D}{\delta}\frac{y}{x^2+y^2}, \frac{V_D}{\delta}\frac{x}{x^2+y^2}\right)\\
-T&amp;=A\log(r)^2+B\log(r)+C=A\log\left(\sqrt{x^2+y^2}\right)^2+B\log\left(\sqrt{x^2+y^2}\right)+C\\
-A&amp;=-\frac{\sigma}{2k}\left(\frac{V_D}{\delta}\right)^2\\
-B&amp;=\frac{B_e-B_i}{D}\\
-C&amp;=\frac{C_e-C_i}{D}\\
-B_e&amp;=2T_{we}\delta^2h_eh_ikr_er_i + V_D^2h_eh_ir_er_i\sigma\log(r_e)^2 + V_D^2h_ikr_i\sigma\log(r_e^2)\\
-B_i&amp;=2T_{wi}\delta^2h_eh_ikr_er_i + V_D^2h_eh_ir_er_i\sigma\log(r_i)^2 - V_D^2h_ekr_e\sigma\log(r_i^2)\\
-C_e&amp;=(h_er_e\log(r_e) + k)(2T_{wi}\delta^2h_ikr_i + V_D^2h_ir_i\sigma\log(r_i)^2 - V_D^2k\sigma\log(r_i^2))\\
-C_i&amp;=(h_ir_i\log(r_i) - k)(2T_{we}\delta^2h_ekr_e + V_D^2h_er_e\sigma\log(r_e)^2 + V_D^2k\sigma\log(r_e^2))\\
-D&amp;=2\delta^2k(h_eh_ir_er_i\log(r_e) - h_eh_ir_er_i\log(r_i) + h_ekr_e + h_ikr_i)
-\end{align*}\]
+\[\begin{aligned}
+V &amp;= g\theta,\\
+\mathbf E &amp;= -\frac{g}{r}\mathbf e_\theta,\\
+Q_J &amp;= \sigma(T)\frac{g^2}{r^2}.
+\end{aligned}\]
 </div>
 </div>
 <div class="paragraph">
-<p>We will check if the approximations converge at the appropriate rate:</p>
+<p>Current enters through <code>V0</code> and exits through <code>V1</code>.
+For constant conductivity the source at the inner radius is four times that at the outer radius.</p>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p>k+1 for the \(L_2\) norm for \(V\) and \(T\)</p>
-</li>
-<li>
-<p>k for the \(H_1\) norm for \(V\) and \(T\)</p>
-</li>
-<li>
-<p>k for the \(L_2\) norm for \(\mathbf{E}\) and \(\mathbf{j}\)</p>
-</li>
-<li>
-<p>k-1 for the \(H_1\) norm for \(\mathbf{E}\) and \(\mathbf{j}\)</p>
-</li>
-</ul>
+<div class="paragraph">
+<p>Set \(u=\ln(r/r_i)\), \(s=\ln(r_e/r_i)\) and \(q=k\,dT/du\).
+The outward normal points towards smaller radii at the inner wall and larger radii at the outer wall.
+The heat equation and the two film conditions become</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+dT/du &amp;= q/k(T),\\
+dq/du &amp;= -g^2\sigma(T),\\
+q(0) &amp;= h r_i(T_i-T_w),\\
+q(s) &amp;= -h r_e(T_e-T_w).
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>With constant coefficients put \(b_j=k_0/(h r_j)\) for each wall.
+The solution is</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+T &amp;= T_w+A u^2+B(u+b_i),\\
+A &amp;= -\sigma_0 g^2/(2k_0),\\
+B &amp;= -A\frac{s^2+2b_e s}{s+b_i+b_e}.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>The maximum occurs at \(u=-B/(2A)\).
+For the variable model, the Python script adjusts the inner temperature by bisection until the outer film condition is satisfied.
+It uses fourth-order Runge–Kutta integration and locates the zero of \(q\) between the walls.
+Doubling the integration grid from 128 to 256 intervals changes the sampled temperatures by less than \(10^{-7}\) K.
+This checks the radial integration only.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_compare_the_power_and_the_two_walls"><a class="anchor" href="#_compare_the_power_and_the_two_walls"></a>3. Compare the power and the two walls</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_outputs"></a>
+The current magnitude is \(I=d g\int_0^s\sigma(T)\,du\).
+Compare the electrical input \(U I\) with the sum of the two film losses \(h d\delta r_j(T_j-T_w)\).</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Temperature 2D and 3D</caption>
+<caption class="title">Table 1. Independent radial references for the two laws</caption>
 <colgroup>
 <col style="width: 50%;">
-<col style="width: 50%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
 </colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Quantity</th>
+<th class="tableblock halign-left valign-top">Constant</th>
+<th class="tableblock halign-left valign-top">Variable</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/quarterturn/cvg_T_2D.png" alt="temperature 2D" width="100%"></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/quarterturn/cvg_T_3D.png" alt="potential 2D" width="100%"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Current (A)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5,118.746</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3,545.943</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Joule power (W)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">255.937</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">177.297</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Inner film (W)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">89.094</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">61.730</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Outer film (W)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">166.843</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">115.567</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Peak (K)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">474.749</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">418.989</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Peak radius (mm)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.27289</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.27427</p></td>
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>The outer wall is cooler but its area is twice as large. It removes about 65% of the power in each model.</p>
+</div>
+<div class="sect2">
+<h3 id="_compare_the_radial_solutions_with_the_3d_fields"><a class="anchor" href="#_compare_the_radial_solutions_with_the_3d_fields"></a>3.1. Compare the radial solutions with the 3D fields</h3>
+<div class="paragraph">
+<p><a href="../_attachments/quarterturn/fields.json" class="xref attachment study-view">Compare the two surface fields side by side</a></p>
+</div>
+<div class="paragraph">
+<p>Choose <strong>Custom</strong> in <strong>Range</strong> on each panel. Use 400 to 480 K for temperature and 0 to 80 W/mm³ for Joule heating.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/quarterturn/quarterturn-sections.png"><img src="../_images/quarterturn/quarterturn-sections.png" alt="Fields at z = 2 mm on equal scales across both material laws"></a>
+</div>
+<div class="title">Figure 2. Cuts at mid-height. The hottest region lies inside the copper, while the largest volumetric loss occurs at the inner wall.</div>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/quarterturn/quarterturn-profiles.png"><img src="../_images/quarterturn/quarterturn-profiles.png" alt="Computed radial profiles and their respective reference curves"></a>
+</div>
+<div class="title">Figure 3. Temperature along the ray compared with the analytical and numerical radial references.</div>
+</div>
+<div class="paragraph">
+<p><a href="../_attachments/quarterturn/profiles.json" class="xref attachment study-view">Inspect the radial error for each material law</a></p>
+</div>
+<div class="paragraph">
+<p>Choose a law under <strong>Run</strong>. Select <strong>3D minus radial model</strong> in <strong>Plot</strong> for the signed difference in millikelvin.
+The position slider spans the common interval from 1 to 1.995 mm on the 45° ray.</p>
+</div>
+<div class="paragraph">
+<p>Download the matched data for <a href="../_attachments/quarterturn/quarterturn-constant-comparison.csv" class="xref attachment">constant properties</a> and <a href="../_attachments/quarterturn/quarterturn-temperature-comparison.csv" class="xref attachment">variable properties</a>.
+Each CSV retains the physical radius, the computed and reference temperatures and the signed error.</p>
+</div>
+<div class="paragraph">
+<p>The Feel++ 0.112.1 calculation used the same 341,181 tetrahedra for both material laws.
+The power below is the integral of the Joule source. The temperature maximum is taken over all exported volume nodes.</p>
+</div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 2. Electric potential 2D and 3D</caption>
 <colgroup>
-<col style="width: 50%;">
-<col style="width: 50%;">
+<col style="width: 42.8571%;">
+<col style="width: 28.5714%;">
+<col style="width: 28.5715%;">
 </colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">3D measurement</th>
+<th class="tableblock halign-left valign-top">Constant</th>
+<th class="tableblock halign-left valign-top">Variable</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/quarterturn/cvg_V_2D.png" alt="potential 2D" width="100%"></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/quarterturn/cvg_V_3D.png" alt="potential 3D" width="100%"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Joule power (W)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">256.0954</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">177.3852</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sum of the two films (W)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">256.0954</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">177.3852</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nodal maximum (K)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">474.8959</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">419.0754</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum absolute profile error (K)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.1388</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0817</p></td>
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>The profile errors use the 200 common radii inside the mesh on the 45° ray at mid-height.
+The outer facet ends at 1.999899 mm on this ray. Extrapolating to the last reference point at 2 mm would change the comparison.
+The nonlinear solve converged in four Newton steps. These errors quantify one mesh.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_reproduce_the_results"><a class="anchor" href="#_reproduce_the_results"></a>3.2. Reproduce the results</h3>
+<div class="paragraph">
+<p>The ZIP includes the inputs, EnSight fields, measurements and checks for one run.
+Use the <a href="../../fpp-studies.html#conductor-profile" class="xref page">isolated launcher profile</a> with the catalog inside the ZIP.</p>
+</div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 3. Electric field 2D and 3D</caption>
 <colgroup>
-<col style="width: 50%;">
-<col style="width: 50%;">
+<col style="width: 20%;">
+<col style="width: 80%;">
 </colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Properties</th>
+<th class="tableblock halign-left valign-top">Feel++ 0.112.1 downloads</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/quarterturn/cvg_E_2D.png" alt="electric field 2D" width="100%"></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/quarterturn/cvg_E_3D.png" alt="electric field 3D" width="100%"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Constant</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c752db54981c18bc1cc/download">Run ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c772db54981c18bc1cf/download">VTK.js</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c792db54981c18bc1d2/download">Figure</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c7a2db54981c18bc1d5/download">Recipe</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Variable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c7f2db54981c18bc1db/download">Run ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c822db54981c18bc1de/download">VTK.js</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c832db54981c18bc1e1/download">Figure</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c842db54981c18bc1e4/download">Recipe</a></p></td>
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p><a href="../_attachments/quarterturn/fields.json" class="xref attachment">View index and SHA-256 digests</a> · <a href="../index.html" class="xref page">Back to the Thermo-Electric gallery</a></p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="command-line-3d"><a class="anchor" href="#command-line-3d"></a>4. Run the 3D comparison</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_running_the_case"></a><a id="command-line-2d"></a>
+Use the <a href="../../fpp-studies.html#conductor-profile" class="xref page">0.112.1 profile</a> and the <a href="../../fpp-studies.html#thermoelectric-studies" class="xref page">study catalog</a> for the coupled problem.
+For the plane electric problem without cooling, see the <a href="../../electric/quarterturn/index.html" class="xref page">Electric quarter turn</a>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run thermoelectric quarterturn-constant --dry-run
+fpp run thermoelectric quarterturn-constant
+fpp run thermoelectric quarterturn-temperature</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Constant</strong> uses sequential electric and heat solves.
+<strong>Temperature-dependent</strong> starts Newton from a linear voltage solution.
+Check the convergence reasons and the new EnSight export for each run.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>In ParaView, slice at \(z=2\) mm and plot temperature along the 45° ray. Use radius in millimetres on the horizontal axis. A line distance measured from the inner wall needs a 1 mm offset.</p>
+</li>
+<li>
+<p>Compare both profiles against their own CSV columns. A faceted boundary can leave the exact end points outside the mesh. Keep missing samples out of the error norm.</p>
+</li>
+<li>
+<p>Check the outward signs of <code>Intensity0</code> and <code>Intensity1</code>. Compare the volume integral <code>Power</code> with <code>CoolingRint</code> plus <code>CoolingRext</code>. The gradients on the insulated terminals measure a separate discretization error.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The <a href="../electromagnet/index.html" class="xref page">HL-31 winding</a> uses a different material law and reverses the ground assignment.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>5. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-hildThesis2020"><p>Hild R. Contrôle et optimisation de champs magnétiques intenses. Université de Strasbourg; 2020. <a href="https://doi.org/10.70675/3b644675z6948z4e3czba12zd4c56b5c8323">doi:10.70675/3b644675z6948z4e3czba12zd4c56b5c8323</a> <a data-pagefind-ignore href="#cite-hildThesis2020-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li>
+<li id="ref-daversinThesis2016"><p>Daversin-Catty C. Reduced basis method applied to large non-linear multi-physics problems. Application to high field magnets design. Université de Strasbourg; 2016. <a href="https://doi.org/10.70675/0b201363zb3d0z42c5zadb6z8276237f17e2">doi:10.70675/0b201363zb3d0z42c5zadb6z8276237f17e2</a> <a data-pagefind-ignore href="#cite-daversinThesis2016-1" aria-label="Return to citation 2, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">

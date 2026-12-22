@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Electromagnets :: Feel++ Docs</title>
+    <title>Current paths in HL-31 electromagnets :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/electric/electromagnets/index.html">
     <link rel="prev" href="../busbar/index.html">
     <link rel="next" href="../convergence-square/index.html">
-    <meta name="description" content="Locate electrical terminals and material regions in two HL-31 models.">
+    <meta name="description" content="Identify the two supply terminals in each HL-31 conductor and follow the current across six internal contacts.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -1176,75 +1176,366 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Electromagnets</h1>
+<h1 class="page">Current paths in HL-31 electromagnets</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="../index.html" class="xref page">Electric gallery</a></p>
+<p><a href="../index.html" class="xref page">Electric gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../electric.html" class="xref page">Command</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
 </div>
 <div class="paragraph">
-<p>These examples solve electric conduction on HL-31 electromagnet geometries.</p>
+<p><strong>Why does current leave the grounded terminal of one magnet and enter the grounded terminal of the other?</strong>
+The other terminal is at +9 V on the single helix and −35 V on the assembly.
+Current flows from higher to lower potential.
+Ground fixes the voltage reference. It does not fix the direction of current.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_available_cases"><a class="anchor" href="#_available_cases"></a>1. Available cases</h2>
+<h2 id="_trace_the_supply_path"><a class="anchor" href="#_trace_the_supply_path"></a>1. Trace the supply path</h2>
 <div class="sectionbody">
-<div class="ulist">
-<ul>
-<li>
-<p><code>toolboxes/electric/cases/ElectroMagnets/HL-31_H1</code></p>
-</li>
-<li>
-<p><code>toolboxes/electric/cases/ElectroMagnets/HL-31-H1H4</code></p>
-</li>
-</ul>
+<div class="paragraph">
+<p><a id="_available_cases"></a>The <a href="https://lncmi.cnrs.fr/en/static-fields/">LNCMI description of polyhelix magnets</a> explains the series connection of the helices.
+The four-helix mesh has eight names ending in <code>V0</code> or <code>V1</code>.
+Two connect to the power supply and six mark contacts with copper rings.
+Even on the first helix, the face called <code>V0</code> changes ends between meshes.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/electromagnets/sections.png"><img src="../_images/electromagnets/sections.png" alt="Single helix above a series connection of four copper helices and three rings."></a>
+</div>
+<div class="title">Figure 1. Sections through the conductors at \(x=0.6\) mm on the positive \(y\) side. Orange marks the rings. Dots locate probes from the related thermoelectric study. The vertical scale is enlarged.</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6668%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Geometry</th>
+<th class="tableblock halign-left valign-top">Terminal</th>
+<th class="tableblock halign-left valign-top">\(z\) (mm)</th>
+<th class="tableblock halign-left valign-top">Potential (V)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Single</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>V0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">108</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Single</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>V1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−226</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">9</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Assembly</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>H1_V0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−226</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Assembly</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>H4_V0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−125</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−35</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>On the single helix, <code>BoundaryConditions.electric.ground.markers</code> selects <code>V0</code> and <code>electric_potential.V1.expr</code> sets the voltage.
+The assembly sets both values in <code>electric_potential</code>.
+All other exposed conducting faces have zero normal current through the natural condition.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 16.6668%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Ring</th>
+<th class="tableblock halign-left valign-top">First contact</th>
+<th class="tableblock halign-left valign-top">Second contact</th>
+<th class="tableblock halign-left valign-top">\(z\) (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>R1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>H1_V1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>H2_V1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">108</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>R2</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>H2_V0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>H3_V0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−108</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>R3</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>H3_V1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>H4_V1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">125</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The <a href="../_attachments/electromagnets/markers.csv" class="xref attachment">marker inventory (CSV)</a> lists every physical group, its size and its adjacent conducting regions.
+Each terminal triangle has one conducting neighbour.
+Each of the 851 contact triangles has two, one on the helix and one on the ring.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_running_the_cases"><a class="anchor" href="#_running_the_cases"></a>2. Running the cases</h2>
+<h2 id="_run_the_electrical_models"><a class="anchor" href="#_run_the_electrical_models"></a>2. Run the electrical models</h2>
 <div class="sectionbody">
+<div class="paragraph">
+<p><a id="_running_the_cases"></a>Use the <a href="../../fpp-studies.html#conductor-profile" class="xref page">0.112.1 profile and catalog</a> from a fresh directory.
+Append <code>--dry-run</code> to inspect the command first.
+The catalog provides a CFG and a JSON model for each run. Electric retrieves its mesh from Girder at startup.</p>
+</div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 4 feelpp_toolbox_electric --case "github:{path:toolboxes/electric/cases/ElectroMagnets/HL-31_H1}"</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run electric hl-31-h1
+fpp run electric hl-31-h1h4</code></pre>
 </div>
 </div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Inputs</th>
+<th class="tableblock halign-left valign-top">Mesh</th>
+<th class="tableblock halign-left valign-top">Vertices</th>
+<th class="tableblock halign-left valign-top">Tetrahedra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Single <a href="https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/electric/cases/ElectroMagnets/HL-31_H1/HL-31_H1.cfg">CFG</a> · <a href="https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/electric/cases/ElectroMagnets/HL-31_H1/HL-31_H1.json">JSON</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/5af862d6b0e9574027047fc8/download">MSH</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">17,898</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">64,099</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Assembly <a href="https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/electric/cases/ElectroMagnets/HL-31-H1H4/HL-31-H1H4.cfg">CFG</a> · <a href="https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/electric/cases/ElectroMagnets/HL-31-H1H4/HL-31-H1H4.json">JSON</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/5e37ea0db0e95704757e24b0/download">MSH</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">55,047</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">232,692</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Both models use stationary conduction in 3D with continuous P1 potential and GAMG preconditioning.
+Keep the mesh in millimetres. <code>Materials.Cu.sigma</code> is \(58\,000\) S/mm, equivalent to 58 MS/m.
+The <a href="../../thermoelectric/electromagnet/index.html" class="xref page">heated single helix</a> starts from a different conductivity.
+For the coupled model of a 14-helix insert, see the three-dimensional study by Daversin, Prud’homme and Trophime <a class="citation" id="cite-daversin2016-1" href="#ref-daversin2016">[1]</a>.
+Here the supplied voltages determine the electrical fields and losses at fixed conductivity.
+Temperature, magnetic field and the effect of water cooling remain outside the model.</p>
+</div>
+<div class="paragraph">
+<p>In the assembly, <code>Materials.Cu.markers</code> expands <code>H%1%_Cu</code> with <code>index1="1:5"</code> and <code>R%2%</code> with <code>index2="1:4"</code>.
+The upper bounds are excluded.
+The seven conductors contain 185,024 tetrahedra. Exclude the other 47,668 insulating cells from the electrical balances.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="results"><a class="anchor" href="#results"></a>3. Check the current and power</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_notes"></a>In ParaView, open <code>np_1/electric.exports/Export.case</code> under each output directory.
+Use the nodal potential \(V\) in volts for contours and the cell field \(\mathbf E=-\nabla V\) in V/mm.
+The cell current density \(\mathbf J=\sigma\mathbf E\) is in A/mm².
+Integrate \(\mathbf J\cdot\mathbf E\) on the conducting cells before converting cell data to point data.</p>
+</div>
+<div class="paragraph">
+<p>Take current positive out of the conductor.
+For each terminal \(k\), sum the weak reactions of the P1 basis functions \(\phi_i\) at the terminal nodes \(N_k\).
+Include every incident tetrahedron, counting each terminal node only once.</p>
+</div>
+<div class="stemblock">
 <div class="content">
-<pre>--case "github:{path:toolboxes/electric/cases/ElectroMagnets/HL-31_H1}"</pre>
+\[\begin{aligned}
+ I_k &amp;= \sum_{i\in N_k}
+ \int_{\Omega_c}\mathbf J\cdot\nabla\phi_i\,dV,\\
+ I_1+I_2 &amp;= 0,\\
+ P &amp;= -\sum_{k=1}^2 V_k I_k\\
+   &amp;= \int_{\Omega_c}\mathbf J\cdot\mathbf E\,dV.
+\end{aligned}\]
 </div>
 </div>
-<div class="listingblock">
+<div class="paragraph">
+<p>Use only the two exposed terminals for the supply power.
+Repeat the reaction sum separately on either side of each internal contact.
+The two currents there should have equal magnitude and opposite signs.
+The <a href="../quarterturn/index.html" class="xref page">quarter turn</a> provides a separate analytical test with a simpler geometry.</p>
+</div>
+<div class="paragraph">
+<p>The statistic <code>mystatA</code> checks the prescribed 9 V at <code>V1</code>.
+In the assembly, <code>meanH2V0</code> measures the area-weighted potential at the internal <code>H2_V0</code> contact.
+Both appear in <code>np_1/electric.measures/values.csv</code>.</p>
+</div>
+<div class="sect2">
+<h3 id="_follow_the_voltage_drop"><a class="anchor" href="#_follow_the_voltage_drop"></a>3.1. Follow the voltage drop</h3>
+<div class="paragraph">
+<p><a href="../_attachments/electromagnets/fields.json" class="xref attachment study-view">Explore both magnets and their cumulative losses</a></p>
+</div>
+<div class="paragraph">
+<p>Use <strong>Potential</strong> to follow the voltage drop. In the assembly switch to <strong>Axial current density</strong> and select a symmetric log scale to distinguish the alternating directions.
+Only the conducting surfaces are shown. The potential is nodal. Each triangle takes its current density from the adjacent tetrahedron.</p>
+</div>
+<div class="imageblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 4 feelpp_toolbox_electric --case "github:{path:toolboxes/electric/cases/ElectroMagnets/HL-31-H1H4}"</code></pre>
+<a class="image" href="../_images/electromagnets/electric-hl-31-h1.png"><img src="../_images/electromagnets/electric-hl-31-h1.png" alt="Voltage along one helix and current concentration at the turns"></a>
 </div>
+<div class="title">Figure 2. One helix. The cut at x = 0.6 mm shows the winding on the positive y side.</div>
 </div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
+<div class="imageblock">
 <div class="content">
-<pre>--case "github:{path:toolboxes/electric/cases/ElectroMagnets/HL-31-H1H4}"</pre>
+<a class="image" href="../_images/electromagnets/electric-hl-31-h1h4.png"><img src="../_images/electromagnets/electric-hl-31-h1h4.png" alt="Voltage drops through successive windings and losses accumulate in the copper"></a>
+</div>
+<div class="title">Figure 3. Four helices. Compare the potential across the rings. Each cut uses its own logarithmic current density scale.</div>
+</div>
+<div class="paragraph">
+<p>The profile sorts tetrahedra by decreasing loss density. At position 0.1, the most intensely heated 10% of the copper volume accounts for 28.6% of the loss in H1 and 24.4% in H1H4.
+The diagonal gives the uniform heating baseline.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_check_the_terminal_balances"><a class="anchor" href="#_check_the_terminal_balances"></a>3.2. Check the terminal balances</h3>
+<div class="paragraph">
+<p>The two checks use GAMG with <code>ksp-rtol=1e-12</code> under <code>[electric]</code>.
+The first terminal is grounded in each case. The opposite terminal is at 9 V for H1 and −35 V for H1H4, which reverses the current direction.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 42.8571%;">
+<col style="width: 28.5714%;">
+<col style="width: 28.5715%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Quantity</th>
+<th class="tableblock halign-left valign-top">H1</th>
+<th class="tableblock halign-left valign-top">H1H4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Outward reaction at ground (A)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+42,282.721</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−27,534.567</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Integrated Joule losses (W)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">380,544.488</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">963,709.859</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Relative power imbalance</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.08 × 10⁻¹⁰</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.38 × 10⁻⁹</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Relative residual of the original linear system</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">7.51 × 10⁻⁷</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.88 × 10⁻⁶</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The stopping test uses a preconditioned residual. With the original settings the unpreconditioned relative residuals were 1.015% and 10.37%.
+The tighter tolerance reduced both without changing the mesh or physical data. The six internal contacts in H1H4 balance individually. The mean potential on <code>H2_V0</code> is −13.50732 V.</p>
+</div>
+<div class="paragraph">
+<p>At <code>H4_V0</code>, integrating the cell current directly on the faces gives about 27.71 kA. The electrode reaction gives 27.53 kA.
+Use the reaction for the balance. A single mesh for each geometry leaves the local peak&#8217;s sensitivity to mesh size open.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 40%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">CSV</th>
+<th class="tableblock halign-left valign-top">One helix</th>
+<th class="tableblock halign-left valign-top">Four helices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Currents</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/electromagnets/h1-currents.csv" class="xref attachment">Terminals</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/electromagnets/h1h4-currents.csv" class="xref attachment">Terminals and contacts</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Losses</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/electromagnets/electric-hl-31-h1.csv" class="xref attachment">Volume fraction</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/electromagnets/electric-hl-31-h1h4.csv" class="xref attachment">Volume fraction</a> and <a href="../_attachments/electromagnets/h1h4-regions.csv" class="xref attachment">regions</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Solver</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/electromagnets/h1-residuals.csv" class="xref attachment">27 iterations</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/electromagnets/h1h4-residuals.csv" class="xref attachment">30 iterations</a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_reproduce_the_results"><a class="anchor" href="#_reproduce_the_results"></a>3.3. Reproduce the results</h3>
+<div class="paragraph">
+<p>The ZIP includes the inputs, EnSight fields, measurements and checks for one run.
+Use the <a href="../../fpp-studies.html#conductor-profile" class="xref page">isolated launcher profile</a> with the catalog inside the ZIP.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 80%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Model</th>
+<th class="tableblock halign-left valign-top">Feel++ 0.112.1 downloads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">H1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c602db54981c18bc1ad/download">Run ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c612db54981c18bc1b0/download">VTK.js</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c632db54981c18bc1b3/download">Figure</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c642db54981c18bc1b6/download">Recipe</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">H1H4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c692db54981c18bc1bc/download">Run ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c6c2db54981c18bc1bf/download">VTK.js</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c6e2db54981c18bc1c2/download">Figure</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a5c6f2db54981c18bc1c5/download">Recipe</a></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><a href="../_attachments/electromagnets/fields.json" class="xref attachment">View index and SHA-256 digests</a> · <a href="../index.html" class="xref page">Back to the Electric gallery</a></p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_notes"><a class="anchor" href="#_notes"></a>3. Notes</h2>
+<h2 id="_references"><a class="anchor" href="#_references"></a>4. References</h2>
 <div class="sectionbody">
-<div class="ulist">
-<ul>
-<li>
-<p>Meshes are referenced through RemoteData (<code>girder:{file:&#8230;&#8203;}</code>) in the case JSON.</p>
-</li>
-<li>
-<p><code>HL-31_H1</code> demonstrates the <code>ground</code> boundary condition.</p>
-</li>
-<li>
-<p>Both cases export <code>electric-potential</code>, <code>current-density</code>, and <code>electric-field</code>.</p>
-</li>
-</ul>
-</div>
+<ol class="references"><li id="ref-daversin2016"><p>Daversin C, Prud’homme C, Trophime C. Full Three-Dimensional Multiphysics Model of High-Field Polyhelices Magnets. IEEE Transactions on Applied Superconductivity. 2016 Jun;26(4):1–4. <a href="https://doi.org/10.1109/tasc.2016.2516241">doi:10.1109/tasc.2016.2516241</a> <a data-pagefind-ignore href="#cite-daversin2016-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">
