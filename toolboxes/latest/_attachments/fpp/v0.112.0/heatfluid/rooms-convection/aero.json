@@ -1,0 +1,219 @@
+{
+  "Name": "Natural convection in two separated rooms",
+  "ShortName": "TwoRoomsFlow",
+  "Models": {
+    "fluid": {
+      "name": "flow",
+      "equations": "Navier-Stokes",
+      "materials": [
+        "air"
+      ]
+    },
+    "heat": [
+      {
+        "name": "airHeat",
+        "materials": [
+          "air"
+        ]
+      },
+      {
+        "name": "wallHeat",
+        "materials": [
+          "partition"
+        ]
+      }
+    ],
+    "heatfluid": {
+      "submodels": {
+        "heat": "airHeat",
+        "fluid": "flow"
+      }
+    }
+  },
+  "Parameters": {
+    "hwall": "1/(0.06+0.01/0.5+0.3/0.8+0.20/0.032+0.016/0.313+0.14)"
+  },
+  "Meshes": {
+    "heatfluid": {
+      "Import": {
+        "filename": "$cfgdir/aero.geo"
+      }
+    }
+  },
+  "Materials": {
+    "air": {
+      "markers": [
+        "air1",
+        "air2"
+      ],
+      "rho": "1",
+      "mu": "2.65e-2",
+      "k": "0.03",
+      "Cp": "1004",
+      "beta": "0.003660"
+    },
+    "partition": {
+      "markers": "internal-walls",
+      "rho": "150",
+      "k": "0.25",
+      "Cp": "1000"
+    }
+  },
+  "InitialConditions": {
+    "heat": {
+      "temperature": {
+        "Expression": {
+          "initial": {
+            "expr": "280"
+          }
+        }
+      }
+    }
+  },
+  "BoundaryConditions": {
+    "fluid": {
+      "velocity": {
+        "walls": {
+          "markers": [
+            "exterior-walls",
+            "internal-surfaces",
+            "heater1",
+            "heater2"
+          ],
+          "expr": "{0,0}"
+        }
+      }
+    },
+    "heat": {
+      "temperature": {
+        "heater1": {
+          "expr": "310"
+        },
+        "heater2": {
+          "expr": "300"
+        }
+      },
+      "convective_heat_flux": {
+        "envelope": {
+          "markers": [
+            "exterior-walls",
+            "exterior-walls-nofluid"
+          ],
+          "h": "hwall:hwall",
+          "Text": "280"
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "heatfluid": {
+      "Exports": {
+        "fields": [
+          "fluid.velocity",
+          "fluid.pressure",
+          "heat.temperature"
+        ]
+      },
+      "Measures": {
+        "Statistics": {
+          "temperature1": {
+            "markers": "air1",
+            "expr": "heat_T:heat_T",
+            "type": "mean"
+          },
+          "pressure1": {
+            "markers": "air1",
+            "expr": "fluid_P:fluid_P",
+            "type": "mean"
+          },
+          "speed21": {
+            "markers": "air1",
+            "expr": "fluid_U_0^2+fluid_U_1^2:fluid_U_0:fluid_U_1",
+            "type": "mean"
+          },
+          "rotation1": {
+            "markers": "air1",
+            "expr": "(x-1)*fluid_U_1-(y-0.5)*fluid_U_0:x:y:fluid_U_0:fluid_U_1",
+            "type": "mean"
+          },
+          "advection1": {
+            "markers": "air1",
+            "expr": "1004*(heat_grad_T_0*fluid_U_0+heat_grad_T_1*fluid_U_1):heat_grad_T_0:heat_grad_T_1:fluid_U_0:fluid_U_1",
+            "type": "integrate"
+          },
+          "heater1": {
+            "markers": "heater1",
+            "expr": "0.03*heat_dn_T:heat_dn_T",
+            "type": "integrate"
+          },
+          "temperature2": {
+            "markers": "air2",
+            "expr": "heat_T:heat_T",
+            "type": "mean"
+          },
+          "pressure2": {
+            "markers": "air2",
+            "expr": "fluid_P:fluid_P",
+            "type": "mean"
+          },
+          "speed22": {
+            "markers": "air2",
+            "expr": "fluid_U_0^2+fluid_U_1^2:fluid_U_0:fluid_U_1",
+            "type": "mean"
+          },
+          "rotation2": {
+            "markers": "air2",
+            "expr": "(x-2.525)*fluid_U_1-(y-0.5)*fluid_U_0:x:y:fluid_U_0:fluid_U_1",
+            "type": "mean"
+          },
+          "advection2": {
+            "markers": "air2",
+            "expr": "1004*(heat_grad_T_0*fluid_U_0+heat_grad_T_1*fluid_U_1):heat_grad_T_0:heat_grad_T_1:fluid_U_0:fluid_U_1",
+            "type": "integrate"
+          },
+          "heater2": {
+            "markers": "heater2",
+            "expr": "0.03*heat_dn_T:heat_dn_T",
+            "type": "integrate"
+          },
+          "partition": {
+            "markers": "internal-walls",
+            "expr": "heat_T:heat_T",
+            "type": "mean"
+          },
+          "loss": {
+            "markers": [
+              "exterior-walls",
+              "exterior-walls-nofluid"
+            ],
+            "expr": "hwall*(heat_T-280):heat_T:hwall",
+            "type": "integrate"
+          },
+          "extrema": {
+            "expr": "heat_T:heat_T",
+            "type": [
+              "min",
+              "max"
+            ]
+          }
+        },
+        "Points": {
+          "plume1": {
+            "coord": "{0.15,0.65}",
+            "fields": [
+              "heat.temperature",
+              "fluid.velocity"
+            ]
+          },
+          "plume2": {
+            "coord": "{2.85,0.65}",
+            "fields": [
+              "heat.temperature",
+              "fluid.velocity"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

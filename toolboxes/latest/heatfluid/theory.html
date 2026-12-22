@@ -1295,7 +1295,9 @@ For a steady solve drop both time derivatives.</p>
 <div class="paragraph">
 <p>Let \(\mathbf n\) be outward.
 Impose velocity at an inlet or on a no-slip wall. On a traction boundary use \(\mathbf t=\boldsymbol\sigma\mathbf n\).
-A closed cavity needs a pressure reference because adding a constant leaves the velocity unchanged.</p>
+A closed cavity needs a pressure reference because adding a constant leaves the velocity unchanged.
+When the fluid occupies several disconnected sealed rooms, each connected component has its own additive pressure constant.
+Impose one reference per component and check the corresponding pressure averages.</p>
 </div>
 <div class="paragraph">
 <p>For heat prescribe temperature, inward conductive flux \(q_\mathrm{in}=k\nabla T\cdot\mathbf n\), or a film law \(q_\mathrm{in}=h(T_\infty-T)\).
@@ -1345,6 +1347,9 @@ Do not assume that every stabilized residual term has a full coupled linearizati
 <p>The default <code>P1-P2P1</code> uses continuous linear temperature, quadratic velocity and linear pressure.
 The last two form a Taylor–Hood pair. A linear velocity and pressure pair needs pressure stabilization.
 Thermal advection can require separate stabilization when \(Pe_h=\lvert\mathbf u\rvert h_e/\alpha\) is large, where \(h_e\) denotes element size.
+Check the temperature extrema as well as the integrated heat balance.
+The continuous equation can have a maximum principle even when the discrete convection-dominated solution exhibits local oscillations.
+The <a href="TurekHron/index.html" class="xref page">heated channel</a> illustrates these checks with the shipped coefficients.
 Check wall gradients and profile extrema again on a finer mesh.</p>
 </div>
 <div class="paragraph">
@@ -1418,6 +1423,12 @@ Compare like quantities in the <a href="naturalconvection/index.html#reference-s
 In a channel include the enthalpy flux at the inlet and outlet.
 For unsteady results integrate the right-hand side between the saved times and compare it with the change in stored heat.
 A spatial profile at one instant cannot establish a time average.</p>
+</div>
+<div class="paragraph">
+<p>In conjugate heat transfer, apply this balance to each solid and fluid region.
+Integrate the storage with that region&#8217;s material properties and include the advective term only where the velocity is defined.
+For a perfectly bonded solid–fluid interface, the two heat fluxes cancel when the regional balances are added. Check the regional transfers as well as the sum.
+Report a heat balance per unit depth for a two-dimensional model and a total power for a three-dimensional model.</p>
 </div>
 </div>
 </div>

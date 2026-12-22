@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Forced convection around a cylinder :: Feel++ Docs</title>
+    <title>Heated flow past a cylinder and a fixed bar :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/heatfluid/TurekHron/index.html">
     <link rel="prev" href="../naturalconvection/index.html">
     <link rel="next" href="../channel_flow_with_viscous_heating/index.html">
-    <meta name="description" content="Inspect the flow and temperature downstream of a cylinder in a heated channel.">
+    <meta name="description" content="Follow a warm inlet stream through a wake and test whether a small energy imbalance guarantees accurate local temperatures.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -1170,333 +1170,538 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Forced convection around a cylinder</h1>
+<h1 class="page">Heated flow past a cylinder and a fixed bar</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="../index.html" class="xref page">Heat &amp; Fluid gallery</a></p>
+<p><a href="../index.html" class="xref page">Heat &amp; Fluid gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../heatfluid.html" class="xref page">Command</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
 </div>
 <div class="paragraph">
-<p>We consider the forced convection of an heat source at the entrance of a channel with a cylinder inside.</p>
+<p><strong>Can a small global heat imbalance hide a large local error?</strong>
+At 3 s the fine mesh gives a cumulative gap of just 0.044% of net heat input.
+Yet 15.46% of the fluid area is at least 0.01 K colder than any prescribed temperature.
+The warm inlet stream should never cool below the ambient fluid or become hotter than its inlet peak.</p>
 </div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_running_the_case"><a class="anchor" href="#_running_the_case"></a>1. Running the case</h2>
-<div class="sectionbody">
 <div class="paragraph">
-<p>The command line to run this case is</p>
+<p><a href="../_attachments/TurekHron/history.json" class="xref attachment study-view">Follow temperature rise and speed</a></p>
 </div>
-<div id="command-line" class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 4 feelpp_toolbox_heatfluid --case "github:{repo:toolbox,path:examples/modules/heatfluid/examples/TurekHron}"</code></pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heatfluid/examples/TurekHron}"</pre>
-</div>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-The report of the execution of the command above is available <a href="heatfluid-informations.html" class="xref page">here</a>.
-</td>
-</tr>
-</table>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_data_files"><a class="anchor" href="#_data_files"></a>2. Data files</h2>
-<div class="sectionbody">
 <div class="paragraph">
-<p>The case data files are available in Github <a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heatfluid/examples/rotating-winch/">here</a></p>
+<p><a id="_fields"></a>The view opens on <strong>Pe = 2</strong>, a separate diffusivity control that shows how the wake develops over 10 s.
+Compare its first 0.10 s with <strong>Euler</strong> to inspect the effect of the thermal time scheme.
+Switch to <strong>Base · 10 ms</strong> for the original material coefficients. Move to 0.96 s to see a cold region at the obstacle.
+At 2.93 s inspect the hot spot just below the end of the bar.
+Use <strong>Compare with</strong> to follow the same 301 instants on the finer mesh or at half the time step.</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p><a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heatfluid/examples/TurekHron/TurekHron.cfg">CFG file</a> - [<a href="https://github.com/feelpp/toolbox/edit/master/examples/modules/heatfluid/examples/TurekHron/TurekHron.cfg">Edit the file</a>]</p>
+<p>Temperature rise is \(T-293.15\) in kelvin. Use <strong>Each frame</strong> for local contrast, especially for the 5 ms run. Its full range extends from −25 to +25 K. Try <strong>Sym log</strong> for signed values.</p>
 </li>
 <li>
-<p><a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heatfluid/examples/TurekHron/TurekHron.json">JSON file</a> - [<a href="https://github.com/feelpp/toolbox/edit/master/examples/modules/heatfluid/examples/TurekHron/TurekHron.json">Edit the file</a>]</p>
+<p>Speed uses the velocities at triangle vertices. The viewer linearly interpolates those values. The quadratic velocity used for the solver integrals also has edge degrees of freedom.</p>
+</li>
+<li>
+<p>Each chart shows an area-weighted mean over the fluid. Use the <a href="../_attachments/TurekHron/matched.csv" class="xref attachment">matched measurements</a> to locate a probe, a flux or a force at the same time.</p>
 </li>
 </ul>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_geometry"><a class="anchor" href="#_geometry"></a>3. Geometry</h2>
+<h2 id="_measure_the_effect_of_resolution"><a class="anchor" href="#_measure_the_effect_of_resolution"></a>1. Measure the effect of resolution</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>A channel with a  cylinder inside</p>
-</div>
-<div class="paragraph">
-<p>We consider a 2D model representative of a laminar incompressible flow around an obstacle. The flow domain, named \(\Omega_f\), is contained into
-the rectangle \( \lbrack 0,Long \rbrack \times \lbrack 0,Haut \rbrack \). It is characterised, in particular, by its dynamic viscosity \(\mu_f\) and by its density \(\rho_f\).</p>
-</div>
-<div id="ImageModelingCFDTurekHronGeometry" class="paragraph">
-<div class="title">Geometry of the Turek &amp; Hron HeatFluid Benchmark</div>
-<p><span class="image"><img src="../_images/TurekHron/TurekHronCFDGeometry.png" alt="TurekHron Geometry"></span></p>
-</div>
-<div class="paragraph">
-<p>In order to describe the flow, the incompressible Navier-Stokes model is chosen for this case, define by the conservation of momentum equation and the conservation of mass equation. At them, we add the material constitutive equation, that help us to define \(\boldsymbol{\sigma}_f\)</p>
-</div>
-<div class="paragraph">
-<p>The goal of this benchmark is to couple the Naviers-Stockes equations and the heat equations
-We remind that the Naviers-Stokes equation are</p>
-</div>
-           \begin{array}[c]{rl}
-           \rho( \frac{\partial u}{\partial t} + u \cdot \nabla u) - \nu \Delta u + \nabla p & = f\ \mbox{ in } \Omega\\
-           \nabla \cdot u & = 0\ \mbox{ in } \Omega
-           \end{array}
-<div class="paragraph">
-<p>And the Heat equations is</p>
-</div>
-\begin{array}[c]{rl}
-\rho C_p \left( \frac{\partial T}{\partial t} + \boldsymbol{u} \cdot \nabla T \right) - \nabla \cdot \left( k \nabla T \right) = Q, \quad \text{ in } \Omega
-\end{array}
-<div class="paragraph">
-<p>The toolbox is HeatFluid</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_input_parameters"><a class="anchor" href="#_input_parameters"></a>4. Input parameters</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The following table displays the various fixed and variables
-parameters of this test-case.</p>
+<p><a id="_numerical_experiments"></a>The three runs below use the original material coefficients and start from rest.
+The prescribed velocity reaches its nominal value at 2 s. The histories show only one further second at that speed.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Fixed and Variable Input Parameters</caption>
 <colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
+<col style="width: 28%;">
+<col style="width: 22%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
 </colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Run</th>
+<th class="tableblock halign-left valign-top">Triangles</th>
+<th class="tableblock halign-left valign-top">Lowest rise (K)</th>
+<th class="tableblock halign-left valign-top">Highest rise (K)</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Name</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Units</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Base, 10 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3 425</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−0.603</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1.914</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(u\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">fluid velocity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m/s\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fine, 10 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6 396</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−0.545</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1.253</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\rho\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">density of the fluid</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(kg/m^3\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\nu\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">dynamic viscosity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(kg/(m×s)\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(p\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">pression</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(Pa\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(f\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">source term</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(kg/(m^3×s)\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(C_p\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thermal capacity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(J/(kg∗K)\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(T\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Temperature</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(Q\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heat source</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W.m^{-3}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Thermal conductivity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W⋅m^{-1}⋅K^{-1}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Base, 5 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3 425</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−24.031</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+24.762</p></td>
 </tr>
 </tbody>
 </table>
-<div class="sect2">
-<h3 id="_initial_condition"><a class="anchor" href="#_initial_condition"></a>4.1. initial condition</h3>
 <div class="paragraph">
-<p>For the fluid:</p>
+<p>These are extrema over the saved vertices and times from 0 to 3 s.
+The 5 ms run records its integral measurements at every step and its fields every second step.
+The Gaussian inlet adds at most 0.99736 K.
+The base mesh reaches +1.914 K at 2.93 s near \((0.5945,0.1809)\) m and falls back to +1.045 K at the next saved time.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="../_images/TurekHron/wake.png" alt="Signed temperature rise at 0.96 and 2.93 seconds">
+</div>
+<div class="title">Figure 1. Base mesh near the cylinder. The large rings mark the extrema. Dashed blue lines mark 293.14 K. The small white circle locates the wake probe.</div>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="../_images/TurekHron/startup.png" alt="Lowest temperature rise and fraction below 293.14 K with heat transport through the channel">
+</div>
+<div class="title">Figure 2. The top panel uses logarithmic spacing below −0.65 K. The cold area comes from intersecting each triangle with the region below 293.14 K. The dashed inlet reference shows heat carried by the prescribed flow on the fine mesh.</div>
 </div>
 <div class="paragraph">
-<p>We use a parabolic velocity profile, in order to describe the flow inlet by \( \Gamma_{in} \), which can be express by</p>
+<p>The finer mesh reduces the cold area at 3 s from 22.12% to 15.46%.
+The heat leaving through the film on the obstacle falls by 14.3%.
+Halving the time step hardly changes the integrated heat at 3 s, but amplifies the local excursion near the bar tip.
+At 2.93 s, adjacent vertices record −24.031 K and +24.762 K relative to ambient.
+The film rate reaches 2 861 W/m at that instant.
+Two levels give a sensitivity check. They cannot establish convergence of a thermal layer much thinner than either mesh.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 27%;">
+<col style="width: 23%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">At 3 s</th>
+<th class="tableblock halign-left valign-top">Wake rise (K)</th>
+<th class="tableblock halign-left valign-top">Film (W/m)</th>
+<th class="tableblock halign-left valign-top">Outlet (kW/m)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Base, 10 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.9173</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1 638</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">626.12</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fine, 10 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.9105</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1 403</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">637.30</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Base, 5 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.9185</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1 646</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">625.22</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The wake probe lies at \((0.8,0.2)\) m, downstream of the bar.
+The outlet carries heat stored during the ramp, so its instantaneous rate can exceed the inlet rate.
+The heated stream reaches the outlet well after it reaches the probe.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="../_images/TurekHron/cuts.png" alt="Temperature rise as a function of height at three stations">
+</div>
+<div class="title">Figure 3. The inlet, wake and outlet cuts use the same 165 heights at 3 s. The continuous inlet curve is known analytically. The downstream traces are computed.</div>
+</div>
+<div class="paragraph">
+<p>Download the <a href="../_attachments/TurekHron/cuts.csv" class="xref attachment">three cuts</a> to compare values at fixed height. The fourth curve shows the separate diffusivity control.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_why_the_temperature_oscillates"><a class="anchor" href="#_why_the_temperature_oscillates"></a>2. Why the temperature oscillates</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_input_parameters"></a>The clearances around the obstacle are large compared with the thermal diffusion length.
+For a characteristic length \(D=0.1\) m and mean inlet speed \(U=2\) m/s, the transport numbers are</p>
 </div>
 <div class="stemblock">
 <div class="content">
-\[  v_{cst} = 1.5 \bar{U} \frac{4}{0.1681} y \left(0.41-y\right)\]
+\[\begin{aligned}
+\alpha &amp;= k/(\rho C_p),\\
+Re_D &amp;= \rho U D/\mu=200,\\
+Pe_D &amp;= U D/\alpha,\\
+Bi_D &amp;= h_f D/k.
+\end{aligned}\]
 </div>
 </div>
 <div class="paragraph">
-<p>where \(\bar{U}\) is the mean inflow velocity.</p>
+<p><a id="_materials"></a>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/ForcedConvection/TurekHron/cfd3.json">distributed model</a> assigns \(\rho=1000\) kg/m³, \(\mu=1\) Pa·s and \(C_p=4185\) J/(kg·K) to <code>Fluid</code>.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatassembly.hpp#L80-L131">thermal assembly</a> uses <code>k</code> as conductivity in W/(m·K). It multiplies the time and advection terms by \(\rho C_p\).
+Treating <code>k</code> as diffusivity would change the experiment.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 36%;">
+<col style="width: 32%;">
+<col style="width: 32%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Quantity</th>
+<th class="tableblock halign-left valign-top">Original inputs</th>
+<th class="tableblock halign-left valign-top">Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(k\) (W/(m·K))</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.000029</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">418 500</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\alpha\) (m²/s)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(6.93\,10^{-12}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(Pe_D\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(2.89\,10^{10}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(Bi_D\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(1.38\,10^7\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.000956</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(D^2/\alpha\) (s)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(1.44\,10^9\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.1</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The original diffusion length \(\sqrt{\alpha t}\) is only 4.56 µm at 3 s.
+Even the finer mesh targets 7.5 mm near the cylinder.
+The model uses Galerkin least squares (GLS) for temperature <a class="citation" id="cite-hughes1989-1" href="#ref-hughes1989">[1]</a>.
+With P1 temperature and constant conductivity the element Laplacian vanishes, leaving a streamline test in the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatupdatestabilizationgls.hpp#L488-L561">GLS assembly</a>.
+A streamline term alone does not enforce a discrete maximum principle <a class="citation" id="cite-barrenechea2024-1" href="#ref-barrenechea2024">[2]</a>.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Treat the high-Péclet temperature and wall heat transfer as <strong>resolution diagnostics</strong>.
+The minimum, maximum and cold area quantify the violation of the physical bounds.
+Neither the algebraic convergence checks nor the global energy comparison establish local accuracy.
+Before using those temperatures in design, test a bound-preserving transport scheme or justify a different set of material data with independent measurements.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_separate_heat_diffusion_from_vortex_shedding"><a class="anchor" href="#_separate_heat_diffusion_from_vortex_shedding"></a>3. Separate heat diffusion from vortex shedding</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <strong>Pe = 2</strong> control deliberately increases only \(k\) and uses that value in the two gradient measurements.
+The film coefficient, mesh, inlet and flow solver are unchanged from the base run.
+This artificial conductivity lets heat diffuse across a cylinder diameter in 0.1 s.
+It does not represent the original thermal material.</p>
 </div>
 <div class="paragraph">
-<p>However, we want to impose a progressive increase of this velocity profile. That&#8217;s why we define</p>
+<p>At 3 s the wake rise falls from 0.9173 K in the original base run to 0.1615 K in the control. The film rate falls from 1 638 to 724 W/m.
+At 10 s the wake rise is 0.1617 K, the film rate is still 724 W/m and the outlet carries 553.62 kW/m.
+Most of the domain now has almost uniform temperature. Inspect the speed field to see vortices shed from the bar.</p>
 </div>
-<div class="stemblock">
+<div class="paragraph">
+<p>The hot inlet first adds heat by conduction. Later it absorbs heat where the incoming fluid is colder than the channel interior.
+Over 10 s the net outward energy inferred from the inlet reaction is 574.73 kJ/m. The reconstructed gradient gives 702.03 kJ/m.
+The archived <code>implied_inlet_reaction_J_m</code> uses the inward convention (−574.73 kJ/m), while <code>raw_inlet_J_m</code> is positive outward.
+The 127.31 kJ/m difference shows why this gradient alone is a poor measure of boundary exchange on the base mesh.</p>
+</div>
+<div class="sect2">
+<h3 id="_why_check_the_first_two_steps"><a class="anchor" href="#_why_check_the_first_two_steps"></a>3.1. Why check the first two steps?</h3>
+<div class="paragraph">
+<p>At 10 and 20 ms the fluid is still at rest, yet the inlet vertices are already warmer than their neighbours.
+At 10 ms a weight of 0.5 in the heat equation produces a maximum rise of 1.1753 K at \(x=0.00879\) m and \(y=0.20223\) m, inside the first layer.
+At 30 ms a second excursion reaches 1.0363 K.
+The hottest imposed vertex on this mesh rises only 0.9758 K.</p>
+</div>
+<div class="paragraph">
+<p>The short <strong>Euler</strong> run changes just the thermal weight to 1.
+It uses the same conductivity, mesh, 10 ms step, initial temperature and inlet values as the long control.
+In all 11 saved states the maximum rise stays at the inlet value of 0.9758 K.
+Both schemes start with 855 J/m of excess heat.
+After 10 ms they store 8 735 J/m at weight 0.5 and 6 700 J/m at weight 1.
+After 100 ms the difference has narrowed from 2 036 to 186 J/m.
+This comparison describes the first ten steps on one mesh. It does not establish a general maximum principle for backward Euler.</p>
+</div>
+<div class="imageblock">
 <div class="content">
-\[  v_{in} =
-  \left\{
-  \begin{aligned}
-   &amp; v_{cst} \frac{1-\cos\left( \frac{\pi}{2} t \right) }{2}  \quad &amp; \text{ if } t &lt; 2 \\
-   &amp; v_{cst}  \quad &amp; \text{ otherwise }
-  \end{aligned}
-  \right.\]
+<img src="../_images/TurekHron/onset.png" alt="Startup trajectories for theta one half and backward Euler at Péclet number two">
 </div>
+<div class="title">Figure 4. Peak rise and stored excess heat over the first 100 ms. The dashed line marks the maximum of the continuous Gaussian inlet.</div>
 </div>
 <div class="paragraph">
-<p>With t the time.</p>
-</div>
-<div class="paragraph">
-<p>For the temperature:</p>
-</div>
-<div class="paragraph">
-<p>We give as source this temperature</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[  T_{in}=300*(y&gt;0.15)*(y&lt;0.25)+(293.15*(y&lt;(0.15-1e-9)))+(293.15*(y&gt;(0.25-1e-9)))\]
-</div>
+<p>Download the <a href="../_attachments/TurekHron/onset.csv" class="xref attachment">11 shared samples</a> or check the <a href="heatfluid-informations.html#_check_the_inlet_reaction_while_the_fluid_is_at_rest" class="xref page">inlet reaction at rest</a>.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_materials"><a class="anchor" href="#_materials"></a>4.2. Materials</h3>
-<div class="listingblock">
+<h3 id="_compare_the_hydrodynamic_forces"><a class="anchor" href="#_compare_the_hydrodynamic_forces"></a>3.2. Compare the hydrodynamic forces</h3>
+<div class="paragraph">
+<p>The fixed geometry follows the <a href="../../cfd/TurekHron/cfd3.html" class="xref page">CFD3 flow problem</a> <a class="citation" id="cite-turekHron2006-1" href="#ref-turekHron2006">[3, Table 7]</a>.
+Both flows have the same nominal inlet speed. The <a href="../../cfd/TurekHron/index.html" class="xref page">flow-only study</a> uses an adapted mesh and starts the cosine ramp immediately.
+The heated case holds the velocity at zero through 20 ms. Its thermal boundary data are specific to this example.
+With <code>use-natural-convection=false</code> and <code>beta=0</code>, Feel++ <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heatfluid/heatfluid.cpp#L749-L758">solves flow before heat</a>.
+The temperature cannot feed back on the forces.
+Over the first 301 common states of the two 10 ms base-mesh runs, changing conductivity alters neither drag nor lift by more than 0.000000001 N/m.
+Exported velocities at the vertices agree within \(3\times10^{-11}\) m/s.</p>
+</div>
+<div class="paragraph">
+<p>The first rising zero of lift after the ramp occurs at 7.449 s, compared with 5.228 s in the flow-only study.
+The heated run records 11 complete cycles. The last one spans 9.704–9.936 s.
+Its lift half-range is still growing, from 339.80 N/m in the preceding cycle to 358.70 N/m, an increase of 5.56%.
+The table compares this <strong>developing wake</strong> with the periodic references. The 10 s run is too short to claim a settled amplitude.
+Mesh resolution and the initial flow prescription differ between the two Feel++ studies, so their difference does not isolate a single effect.</p>
+</div>
+<div class="imageblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">    "Materials":
-    {
-        "Fluid":{
-            "rho":"1.0e3",
-            "mu":"1.0",
-            "k":"2.9e-5",
-            "Cp":"4185"
-        }
-    },</code></pre>
+<img src="../_images/TurekHron/forces.png" alt="Force history and final cycle of lift and drag against the hydrodynamic reference">
 </div>
+<div class="title">Figure 5. The top panel shows lift against clock time. The lower panels align each final complete cycle at a rising zero of lift. The dashed levels are the extrema reported by Turek and Hron.</div>
 </div>
-</div>
-<div class="sect2">
-<h3 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>4.3. Boundary conditions</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 31%;">
+<col style="width: 25%;">
+<col style="width: 26%;">
+<col style="width: 18%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Source</th>
+<th class="tableblock halign-left valign-top">Drag (N/m)</th>
+<th class="tableblock halign-left valign-top">Lift (N/m)</th>
+<th class="tableblock halign-left valign-top">Hz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Heat &amp; Fluid</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">413.77 ± 2.78</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−41.64 ± 358.70</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.3152</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">CFD3, 10 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">437.23 ± 5.65</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−11.09 ± 432.06</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.4100</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Turek and Hron <a class="citation" id="cite-turekHron2006-2" href="#ref-turekHron2006">[3, Table 7]</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">439.45 ± 5.6183</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−11.893 ± 437.81</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.3956</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Caccia and Masarati, 49k mesh <a class="citation" id="cite-caccia2021-1" href="#ref-caccia2021">[4, Table 2]</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">441.45 ± 5.17</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−15.51 ± 412.03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.41</p></td>
+</tr>
+</tbody>
+</table>
 <div class="paragraph">
-<p>For the fluid:</p>
-</div>
-<div class="paragraph">
-<p>We set</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>On \(\Gamma_{in}\), an inflow Dirichlet condition :
-\( \boldsymbol{u}_f=(v_{in},0) \)</p>
-</li>
-<li>
-<p>On \(\Gamma_{wall}\) and \(\Gamma_{obst}\), a homogeneous Dirichlet condition :
-\( \boldsymbol{u}_f=\boldsymbol{0} \)</p>
-</li>
-<li>
-<p>On \(\Gamma_{out}\), a Neumann condition :
-\( \boldsymbol{\sigma}_f\boldsymbol{ n }_f=\boldsymbol{0} \)</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>For the heat:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>On \(\Gamma_{in}\), an inflow Dirichlet condition :
-\( \boldsymbol{T}_f=T_{in} \)</p>
-</li>
-</ul>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_fields"><a class="anchor" href="#_fields"></a>4.4. Fields</h3>
-<div class="paragraph">
-<p>We are intersting in the visualisation of the three fields : the velocity, the pressure and the temperature of the fluid</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre>            "Exports":
-            {
-                "fields":["fluid.velocity","fluid.pressure","heat.temperature","fluid.pid"]
-            },</pre>
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_measures"><a class="anchor" href="#_measures"></a>4.5. Measures</h3>
-<div class="paragraph">
-<p>the pressure is measured on two points to see the behavior of the pressure as a function of time</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">            "Measures":
-            {
-                "Forces":"wall2",
-                "Points":
-                {
-                    "pointA":
-                    {
-                        "coord":"{0.6,0.2,0}",
-                        "fields":"pressure"
-                    },
-                    "pointB":
-                    {
-                        "coord":"{0.15,0.2,0}",
-                        "fields":"pressure"
-                    }
-                }
-            },</code></pre>
-</div>
+<p>The centre and half-range use extrema of each load over one complete lift cycle.
+Linear interpolation locates the two rising zeros.
+The <a href="../_attachments/TurekHron/cycles.csv" class="xref attachment">cycle table</a> also gives a quadratic estimate of each amplitude.
+Download the <a href="../_attachments/TurekHron/phase.csv" class="xref attachment">last heated cycle</a> and the <a href="../../cfd/_attachments/TurekHron/cfd3.csv" class="xref attachment">flow-only trace</a> to repeat the phase comparison.
+Neither publication supplies an exact thermal reference for this inlet and wall law.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_numerical_experiments"><a class="anchor" href="#_numerical_experiments"></a>5. Numerical Experiments</h2>
+<h2 id="_geometry_and_boundary_data"><a class="anchor" href="#_geometry_and_boundary_data"></a>4. Geometry and boundary data</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>We run this model, using the command labeled at the top, we have the following results.</p>
+<p><a id="_geometry"></a><a id="ImageModelingCFDTurekHronGeometry"></a>The channel is 2.5 m long and 0.41 m high.
+A fixed cylinder of radius 0.05 m is centred at \((0.2,0.2)\) m.
+The rigid, 0.02 m thick bar extends to \(x=0.6\) m.
+The fluid domain excludes both solids. All extensive quantities are per metre of span.</p>
 </div>
-<div class="videoblock">
-<div class="title">Temperature:</div>
+<div class="paragraph">
+<p><a id="_initial_condition"></a>The flow starts at rest with zero gauge pressure.
+The initial fluid temperature is \(T_0=293.15\) K, with the hot inlet already assigned at its vertices.
+Subtract the <strong>measured</strong> initial heat content when computing stored energy.</p>
+</div>
+<div class="paragraph">
+<p><a id="_boundary_conditions"></a>Use the following physical names from the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/ForcedConvection/TurekHron/cfd.geo">geometry</a>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 31%;">
+<col style="width: 69%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Marker</th>
+<th class="tableblock halign-left valign-top">Flow and thermal data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>inlet</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">At \(x=0\), impose the axial profile below and zero transverse velocity. Set temperature to \(T_0+G(y)\).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>wall1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No slip on the channel walls. No conductive heat crosses them.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>wall2</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No slip on the cylinder and bar. Use <code>convective_heat_flux</code> with <code>h=4000</code> W/(m²·K) and <code>Text=293.15</code> K.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>outlet</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Zero prescribed traction at \(x=2.5\) m. Conductive flux vanishes, while the flow carries heat out.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>line-downstream</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Construction line in the wake. It imposes no boundary data. Probes use the surrounding fluid elements.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>For height \(y\) in metres, set \(H=0.41\) m and \(\sigma=0.02\) m.
+The full-speed parabola and the Gaussian temperature rise are</p>
+</div>
+<div class="stemblock">
 <div class="content">
-<iframe width="1262" height="720" src="https://www.youtube.com/embed/G000zI8Ap2U?rel=0&amp;autoplay=1&amp;loop=1&amp;playlist=G000zI8Ap2U&amp;theme=light" frameborder="0" allowfullscreen></iframe>
+\[\begin{aligned}
+u_*(y)&amp;=6U\,y(H-y)/H^2,\\
+z&amp;=(y-0.2)/\sigma,\\
+G(y)&amp;=\frac{0.05}{\sigma\sqrt{2\pi}}e^{-z^2/2}.
+\end{aligned}\]
 </div>
 </div>
-<div class="videoblock">
-<div class="title">Velocity</div>
+<div class="paragraph">
+<p>The Gaussian has area 0.05 K·m on the full real line.
+The velocity is zero through 0.02 s, then follows \(u_*(1-\cos(\pi t/2))/2\) until 2 s and stays at \(u_*\) thereafter.
+The older <a href="https://github.com/feelpp/toolbox/blob/25ea998b/toolboxes/modules/heatfluid/examples/TurekHron/TurekHron.json">manual input</a> used a 300 K band, a different start and no active film.
+The runs here retain the packaged Gaussian, start gate and film.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_check_heat_and_force_signs"><a class="anchor" href="#_check_heat_and_force_signs"></a>5. Check heat and force signs</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_measures"></a>Use the outward normal of the fluid. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatassembly.hpp#L195-L211">Robin term</a> removes heat at the positive rate</p>
+</div>
+<div class="stemblock">
 <div class="content">
-<iframe width="1262" height="720" src="https://www.youtube.com/embed/24Rt--sbSIc?rel=0&amp;autoplay=1&amp;loop=1&amp;playlist=24Rt--sbSIc&amp;theme=light" frameborder="0" allowfullscreen></iframe>
+\[\begin{aligned}
+\theta &amp;= T-T_0,\\
+W &amp;= \int_{\rm wall2}h_f\theta\,ds,\\
+E &amp;= \int_\Omega \rho C_p\theta\,dA.
+\end{aligned}\]
 </div>
 </div>
-<div class="videoblock">
-<div class="title">Pressure:</div>
+<div class="paragraph">
+<p>The inlet and outlet transport measurements both use the positive \(x\) direction.
+They integrate \(\rho C_p u_x\theta\) over each end.
+At full speed the continuous inlet gives 621.402 kW/m.
+Two-point Gauss quadrature of the P2 velocity and P1 inlet trace gives 621.220 kW/m on the base mesh and 621.324 kW/m on the finer mesh.</p>
+</div>
+<div class="paragraph">
+<p>Define the direct balance gap with \(G_{\rm in}\) equal to the <strong>outward</strong> conductive rate from the reconstructed inlet gradient.</p>
+</div>
+<div class="stemblock">
 <div class="content">
-<iframe width="1262" height="720" src="https://www.youtube.com/embed/5RkDuVmvEaU?rel=0&amp;autoplay=1&amp;loop=1&amp;playlist=5RkDuVmvEaU&amp;theme=light" frameborder="0" allowfullscreen></iframe>
+\[\begin{aligned}
+B &amp;= F_{\rm out}-F_{\rm in},\\
+R &amp;= \Delta E+\int_0^t(B+W)\,dt,\\
+R_g &amp;= R+\int_0^t G_{\rm in}\,dt.
+\end{aligned}\]
 </div>
 </div>
+<div class="paragraph">
+<p>Integrate over all solver steps using trapezoids for weight 0.5 and right endpoints for backward Euler.
+On the fine mesh at 3 s, \(\Delta E=732.673\) kJ/m and the net input including the raw conductive term is 732.348 kJ/m.
+The +0.326 kJ/m gap measures how well that gradient closes the balance.</p>
+</div>
+<div class="paragraph">
+<p>The imposed inlet temperature can exchange heat through a reaction on constrained degrees of freedom.
+The reaction inferred from the weak residual uses the volume integral of \(\rho C_p\mathbf u\cdot\nabla T\) in place of \(B\).
+The measured integrals agree to within 0.0000005 W/m in the original runs.
+This closure is inferred from the same measurements, so it cannot independently verify a flux.
+Direct P1 gradients also miss the thin layer at the obstacle. At 3 s on the fine mesh they give just 0.00212 W/m there, while the imposed film law gives 1 403 W/m.</p>
+</div>
+<div class="paragraph">
+<p>For forces on the obstacle use <code>-drag_wall2</code> and <code>-lift_wall2</code>.
+Measure \(p_B-p_A\) from the upstream nose \(B=(0.15,0.2)\) to the downstream tip \(A=(0.6,0.2)\).
+At 3 s the pressure difference rises from 7 326 Pa on the base mesh to 7 441 Pa on the fine mesh.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_run_the_case"><a class="anchor" href="#_run_the_case"></a>6. Run the case</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_running_the_case"></a>Use <a href="https://docs.feelpp.org/user/latest/install/start.html">fpp</a> with the <a href="../../fpp-studies.html" class="xref page">external catalog</a> and a fresh output directory for each run.</p>
+</div>
+<div id="command-line" class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp --release 0.112.0 run heatfluid heated-cylinder-coarse --dry-run
+fpp --release 0.112.0 run heatfluid heated-cylinder-coarse
+fpp --release 0.112.0 run heatfluid heated-cylinder-fine
+fpp --release 0.112.0 run heatfluid heated-cylinder-half-step
+fpp --release 0.112.0 run heatfluid heated-cylinder-pe2
+fpp --release 0.112.0 run heatfluid heated-cylinder-pe2-be</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><a id="_data_files"></a>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/ForcedConvection/TurekHron/cfd3.cfg">distributed CFG</a> and <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/ForcedConvection/TurekHron/cfd3.json">model</a> enable a moving refinement pattern.
+For the comparisons each run uses a fixed, graded mesh so the field vertices and triangles remain identical over time.
+The 5 ms and 10 ms base runs share their mesh.
+The temperature, velocity and pressure spaces are continuous P1, P2 and P1, respectively.
+Both solvers use the theta method with weight 0.5, except for the short startup control which sets the heat weight to one.</p>
+</div>
+<div class="paragraph">
+<p>Open <a href="heatfluid-informations.html" class="xref page">inputs, solver checks and reproducible archives</a> to inspect the five configurations.
+In ParaView, open <code>heatfluid.exports/Export.case</code>, select <code>heat_fluid.heat.temperature</code> and subtract 293.15 K.
+Use <code>heat_fluid.fluid.pressure</code> for the pressure drop and <code>heat_fluid.fluid.velocity</code> to see the wake.
+The <a href="../_attachments/TurekHron/history.json" class="xref attachment">viewer index</a> records the files, times and checksums for each run.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>7. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-hughes1989"><p>Hughes TJR, Franca LP, Hulbert GM. A new finite element formulation for computational fluid dynamics: VIII. The galerkin/least-squares method for advective-diffusive equations. Computer Methods in Applied Mechanics and Engineering. 1989 May;73(2):173–89. <a href="https://doi.org/10.1016/0045-7825%2889%2990111-4">doi:10.1016/0045-7825(89)90111-4</a> <a data-pagefind-ignore href="#cite-hughes1989-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li>
+<li id="ref-barrenechea2024"><p>Barrenechea GR, John V, Knobloch P. Finite Element Methods Respecting the Discrete Maximum Principle for Convection-Diffusion Equations. SIAM Review. 2024 Feb;66(1):3–88. <a href="https://doi.org/10.1137/22m1488934">doi:10.1137/22m1488934</a> <a data-pagefind-ignore href="#cite-barrenechea2024-1" aria-label="Return to citation 2, occurrence 1">↩ 1</a></p></li>
+<li id="ref-turekHron2006"><p>Turek S, Hron J. Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow. In: Fluid-Structure Interaction. Springer Berlin Heidelberg; 2006. p. 371–85. <a href="https://doi.org/10.1007/3-540-34596-5_15">doi:10.1007/3-540-34596-5_15</a> <a data-pagefind-ignore href="#cite-turekHron2006-1" aria-label="Return to citation 3, occurrence 1">↩ 1</a> <a data-pagefind-ignore href="#cite-turekHron2006-2" aria-label="Return to citation 3, occurrence 2">↩ 2</a></p></li>
+<li id="ref-caccia2021"><p>Caccia C, Masarati P. Coupling multi-body and fluid dynamics analysis with preCICE and MBDyn. In: 9th edition of the International Conference on Computational Methods for Coupled Problems in Science and Engineering. 2021. <a href="https://doi.org/10.23967/coupled.2021.014">doi:10.23967/coupled.2021.014</a> <a data-pagefind-ignore href="#cite-caccia2021-1" aria-label="Return to citation 4, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">

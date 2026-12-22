@@ -1432,10 +1432,87 @@ fpp run heat opus-test4</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_cfd"><a class="anchor" href="#_cfd"></a>5. CFD</h2>
+<h2 id="heatfluid-studies"><a class="anchor" href="#heatfluid-studies"></a>5. Heat &amp; Fluid</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="heatfluid/TurekHron/index.html" class="xref page">heated cylinder flow</a>, <a href="heatfluid/2Dbuilding_NS/index.html" class="xref page">two-room building</a> and <a href="heatfluid/cabin/index.html" class="xref page">aircraft cabin</a> use the official Feel++ 0.112.0 Noble packages.
+Select the release explicitly when listing or running these studies.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp --release 0.112.0 list heatfluid --online
+fpp --release 0.112.0 run heatfluid cavity --dry-run</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_heated_cylinder_and_bar"><a class="anchor" href="#_heated_cylinder_and_bar"></a>5.1. Heated cylinder and bar</h3>
+<div class="paragraph">
+<p>The first three variants use the original thermal coefficients and expose the sensitivity of the local temperature field.
+The last two use a deliberately increased thermal diffusivity. The short <code>pe2-be</code> run checks the initial time integration separately.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp --release 0.112.0 run heatfluid heated-cylinder-coarse
+fpp --release 0.112.0 run heatfluid heated-cylinder-fine
+fpp --release 0.112.0 run heatfluid heated-cylinder-half-step
+fpp --release 0.112.0 run heatfluid heated-cylinder-pe2
+fpp --release 0.112.0 run heatfluid heated-cylinder-pe2-be</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_natural_convection_in_two_rooms"><a class="anchor" href="#_natural_convection_in_two_rooms"></a>5.2. Natural convection in two rooms</h3>
+<div class="paragraph">
+<p>Compare the two mesh sizes and two time steps over 180 s. The longer calculation follows heat stored in the partition over 3,000 s using a 10 s step.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp --release 0.112.0 run heatfluid rooms-convection
+fpp --release 0.112.0 run heatfluid rooms-convection-fine
+fpp --release 0.112.0 run heatfluid rooms-convection-half-step
+fpp --release 0.112.0 run heatfluid rooms-convection-long</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_ventilating_an_aircraft_cabin"><a class="anchor" href="#_ventilating_an_aircraft_cabin"></a>5.3. Ventilating an aircraft cabin</h3>
+<div class="paragraph">
+<p>Follow the graded planar mesh through 10 s and use the short mesh, time-step, load and stabilization controls to check the start-up.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp --release 0.112.0 run heatfluid cabin-2d-layer
+fpp --release 0.112.0 run heatfluid cabin-2d-layer-half
+fpp --release 0.112.0 run heatfluid cabin-2d-taylor
+fpp --release 0.112.0 run heatfluid cabin-2d-fine
+fpp --release 0.112.0 run heatfluid cabin-2d-half
+fpp --release 0.112.0 run heatfluid cabin-2d-no-supg
+fpp --release 0.112.0 run heatfluid cabin-2d-literal</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The three volume runs use an iterative solver. The PETSc row scaling is set before launching the container, as documented in the cabin archives.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">export APPTAINERENV_PETSC_OPTIONS="-pc_jacobi_type rowmax"
+fpp --release 0.112.0 run heatfluid cabin-3d-taylor --runtime apptainer --profile noble
+fpp --release 0.112.0 run heatfluid cabin-3d-fine --runtime apptainer --profile noble
+fpp --release 0.112.0 run heatfluid cabin-3d-half --runtime apptainer --profile noble</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The study pages give the exact duration, discretization and boundary conditions for each variant.
+Use the archive to reproduce the measurements, and check the field history and energy balance at the saved times.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_cfd"><a class="anchor" href="#_cfd"></a>6. CFD</h2>
 <div class="sectionbody">
 <div class="sect2">
-<h3 id="_cylinder_and_rigid_bar"><a class="anchor" href="#_cylinder_and_rigid_bar"></a>5.1. Cylinder and rigid bar</h3>
+<h3 id="_cylinder_and_rigid_bar"><a class="anchor" href="#_cylinder_and_rigid_bar"></a>6.1. Cylinder and rigid bar</h3>
 <div class="paragraph">
 <p>Compare <a href="cfd/TurekHron/cfd1.html" class="xref page">CFD1</a> and <a href="cfd/TurekHron/cfd2.html" class="xref page">CFD2</a> on two grids each.
 For <a href="cfd/TurekHron/cfd3.html" class="xref page">CFD3</a>, use the short inlet ramp to check the setup before comparing two time steps over 10 s.</p>
@@ -1453,7 +1530,7 @@ fpp run fluid turek-cfd3-dt005</code></pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_water_in_a_cyclone"><a class="anchor" href="#_water_in_a_cyclone"></a>5.2. Water in a cyclone</h3>
+<h3 id="_water_in_a_cyclone"><a class="anchor" href="#_water_in_a_cyclone"></a>6.2. Water in a cyclone</h3>
 <div class="paragraph">
 <p>Start with <a href="cfd/cyclone/index.html" class="xref page">the cyclone flow explorer</a>.
 Each Reynolds number has a wall-adapted run and a run on the initial mesh with the <code>-base</code> suffix.
@@ -1488,7 +1565,7 @@ fpp run fluid cyclone-4000</code></pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_oscillating_plate"><a class="anchor" href="#_oscillating_plate"></a>5.3. Oscillating plate</h3>
+<h3 id="_oscillating_plate"><a class="anchor" href="#_oscillating_plate"></a>6.3. Oscillating plate</h3>
 <div class="paragraph">
 <p>Compare the five velocity probes in the <a href="cfd/stokes_boundary_layer/index.html" class="xref page">Stokes boundary layer</a>.
 The baseline uses 80 steps per period. Try 40 or 160 steps, then keep 80 steps and double the number of vertical mesh intervals.
@@ -1506,7 +1583,7 @@ fpp run fluid stokes-wall-8</code></pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_lid_driven_cavity"><a class="anchor" href="#_lid_driven_cavity"></a>5.4. Lid-driven cavity</h3>
+<h3 id="_lid_driven_cavity"><a class="anchor" href="#_lid_driven_cavity"></a>6.4. Lid-driven cavity</h3>
 <div class="paragraph">
 <p>Explore the <a href="cfd/lid-driven-cavity/index.html" class="xref page">lid-driven cavity</a> in a square and a cube.
 Compare the steady runs at a Reynolds number of 1,000 first.
@@ -1548,7 +1625,7 @@ fpp run fluid cavity-start-3d-fine</code></pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_backward_facing_step"><a class="anchor" href="#_backward_facing_step"></a>5.5. Backward-facing step</h3>
+<h3 id="_backward_facing_step"><a class="anchor" href="#_backward_facing_step"></a>6.5. Backward-facing step</h3>
 <div class="paragraph">
 <p>Start with the <a href="cfd/laminar_isothermal_backward_facing_step/index.html" class="xref page">velocity profiles</a> at a Reynolds number of 389 on two structured meshes.
 The two adapted variants keep the same physics and refine the wall and step at import.
@@ -1593,7 +1670,7 @@ fpp run fluid step-elman-3d-b</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_coefficient_form_pdes"><a class="anchor" href="#_coefficient_form_pdes"></a>6. Coefficient form PDEs</h2>
+<h2 id="_coefficient_form_pdes"><a class="anchor" href="#_coefficient_form_pdes"></a>7. Coefficient form PDEs</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Compare <a href="cfpdes/prey-predator/index.html" class="xref page">prey and predator densities</a> at the 51 integer times from 0 to 50.
@@ -1676,7 +1753,7 @@ fpp run cfpdes bridge-iso</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_keep_an_offline_copy"><a class="anchor" href="#_keep_an_offline_copy"></a>7. Keep an offline copy</h2>
+<h2 id="_keep_an_offline_copy"><a class="anchor" href="#_keep_an_offline_copy"></a>8. Keep an offline copy</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>The <a href="_attachments/fpp/v0.112.0/catalog.json" class="xref attachment">0.112.0 catalog</a> and <a href="_attachments/fpp/v0.112.1/catalog.json" class="xref attachment">0.112.1 conductor catalog</a> record each case, its default directory and the SHA-256 digest of every input.

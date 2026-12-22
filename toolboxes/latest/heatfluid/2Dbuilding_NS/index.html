@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>2D building with natural convection :: Feel++ Docs</title>
+    <title>Natural convection in two rooms separated by a wall :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/heatfluid/2Dbuilding_NS/index.html">
     <link rel="prev" href="../channel_flow_with_viscous_heating/index.html">
     <link rel="next" href="../cabin/index.html">
-    <meta name="description" content="Study how buoyancy drives air between rooms.">
+    <meta name="description" content="Follow two air currents, measure the heat stored in each room and check the power supplied by the heaters.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -18,7 +18,6 @@
 <link rel="icon" href="../../../../_/img/favicon.ico" type="image/x-icon">
 <script>!function(l,p){if(l.protocol!==p&&l.host=="docs.antora.org"){l.protocol=p}else if(/\.gitlab\.io$/.test(l.host)){l.replace(p+"//docs.antora.org"+l.pathname.substr(l.pathname.indexOf("/",1))+l.search+l.hash)}}(location,"https:")</script>
 
-    <script type="text/javascript" src="../../../../_/js/vendor/visu-vtk.js"></script>
 
 
 <script type="text/x-mathjax-config">
@@ -1171,585 +1170,624 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">2D building with natural convection</h1>
+<h1 class="page">Natural convection in two rooms separated by a wall</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="../index.html" class="xref page">Heat &amp; Fluid gallery</a></p>
+<p><a href="../index.html" class="xref page">Heat &amp; Fluid gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../heatfluid.html" class="xref page">Command</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
 </div>
 <div class="paragraph">
-<p>In this example, we simulate the phenomena of natural convection in an apartment of 2 rooms.
-We use the  Navier-Stokes model to simulate the natural convection and the toolbox <code>heatfluid</code> to solve it.</p>
+<p><strong>Can the room with the cooler heater warm up faster?</strong>
+After three minutes on the base mesh, the mean air temperature has risen by <strong>2.54 K on the right</strong> and <strong>1.97 K on the left</strong>.
+The smaller right room contains less than half as much air.
+Its mean temperature rises faster even though its heater delivers less power.</p>
 </div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_running_the_case"><a class="anchor" href="#_running_the_case"></a>1. Running the case</h2>
-<div class="sectionbody">
 <div class="paragraph">
-<p>The command line to run this case is</p>
-</div>
-<div id="command-line" class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 8 feelpp_toolbox_heatfluid --case "github:{repo:toolbox,path:examples/modules/heatfluid/examples/2Dbuilding_NS}"</code></pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heatfluid/examples/2Dbuilding_NS}"</pre>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_data_files"><a class="anchor" href="#_data_files"></a>2. Data files</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The case data files are available in Github <a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heatfluid/examples/2Dbuilding_NS/">here</a></p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p><a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heatfluid/examples/2Dbuilding_NS/aero.cfg">CFG file</a> - [<a href="https://github.com/feelpp/toolbox/edit/master/examples/modules/heatfluid/examples/2Dbuilding_NS/aero.cfg">Edit the file</a>]</p>
-</li>
-<li>
-<p><a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heatfluid/examples/2Dbuilding_NS/aero.json">JSON file</a> - [<a href="https://github.com/feelpp/toolbox/edit/master/examples/modules/heatfluid/examples/2Dbuilding_NS/aero.json">Edit the file</a>]</p>
-</li>
-</ul>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_model"><a class="anchor" href="#_model"></a>3. Model</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>\(\quad\)The 2D thermal model of two parts separated by plaster is considered. It is an object of \(\mathbb{R}^2\), it is subdivided into different domains \(\Omega_i, i = 1,2,3\) (see the image). The sources of heat \(heater_i, i = 1,2\) are the two radiators each of which is located downstairs in each room. The heat \(T\) released in the subdomains is calculated thanks to the equation of heat transfer.</p>
+<p><a id="_geometry"></a></p>
 </div>
 <div class="imageblock">
 <div class="content">
-<img src="../_images/2Dbuilding_NS/geo.png" alt="geo">
+<a class="image" href="../_images/2Dbuilding_NS/layout.svg"><img src="../_images/2Dbuilding_NS/layout.svg" alt="A 310 K heater warms a 2 m wide room on the left. A 300 K heater warms a 0.95 m wide room on the right. Two probes sit above the heaters."></a>
 </div>
-<div class="title">Figure 1. Geometry of \(\Omega = \cup^3_{i=1} \Omega_i\) with \(\partial \Omega = \Gamma_{D} \cup \Gamma_R\)</div>
+<div class="title">Figure 1. The heaters occupy holes in the mesh. The partition conducts heat and blocks the flow.</div>
 </div>
-<div class="sect2">
-<h3 id="_boundary_condition"><a class="anchor" href="#_boundary_condition"></a>3.1. Boundary condition:</h3>
-<div class="sect3">
-<h4 id="_condition_of_velocity"><a class="anchor" href="#_condition_of_velocity"></a>3.1.1. Condition of velocity</h4>
 <div class="paragraph">
-<p>On <span class="blue"><em>exterior-wall</em></span>, <span class="blue"><em>internal-surfaces</em></span>, <span class="blue"><em>heater1</em></span>, <span class="blue"><em>heater2</em></span></p>
+<p><a href="../_attachments/2Dbuilding_NS/history.json" class="xref attachment study-view">Play temperature and speed together</a></p>
 </div>
-<div class="stemblock">
+<div class="paragraph">
+<p>The two views open at 180 s. Follow the <strong>285 K isotherm</strong> across both views as warm air rises above each heater and turns under the ceiling.
+Choose <strong>Plot</strong> to switch between the two spatial means.
+Use <strong>Compare with</strong> to follow two runs at their common times.
+Run the 0.5 s case by itself to see the intermediate frames.
+Both use the full section of 2.94 m², including the partition where speed is zero.
+For room averages, use the <a href="../_attachments/2Dbuilding_NS/start-up.csv" class="xref attachment">matched measurements (CSV)</a> below.</p>
+</div>
+<div class="paragraph">
+<p><a id="_result"></a></p>
+</div>
+<div class="imageblock">
 <div class="content">
-\[\mathbb{u} = 0\]
+<a class="image" href="../_images/2Dbuilding_NS/flow.png"><img src="../_images/2Dbuilding_NS/flow.png" alt="Instantaneous streamlines turn clockwise in the left room and counterclockwise in the right room. They do not cross the partition."></a>
 </div>
+<div class="title">Figure 2. The white lines follow the velocity at 180 s on the base mesh. A particle moving through this unsteady flow follows a different path.</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_run_the_coupled_problem"><a class="anchor" href="#_run_the_coupled_problem"></a>1. Run the coupled problem</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_running_the_case"></a></p>
 </div>
 <div class="paragraph">
-<p>We define the vitess of zero fluid on the walls to assume that there is no circulation of flow in boundary.</p>
+<p>The <a href="../../fpp-studies.html" class="xref page">external catalog</a> supplies the
+<a href="../../_attachments/fpp/v0.112.0/heatfluid/rooms-convection/case.cfg" class="xref attachment">CFG</a>,
+<a href="../../_attachments/fpp/v0.112.0/heatfluid/rooms-convection/aero.json" class="xref attachment">JSON</a> and
+<a href="../../_attachments/fpp/v0.112.0/heatfluid/rooms-convection/aero.geo" class="xref attachment">Gmsh geometry</a>.
+They retain the dimensions and physical markers of the <a href="../case-catalog.html#study-2dbuilding-ns-aero" class="xref page">original example</a>.</p>
 </div>
-</div>
-<div class="sect3">
-<h4 id="_condition_of_temperature"><a class="anchor" href="#_condition_of_temperature"></a>3.1.2. Condition of temperature</h4>
-<div class="dlist">
-<dl>
-<dt class="hdlist1">Condition of Dirichlet</dt>
-<dd>
-<div class="ulist">
-<ul>
-<li>
-<p>On <span class="blue"><em>heater1</em></span>: T= 310 K</p>
-</li>
-<li>
-<p>On <span class="blue"><em>heater2</em></span>: T= 300 K</p>
-</li>
-</ul>
-</div>
-</dd>
-</dl>
-</div>
-<div class="paragraph">
-<p>By fixing the values in two boundary <span class="blue"><em>heater1</em></span> and <span class="blue"><em>heater2</em></span>, we assure the temperature for two radiators allong the simulation.</p>
-</div>
-<div class="dlist">
-<dl>
-<dt class="hdlist1">Condition de Robin sur <span class="blue"><em>exterior-wall</em></span></dt>
-</dl>
-</div>
-<div class="stemblock">
+<div id="command-line" class="listingblock">
 <div class="content">
-\[-k \nabla T \cdot n = h(T - T_{exp})\]
-</div>
-</div>
-<div class="dlist">
-<dl>
-<dt class="hdlist1">On the walls</dt>
-<dd>
-<p>we consider a wall composed of several materials (insulation / plaster / concrete) and an exchange with the outside which is at a temperature of 280 K (\(T_{ext} = 280\)).</p>
-</dd>
-</dl>
-</div>
-<div class="paragraph">
-<p>As a wall composed of several materials, we have to determine the heat transfer coeffient by the method which is useful to find the heat transfert between simple element such as walls in buidings, within materials. (see [1])</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\frac{1}{h} = \frac{1}{h_1} + \frac{x}{k} + \frac{1}{h_2}\]
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp --release 0.112.0 run heatfluid rooms-convection --dry-run
+fpp --release 0.112.0 run heatfluid rooms-convection
+fpp --release 0.112.0 run heatfluid rooms-convection-fine
+fpp --release 0.112.0 run heatfluid rooms-convection-half-step</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>where</p>
+<p>Use a fresh destination for each run. Each archive contains its own catalog and the command for a one-rank Slurm allocation.
+Open <code>heatfluid.exports/Export.case</code> in ParaView and select the air parts for pressure and velocity.
+Read <code>heatfluid.measures/values.csv</code> for solver measurements at every time step.</p>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p>x = the wall thickness</p>
-</li>
-<li>
-<p>k = the thermal conductivity of materials</p>
-</li>
-<li>
-<p>h = the individual convection heat transfer coefficient for each fluid</p>
-<div class="dlist">
-<dl>
-<dt class="hdlist1">Conditions at the interface \(\Gamma_{ij} = \Omega_i \cap \Omega_j\)</dt>
-</dl>
+<div class="paragraph">
+<p><a id="_implementation"></a></p>
 </div>
-</li>
-</ul>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Assign materials in <code>Models</code> before starting the solve.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelmaterials/materialsproperties.hpp#L119-L132">0.112.0 material selection</a> applies a model with no material list to every material.
+A property called <code>physics</code> in <code>Materials</code> alone leaves the partition in the flow problem.
+Using a dummy viscosity in the solid can hide this mistake.
+On the base mesh there must be 3,010 temperature degrees of freedom and 2,981 pressure degrees of freedom.</p>
 </div>
-T_i = T_j
-\\
-k_i \nabla T \cdot n_i = - k_j \nabla T \cdot n_j
-<div class="dlist">
-<dl>
-<dt class="hdlist1">Initial condition to \(t = 0s\)</dt>
-</dl>
-</div>
-<div class="stemblock">
-<div class="content">
-\[T = T_0\]
+</td>
+</tr>
+</table>
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_model"><a class="anchor" href="#_model"></a>2. Model</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_input"></a></p>
 </div>
-<div class="sect2">
-<h3 id="_input"><a class="anchor" href="#_input"></a>3.2. Input</h3>
+<div class="paragraph">
+<p>Both rooms start at rest at 280 K.
+At the first solve, impose 310 K on <code>heater1</code> and 300 K on <code>heater2</code> and hold both temperatures fixed.
+The boundary temperatures prescribe the heat sources indirectly. Their power changes as the surrounding air warms.</p>
+</div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Parameter table</caption>
 <colgroup>
-<col style="width: 20%;">
-<col style="width: 20%;">
+<col style="width: 50%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Quantity</th>
+<th class="tableblock halign-left valign-top">Air</th>
+<th class="tableblock halign-left valign-top">Partition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Density (kg/m³)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">150</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Heat capacity (J/(kg K))</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,004</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,000</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Conductivity (W/(m K))</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.25</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Dynamic viscosity (Pa s)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0265</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Expansion coefficient (1/K)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.00366</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The prescribed viscosity is high for air.
+With the supplied coefficients the Prandtl number is about 887.
+Using the 1 m height and the two heater excess temperatures gives nominal Rayleigh numbers of \(1.36\times 10^6\) and \(9.07\times 10^5\).
+The largest value of \(\beta(T-280)\) at a heater is 0.110.
+Treat the Boussinesq approximation and the viscosity as modelling choices when interpreting the speeds.</p>
+</div>
+<div class="sect2">
+<h3 id="_where_the_equations_act"><a class="anchor" href="#_where_the_equations_act"></a>2.1. Where the equations act</h3>
+<div class="paragraph">
+<p>The <a href="../theory.html#convective_heat_equation" class="xref page">heat equation</a> applies in all three regions.
+The <a href="../theory.html#navier_stokes" class="xref page">momentum and continuity equations</a> apply to <code>air1</code> and <code>air2</code>.
+The upward force per volume after subtracting the reference hydrostatic pressure is
+\(\rho\,9.80665\,\beta(T-280)\) in N/m³.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heatfluid/heatfluidassemblyresidual.cpp#L87-L106">momentum residual</a> uses the downward gravity vector on its left side.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">"Models": {
+  "fluid": {
+    "name": "flow",
+    "equations": "Navier-Stokes",
+    "materials": ["air"]
+  },
+  "heat": [
+    {"name": "airHeat", "materials": ["air"]},
+    {"name": "wallHeat", "materials": ["partition"]}
+  ],
+  "heatfluid": {
+    "submodels": {"heat": "airHeat", "fluid": "flow"}
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heatfluid/heatfluid.cpp#L243-L257">coupling</a> adds advection only to <code>airHeat</code>.
+Temperature is continuous across the two faces of the 5 cm partition.
+Normal heat flux balances weakly there.
+A gradient evaluated in a single adjacent triangle can differ from the one on the opposite side.</p>
+</div>
+<div class="paragraph">
+<p><a id="_boundary_condition"></a></p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_two_pressure_references"><a class="anchor" href="#_two_pressure_references"></a>2.2. Two pressure references</h3>
+<div class="paragraph">
+<p><a id="_condition_of_velocity"></a></p>
+</div>
+<div class="paragraph">
+<p>Use no slip on <code>exterior-walls</code>, <code>internal-surfaces</code> and both heater perimeters.
+The two air regions are disconnected. Each has a separate additive constant in the pressure.
+Use a Lagrange multiplier for each zero-mean condition.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">[heat-fluid.fluid]
+define-pressure-cst=true
+define-pressure-cst.method=lagrange-multiplier
+define-pressure-cst.markers=air1,air2</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fluid/fluidmechanicscreate.cpp#L147-L167">marker parser</a> reads a comma as two zones.
+A colon would combine the markers and leave one pressure constant undetermined.
+Check <code>Statistics_pressure1_mean</code> and <code>Statistics_pressure2_mean</code> separately.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_exterior_heat_loss"><a class="anchor" href="#_exterior_heat_loss"></a>2.3. Exterior heat loss</h3>
+<div class="paragraph">
+<p><a id="_condition_of_temperature"></a></p>
+</div>
+<div class="paragraph">
+<p>Apply the same film on <code>exterior-walls</code> and <code>exterior-walls-nofluid</code>.
+The latter covers the top and bottom ends of the partition.
+With an outward normal, a positive rate means heat leaves the building.</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+-k\nabla T\cdot\mathbf n &amp;= h(T-280),\\
+h&amp;=1/R,\\
+R &amp;= 6.896118\ \mathrm{m^2\,K/W}.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>The JSON sums the two surface resistances and the four layer resistances, giving \(h=0.145009\) W/(m² K).
+In the Heat boundary condition <code>convective_heat_flux</code>, set <code>h</code> to this coefficient and <code>Text</code> to 280 K.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_what_the_instruments_measure"><a class="anchor" href="#_what_the_instruments_measure"></a>3. What the instruments measure</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The mean temperature in each room uses its air area, 1.97 m² on the left and 0.92 m² on the right.
+A point 0.15 m above a heater can record the hot plume before the room has warmed appreciably.
+The probes are at (0.15, 0.65) m and (2.85, 0.65) m.
+On the base mesh their highest recorded temperatures occur at 31 s on the left and 41 s on the right.
+The warm plumes move past these points as the circulation develops.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/2Dbuilding_NS/temperature.svg"><img src="../_images/2Dbuilding_NS/temperature.svg" alt="The probe signals record the developing plumes. Room averages rise more slowly."></a>
+</div>
+<div class="title">Figure 3. Room means and local plume temperatures on the base mesh.</div>
+</div>
+<div class="paragraph">
+<p>The root mean square speed measures the intensity of motion.
+The signed angular moment about the centre of each rectangle distinguishes the direction.</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+L &amp;= \langle x' u_y-y' u_x\rangle,\\
+x' &amp;= x-x_c,\quad y'=y-0.5 .
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>Use \(x_c=1\) m on the left and \(x_c=2.525\) m on the right.
+Positive values indicate a counterclockwise tendency.
+At 180 s the root mean square speeds on the base mesh are 5.74 mm/s on the left and 4.11 mm/s on the right.
+The solver integrates the quadratic velocity. The viewer shows speed computed from vertex samples.
+Both the root mean square and the angular moment can change if computed from the displayed linear interpolation.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/2Dbuilding_NS/motion.svg"><img src="../_images/2Dbuilding_NS/motion.svg" alt="The left angular moment is negative and the right angular moment positive. Both speeds grow from rest."></a>
+</div>
+<div class="title">Figure 4. The two rooms circulate in opposite directions. Each curve uses the native velocity measurements.</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_how_much_power_do_the_heaters_supply"><a class="anchor" href="#_how_much_power_do_the_heaters_supply"></a>4. How much power do the heaters supply?</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>All rates are per metre of depth. Define the sensible energy and the outward film loss by</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+E &amp;= \int_\Omega \rho C_p(T-280),\\
+F &amp;= \int_{\Gamma_e} h(T-280).
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>Use the physical heat capacity in each material and integrate over the two-dimensional section.
+Even though the partition occupies only 0.05 m², it stores 7,500 J/m for each kelvin of mean warming.
+The two air regions together store 2,902 J/m per kelvin.
+At 180 s the partition has gained just 13.2 J/m on the base mesh, out of 6,255 J/m stored in the assembly.
+A 5 cm layer with the given diffusivity has a characteristic diffusion time of 1,500 s.
+The first three minutes capture the onset of circulation.</p>
+</div>
+<div class="paragraph">
+<p>At each step compare the heater power with \(D_tE+F+A\), where \(A\) is the sum of the measured volume integrals of \(\rho C_p\,\mathbf u\cdot\nabla T\) in air.
+For an incompressible flow with impermeable walls, each advective integral should vanish.
+Use backward Euler for the first derivative and BDF2 afterwards.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Boundary gradient.</strong> Integrate \(k\nabla T\cdot\mathbf n\) on each heater perimeter. The outward normal of the fluid points into the hole, so positive power heats the room.</p>
+</li>
+<li>
+<p><strong>Weak reaction.</strong> Test the heat equation with a function equal to one in that room, zero in the other and zero at all partition nodes except those touching that room.
+Include the consistent storage, diffusion and film terms on the partition.
+The test is constant in air, so the SUPG term vanishes.
+The native advection integral preserves the contribution of the quadratic velocity.</p>
+</li>
+</ul>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/2Dbuilding_NS/energy.svg"><img src="../_images/2Dbuilding_NS/energy.svg" alt="The first plot compares stored energy in the air. The second shows heater power inferred from weak reactions and boundary gradients."></a>
+</div>
+<div class="title">Figure 5. The smaller room stores less energy. The two estimates of heater input differ most at switch-on.</div>
+</div>
+<div class="paragraph">
+<p>At 180 s on the base mesh the two reactions give 20.255 and 11.771 W/m.
+Their sum differs from the storage and losses by 0.0052 W/m.
+Using the boundary gradients instead gives a difference of 2.012 W/m.
+The abrupt heater start matters most at the first step, when the gradient underestimates the required input by 111 W/m.
+The reconstructed reactions share the air storage and advection terms with the comparison.
+This check mainly tests the partition and interface assembly.
+The largest absolute discrepancy for the weak reactions on the base mesh is 0.0166 W/m at 156 s.
+It falls within the rounding bound for this reconstruction from single-precision exports.
+Use <code>checks/balance.csv</code> for the step-by-step values, the alternative linear test through the wall and the rounding bounds.</p>
+</div>
+<div class="paragraph">
+<p><a id="_numerical_experiences"></a></p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_check_the_resolution"><a class="anchor" href="#_check_the_resolution"></a>5. Check the resolution</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The fully coupled Newton solve uses a continuous linear temperature, Taylor–Hood velocity and pressure, and thermal SUPG.
+The mesh sizes requested for the air, heater perimeters and partition ends are 75, 7.5 and 37.5 mm.
+On the finer mesh they are 50, 5 and 25 mm.
+The half-step run keeps the base mesh and changes only the time step and end-time margin.
+The inputs start with backward Euler and then use BDF2.
+A half step beyond the last requested time in <code>time-final</code> includes the last full step in the export.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/2Dbuilding_NS/resolution.svg"><img src="../_images/2Dbuilding_NS/resolution.svg" alt="Effect of a finer mesh and a shorter time step on the right room. The accompanying plot shows the energy deficit below 280 K."></a>
+</div>
+<div class="title">Figure 6. Compare each control with the base run at the same physical time. The cold deficit accounts for the part of the linear field below 280 K.</div>
+</div>
+<div class="paragraph">
+<p>Use the entire 0–180 s window to include the heater start.
+The table uses every recorded instant of each run, including the half seconds.
+Apply the trapezoidal rule to each air mean and the exterior heat rate.
+For a tied extremum, retain the first sample.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
 <col style="width: 20%;">
 <col style="width: 20%;">
 <col style="width: 20%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Notation</th>
-<th class="tableblock halign-left valign-top">Description</th>
-<th class="tableblock halign-left valign-top">Value</th>
-<th class="tableblock halign-left valign-top">Unit</th>
-<th class="tableblock halign-left valign-top">Note</th>
+<th class="tableblock halign-left valign-top">Quantity</th>
+<th class="tableblock halign-left valign-top">Base</th>
+<th class="tableblock halign-left valign-top">Finer mesh</th>
+<th class="tableblock halign-left valign-top">Half step</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top" colspan="5"><p class="tableblock"><strong>Paramètres globale</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Triangles</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5,664</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">12,176</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5,664</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(t\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">times</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">s</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(T\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">temperature</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(T_{ext}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">outside temperature</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">280</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(T_0\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">initial temperature</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">280</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(H\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">height</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(1,2,3\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top" colspan="5"><p class="tableblock"><strong>Air</strong></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thermal conductivity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0.03</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W.m^{-3}.K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\rho\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">mass volumique</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Time step (s)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\( kg/(m^3) \)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(Cp\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thermal capacity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1004</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\( J/(kg*K) \)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(h\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heat transfer coefficient</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1.0/(0.06+0.01/0.5 + 0.3/0.8 + 0.20/0.032 +0.016/0.313 +0.14)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\( W.m^{−2}.K^{−1}  \)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\beta\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">coefficient of thermal expansion</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0.003660</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top" colspan="5"><p class="tableblock"><strong>internal wall</strong></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thermal conductivity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0.25</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W.m^{-3}.K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\rho\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">mass volumique</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\( kg/(m^3) \)</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.5</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(Cp\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thermal capacity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1000</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\( J/(kg*K) \)</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">States</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">181</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">181</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">361</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(h\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heat transfer coefficient</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1.0/(0.06+0.01/0.5 + 0.3/0.8 + 0.20/0.032 +0.016/0.313 +0.14)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\( W.m^{−2}.K^{−1}  \)</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Time mean, left (K)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">281.073</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">281.060</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">281.073</p></td>
 </tr>
-</tbody>
-<tfoot>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\beta\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">coefficient of thermal expansion</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0.</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Time mean, right (K)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">281.415</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">281.403</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">281.415</p></td>
 </tr>
-</tfoot>
-</table>
-</div>
-<div class="sect2">
-<h3 id="_numerical_experiences"><a class="anchor" href="#_numerical_experiences"></a>3.3. Numerical experiences</h3>
-<div class="sect3">
-<h4 id="_geometry"><a class="anchor" href="#_geometry"></a>3.3.1. Geometry</h4>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 2. Mesh with GMSH</caption>
-<colgroup>
-<col style="width: 100%;">
-</colgroup>
-<tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><span class="image"><img src="../_images/2Dbuilding_NS/mesh.png" alt="mesh"></span></p>
-</div></div></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lowest nodal temperature (K)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">277.532</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">278.590</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">277.530</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Exterior heat loss (J/m)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">122.98</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">128.98</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">122.58</p></td>
 </tr>
 </tbody>
 </table>
-<div class="listingblock">
-<div class="title">Parameter to vary</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-cpp hljs" data-lang="cpp">h=0.1;
-hHeater=h/5.;
-
-W=2; //height
-w=1; //width
-ep1=0.1; //plaster width</code></pre>
+<div class="paragraph">
+<p>At 180 s the absolute change from refining the mesh is 0.0259 K in the left mean and 0.0216 K in the right mean.
+At the left probe the difference reaches 1.89 K at 33 s.
+The peak moves from 31 s to 32 s. A room average is a more robust indicator than a local peak.</p>
 </div>
+<div class="paragraph">
+<p>Halving the step changes either mean by less than 0.00025 K at 180 s.
+The first second is much more sensitive.
+At 1 s the base run has just taken its backward Euler step and gives a total reaction of 242.34 W/m.
+The half-step run has already taken its first BDF2 step and gives 49.88 W/m.
+The instantaneous heater jump and the change of order make the first samples unsuitable for sizing the heaters.</p>
 </div>
+<div class="admonitionblock caution">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-caution" title="Caution"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The imposed temperatures and initial state lie between 280 and 310 K.
+Linear elements with SUPG can still produce local values outside these bounds.
+Keep the unmodified fields and integrate the cold deficit over just the part of each triangle below 280 K.
+The deficit is the heat needed to raise that part to 280 K, expressed as a percentage of the total stored energy at that instant.
+It peaks at 1.308% on the base mesh and 0.311% on the finer mesh.
+Halving the step alone leaves a peak deficit of 1.505%.
+The maximum areas below 279.9 K are 0.0668, 0.0203 and 0.0863 m² on the base, fine and half-step runs.
+These excursions can reverse the small exterior heat loss during start-up.
+Do not interpret the cold patches or the first reversal of the film as physical observations.</p>
 </div>
+</td>
+</tr>
+</table>
 </div>
 <div class="sect2">
-<h3 id="_implementation"><a class="anchor" href="#_implementation"></a>3.4. Implementation</h3>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">directory=applications/models/aerothermics/ThermalBuilding/2d
-
-case.dimension=2
-
-[heat-fluid]
-mesh.filename=$cfgdir/aero.geo
-gmsh.hsize=0.025#0.01#0.02#0.07#0.1
-filename=$cfgdir/aero.json
-
-use-natural-convection=1
-Boussinesq.ref-temperature=280#293.15
-
-snes-monitor=1
-pc-type=lu
-ksp-type=preonly
-
-[heat-fluid.heat]
-initial-solution.temperature=280#293.15
-bdf.order=2
-
-[heat-fluid.fluid]
-#solver=Newton #Oseen,Picard,Newton
-
-define-pressure-cst=1
-define-pressure-cst.method=algebraic#penalisation#algebraic
-define-pressure-cst.markers=air1,air2
-
-bdf.order=2
-
-[ts]
-time-step=50#10
-time-final=15000
-#restart=true
-restart.at-last-save=true
-#time-initial=0.0002
-#save.freq=2
-file-format=hdf5</code></pre>
+<h3 id="_check_the_solver_history"><a class="anchor" href="#_check_the_solver_history"></a>5.1. Check the solver history</h3>
+<div class="paragraph">
+<p>At each time step, inspect <code>checks/solver.csv</code>.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/feel/feelalg/solvernonlinearpetsc.cpp#L179-L208">nonlinear monitor</a> prints the Newton residual alongside the reason for the linear solve.
+A step accepted on <code>SNORM_RELATIVE</code> has a small update. Only <code>FNORM_RELATIVE</code> reports the relative residual as the stopping criterion.
+On the base mesh, 166 steps stop on the update and 14 on the residual.
+The largest final-to-initial residual ratio is \(1.77\times 10^{-6}\), above the configured \(10^{-8}\) target.
+The true relative linear residual is below \(4.54\times 10^{-15}\) for the first Newton correction at each step.
+The monitor only reports that first correction.</p>
 </div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_does_the_smaller_room_stay_warmer"><a class="anchor" href="#_does_the_smaller_room_stay_warmer"></a>6. Does the smaller room stay warmer?</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The original CFG suggested a 50 s step up to 15,000 s.
+With the coupled model above, Newton&#8217;s line search failed on the first 50 s step.
+A separate run from rest uses the base mesh and a 10 s step for 3,000 s, twice the characteristic diffusion time of the partition.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">// -*- mode: javascript -*-
-{
-    "Name": "Thermo dynamics",
-    "ShortName":"ThermoDyn",
-    "Models":
-    {
-	"use-model-name":1,
-	"fluid":
-	{
-	    "equations": "Navier-Stokes"
-	}
-    },
-    "Materials":
-    {
-        "air":
-        {
-	    "markers":["air1","air2"],
-            "physics":["fluid","heat"],
-            "rho":"1",
-            "mu":"2.65e-2",
-            "k":"0.03",
-            "Cp":"1004",
-            "beta":"0.003660" //0.00006900
-        },
-        "internal-walls":
-        {
-	    "markers":"internal-walls",
-	    "physics":"heat",
-            //"k11":"0.02"//[ W/(m*K) ]
-            // //"k11":"0.0262"//[ W/(m*K) ]
-            // //"Cp":"1000", //[ J/(kg*K) ]
-            // //"rho":"150" //[ kg/(m^3) ]
-            "rho":"150",//820,//"82",
-            "k":"0.25",//"0.25",
-            "Cp":"1000",
-            "mu":"1.",//???
-            "beta":"0."//"0.003660"//???
-        }
-    },
-    "BoundaryConditions":
-    {
-        "velocity":
-        {
-            "Dirichlet":
-            {
-                "exterior-walls": { "expr":"{0,0}" },
-		"internal-surfaces": { "expr":"{0,0}" },
-                "heater1": { "expr":"{0,0}" },
-                "heater2": { "expr":"{0,0}" }
-            }
-        },
-        "temperature":
-        {
-            "Dirichlet":
-            {
-                "heater1": { "expr":"310"/*"330"*/ },
-                "heater2": { "expr":"300"/*"320"*/ }
-            },
-            "Robin":
-            {
-                "exterior-walls":
-                {
-                    "expr1":"1.0/(0.06+0.01/0.5 + 0.3/0.8 + 0.20/0.032 +0.016/0.313 +0.14)",// h coeff
-                    "expr2":"280"// temperature exterior
-                },
-		"exterior-walls-nofluid":
-                {
-                    "expr1":"1.0/(0.06+0.01/0.5 + 0.3/0.8 + 0.20/0.032 +0.016/0.313 +0.14)",// h coeff
-                    "expr2":"280"// temperature exterior
-                }
-
-            }
-        }
-    },
-    "PostProcess":
-    {
-	"use-model-name":1,
-	"heat-fluid":
-	{
-	    "Exports":
-	    {
-		"fields":["fluid.velocity","fluid.pressure","heat.temperature","fluid.pid"]
-	    }
-	},
-	"fluid":
-	{
-	},
-	"heat":
-	{
-	}
-    }
-}</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">Command line to execute</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 16 feelpp_toolbox_heatfluid_2d --config-file aero.cfg</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">Command line to execute using the <code>case</code> with link to folder which represents a remote data in a github repository.</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 8 feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heatfluid/examples/2Dbuilding_NS}"</code></pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heatfluid/examples/2Dbuilding_NS}"</pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp --release 0.112.0 run heatfluid rooms-convection-long</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>You can also use some options to change the variables like <code>time-final</code>, taille du maillage <code>hsize</code>, &#8230;&#8203;</p>
+<p>At 180 s the two air means differ from the 1 s run by at most 0.0031 K.
+At 30 s the left probe reads 4.73 K lower.
+Use the long record to follow the mean temperatures and heat stored by the partition.
+For the early plume, use the three start-up runs.</p>
 </div>
-<div class="listingblock">
+<div class="imageblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 8 feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heatfluid/examples/2Dbuilding_NS}" --ts.time-final 3000</code></pre>
+<a class="image" href="../_images/2Dbuilding_NS/wall.svg"><img src="../_images/2Dbuilding_NS/wall.svg" alt="The left mean overtakes the right one. The partition warms more slowly as it absorbs heat from both rooms."></a>
 </div>
+<div class="title">Figure 7. The air mean in the centre panel weights the two rooms by area. Positive rates in the lower panel heat the partition.</div>
 </div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heatfluid/examples/2Dbuilding_NS}"</pre>
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_result"><a class="anchor" href="#_result"></a>3.5. Result</h3>
 <div class="paragraph">
-<p>We observe that the flow circulate from the bottom to the top. The cooler fluid in bottom is heated, then becomes less dense and rises. The process continues, forming a convection concurrent and tranfers heat energy around the domain.</p>
+<p>At 920 s the right room is warmer by 0.013 K. At 930 s the left is warmer by 0.007 K.
+These samples bracket the change of order on this mesh and time grid.
+They provide no precise physical crossing time.</p>
+</div>
+<div class="paragraph">
+<p>At 3,000 s the left air mean is 291.983 K, the right air mean is 289.261 K and the partition mean is 282.418 K.
+The partition stores 18.13 kJ/m above its initial energy.
+Its mean still rises by 0.613 K between 2,400 and 3,000 s.
+At the last step both faces transfer heat to the partition, 4.34 W/m from the left and 3.25 W/m from the right.
+The whole building still stores heat at 9.67 W/m.
+It has yet to reach thermal equilibrium.</p>
+</div>
+<div class="paragraph">
+<p>The longer run also stops Newton on the relative step in 299 of its 300 solves.
+The largest final-to-initial residual ratio is \(4.08\times 10^{-6}\).
+The highest absolute discrepancy of the weak heater reactions over this interval is 0.0028 W/m.
+Use the <a href="../_attachments/2Dbuilding_NS/long.csv" class="xref attachment">301 samples (CSV)</a> to check these changes.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_which_studies_can_be_compared"><a class="anchor" href="#_which_studies_can_be_compared"></a>7. Which studies can be compared?</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Khatamifar et al. study how conductivity, position and thickness affect heat transfer through a partition <a class="citation" id="cite-khatamifar2017-1" href="#ref-khatamifar2017">[1]</a>.
+Their transient study follows the development of thermal stratification <a class="citation" id="cite-khatamifar2021-1" href="#ref-khatamifar2021">[2]</a>.
+They heat and cool the sides of a square enclosure.
+Here the two interior heaters and exterior film set a different heat balance, so those Nusselt numbers cannot serve as targets.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="../../heat/2Dbuilding/index.html" class="xref page">Heat-only example</a> uses the same dimensions, exterior resistance and initial temperature.
+It fixes <strong>both</strong> heaters at 310 K and represents air motion by an effective conductivity that varies with height.
+The first nonzero time in the published 300 s Heat runs is beyond the 180 s comparison window.
+The separate 150 s Heat controls share timestamps with the coupled studies, whose long trajectory reaches 3,000 s.
+The Heat-only table takes a positive film input into the building. Change its sign to compare an outward loss.
+Van Schijndel derives a constant equivalent conductivity for a different test box in Section 3.2 <a class="citation" id="cite-vanSchijndel2012-1" href="#ref-vanSchijndel2012">[3]</a>.
+A difference between the two room examples combines a different heater setting with a different model of transport.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_download_the_study"><a class="anchor" href="#_download_the_study"></a>8. Download the study</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_data_files"></a></p>
+</div>
+<div class="paragraph">
+<p><a href="../_attachments/2Dbuilding_NS/history.json" class="xref attachment">Viewer index (JSON)</a> · <a href="../_attachments/2Dbuilding_NS/start-up.csv" class="xref attachment">Common times (CSV)</a> · <a href="../_attachments/2Dbuilding_NS/statistics.csv" class="xref attachment">Full-window statistics (CSV)</a></p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 3. Heat fluid over times</caption>
 <colgroup>
-<col style="width: 50%;">
-<col style="width: 50%;">
+<col style="width: 33.3333%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6669%;">
 </colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Variant</th>
+<th class="tableblock halign-left valign-top">EnSight and inputs</th>
+<th class="tableblock halign-left valign-top">VTK.js</th>
+<th class="tableblock halign-left valign-top">Provenance</th>
+<th class="tableblock halign-left valign-top">Static view</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><span class="image"><img src="../_images/2Dbuilding_NS/image1.png" alt="image1"></span></p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><span class="image"><img src="../_images/2Dbuilding_NS/image2.png" alt="image2"></span></p>
-</div></div></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Base</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae53cd7da8d8e283a14e3/download">Archive</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae53ed7da8d8e283a14e6/download">Fields</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae541d7da8d8e283a14ec/download">Recipe</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae540d7da8d8e283a14e9/download">Figure</a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><span class="image"><img src="../_images/2Dbuilding_NS/image3.png" alt="image3"></span></p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><span class="image"><img src="../_images/2Dbuilding_NS/image4.png" alt="image4"></span></p>
-</div></div></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fine mesh</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae547d7da8d8e283a14f2/download">Archive</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae54dd7da8d8e283a14f5/download">Fields</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae552d7da8d8e283a14fb/download">Recipe</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae550d7da8d8e283a14f8/download">Figure</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Half step</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae558d7da8d8e283a1501/download">Archive</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae566d7da8d8e283a1504/download">Fields</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae56bd7da8d8e283a150a/download">Recipe</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae56ad7da8d8e283a1507/download">Figure</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Long trajectory</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae571d7da8d8e283a1510/download">Archive</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae578d7da8d8e283a1513/download">Fields</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae57cd7da8d8e283a1519/download">Recipe</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae57bd7da8d8e283a1516/download">Figure</a></p></td>
 </tr>
 </tbody>
 </table>
 <div class="paragraph">
-<div class="title">Average of temperature over times</div>
-<p><span class="image"><img src="../_images/2Dbuilding_NS/graph1.png" alt="graph1"></span></p>
+<p>Open the EnSight ZIP to obtain the inputs, the mesh, all states, solver measurements and the replay scripts.
+The <code>README.txt</code> in each archive explains how to rebuild the fields and check the balances without rerunning the solver.
+Save the four archives together and use the <a href="https://github.com/feelpp/toolbox/blob/develop/scripts/examples/compare_room_flow.py">comparison script</a> from the Toolbox checkout with <code>feelpp-results</code> installed.</p>
 </div>
-<div class="paragraph">
-<p>The graph show the steady state of temperature at 300K in all domains.</p>
-</div>
-<div class="paragraph">
-<div class="title">Fluid velocity and pressure</div>
-<p><span class="image"><img src="../_images/2Dbuilding_NS/velocity.png" alt="velocity"></span> a|<span class="image"><img src="../_images/2Dbuilding_NS/pressure.png" alt="pressure"></span></p>
-</div>
-<div class="paragraph">
-<p>The following video shows the transient state of temperature in the domain.</p>
-</div>
-<div class="videoblock">
-<div class="title">Video of the temperature field in the cabin</div>
+<div class="listingblock">
 <div class="content">
-<iframe width="1262" height="720" src="https://www.youtube.com/embed/RZJ9_mg2gls?rel=0&amp;autoplay=1&amp;loop=1&amp;playlist=RZJ9_mg2gls&amp;theme=light" frameborder="0" allowfullscreen></iframe>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">python scripts/examples/compare_room_flow.py --archives downloads --check</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Finally we display the 3D interactive results</p>
-</div>
-<div id="vtkjs_7e9ffdbe-22b3-4b18-a313-8425a6d94bd7" style="height: 500px; width: 100%;"></div>
-<script>
-feelppVtkJs.createSceneImporter("vtkjs_7e9ffdbe-22b3-4b18-a313-8425a6d94bd7", {
-  fileURL: "https://girder.math.unistra.fr/api/v1/file/5b0e5058b0e9574027048080/download",
-  objects: {
-  "fields": [
-    {
-      "scene": "2Dbuilding_NS",
-      "name": "temperature"
-    }
-  ]
-}
-})
-</script>
-</div>
-<div class="sect2">
-<h3 id="_biblio"><a class="anchor" href="#_biblio"></a>3.6. Biblio</h3>
-<div class="literalblock">
-<div class="content">
-<pre>[1] https://en.wikipedia.org/wiki/Heat_transfer_coefficient</pre>
+<p><a id="_biblio"></a></p>
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>9. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-khatamifar2017"><p>Khatamifar M, Lin W, Armfield SW, Holmes D, Kirkpatrick MP. Conjugate natural convection heat transfer in a partitioned differentially-heated square cavity. International Communications in Heat and Mass Transfer. 2017 Feb;81:92–103. <a href="https://doi.org/10.1016/j.icheatmasstransfer.2016.12.003">doi:10.1016/j.icheatmasstransfer.2016.12.003</a> <a data-pagefind-ignore href="#cite-khatamifar2017-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li>
+<li id="ref-khatamifar2021"><p>Khatamifar M, Lin W, Dong L. Transient conjugate natural convection heat transfer in a differentially-heated square cavity with a partition of finite thickness and thermal conductivity. Case Studies in Thermal Engineering. 2021 Jun;25:100952. <a href="https://doi.org/10.1016/j.csite.2021.100952">doi:10.1016/j.csite.2021.100952</a> <a data-pagefind-ignore href="#cite-khatamifar2021-1" aria-label="Return to citation 2, occurrence 1">↩ 1</a></p></li>
+<li id="ref-vanSchijndel2012"><p>van Schijndel AWM. BES with FEM: Building Energy Simulation using Finite Element Methods. In: Proceedings of the 2012 COMSOL Conference in Milan. 2012. <a href="https://arxiv.org/abs/1606.01243">Source</a> <a data-pagefind-ignore href="#cite-vanSchijndel2012-1" aria-label="Return to citation 3, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">

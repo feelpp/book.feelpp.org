@@ -3,12 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Aerothermal Flow in an Airplane Cabin :: Feel++ Docs</title>
+    <title>Ventilating an aircraft cabin :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/heatfluid/cabin/index.html">
     <link rel="prev" href="../2Dbuilding_NS/index.html">
     <link rel="next" href="../theory.html">
-    <meta name="description" content="We simulate the airflow and heat transfer in an airplane cabin">
-    <meta name="keywords" content="feelpp, heatfluid, cfd, heat-transfer, airplane">
+    <meta name="description" content="Follow a ceiling jet past six heated passengers, check the two return flows and separate heat storage from transport in a cabin section and a volume.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -19,7 +18,6 @@
 <link rel="icon" href="../../../../_/img/favicon.ico" type="image/x-icon">
 <script>!function(l,p){if(l.protocol!==p&&l.host=="docs.antora.org"){l.protocol=p}else if(/\.gitlab\.io$/.test(l.host)){l.replace(p+"//docs.antora.org"+l.pathname.substr(l.pathname.indexOf("/",1))+l.search+l.hash)}}(location,"https:")</script>
 
-    <script type="text/javascript" src="../../../../_/js/vendor/visu-vtk.js"></script>
 
 
 <script type="text/x-mathjax-config">
@@ -1172,448 +1170,913 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Aerothermal Flow in an Airplane Cabin</h1>
+<h1 class="page">Ventilating an aircraft cabin</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="../index.html" class="xref page">Heat &amp; Fluid gallery</a></p>
+<p><a href="../index.html" class="xref page">Heat &amp; Fluid gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../heatfluid.html" class="xref page">Command</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
 </div>
 <div class="paragraph">
-<p>The aim of this example is to model the
-aerothermal flows in an airplane cabin. Cooling air is flowing in from
-the inlet on the top and flowing out in the two outlets at the bottom
-of the cabin. The six passengers are heating the domain with a
-constant heat flux.</p>
-</div>
-<div class="paragraph">
-<p>This test case was proposed by Airbus Group. The interest of such
-simulation is to optimize the performances of the Environmental
-Constrol System (ECS). The ECS manage, among other things, the
-quality of the air. This equipment is crucial to guaranty the comfort
-and the security of the passengers. Performing accurate and efficient
-simulations on the present test case allows to optimize the ECS
-capabilities with two levers of actions. First, the numerical models
-can be used during the early phases of design and risk analysis, in
-order to optimize the cabin. Then, the 3D simulation can be used in an
-active way, coupled with the ECS, to predict the behaviour of the
-aerothermal fields in the airplane.</p>
-</div>
-<div class="paragraph">
-<p>The physical hypothesis of the model are :</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Incompressible fluid</p>
-</li>
-<li>
-<p>Newtonian fluid</p>
-</li>
-<li>
-<p>Boussinesq approximation to describe the buoyancy force</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>These assumptions lead to a coupled system between the Navier-Stokes
-equation for the fluid and an advection diffusion equation for the
-temperature. We refer the reader to the documentation of the HeatFluid
-toolbox for more details on this system of equations.</p>
-</div>
-<div class="paragraph">
-<p>The following boundary conditions are applied:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>For the fluid (velocity/pressure)</p>
-<div class="ulist">
-<ul>
-<li>
-<p>Dirichlet condition on the inlet with a Poiseuille profile of
-magnitude \(U_{in}\):</p>
-<div class="stemblock">
-<div class="content">
-\[u=(0,-U_{in}600(0.05-x)(x+0.05))\]
-</div>
-</div>
-</li>
-<li>
-<p>Free Stream condition on the outlets:</p>
-<div class="stemblock">
-<div class="content">
-\[\mu\nabla u\cdot n-p n=0\]
-</div>
-</div>
-</li>
-<li>
-<p>Homogeneous Dirichlet (no-slip) condition on all the others solid
-walls:</p>
-<div class="stemblock">
-<div class="content">
-\[u=(0,0)\]
-</div>
-</div>
-</li>
-</ul>
-</div>
-</li>
-<li>
-<p>For the temperature:</p>
-<div class="ulist">
-<ul>
-<li>
-<p>A Dirichlet condition on the inlet:</p>
-<div class="stemblock">
-<div class="content">
-\[T=T_{in}\]
-</div>
-</div>
-</li>
-<li>
-<p>A Neumann condition (constant flux):</p>
-<div class="stemblock">
-<div class="content">
-\[-k\nabla T\cdot n=C_p Q_{P},\]
-</div>
-</div>
-</li>
-<li>
-<p>A homogeneous Neumann condition (insulated walls) on the other
-solid walls:</p>
-<div class="stemblock">
-<div class="content">
-\[\nabla T\cdot n=0\]
-</div>
-</div>
-</li>
-</ul>
-</div>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>This example can be run on a 2D or a 3D geometry. We detail the input
-data for both configuration in the following paragraphs.</p>
+<p><strong>Can the two return flows balance the supply while the heat budget is wrong?</strong>
+A cool jet descends between six heated passengers. Air exits through slots near the floor.
+The total mass flux is a first check. To follow the energy, measure the temperature carried by the air on each open face and the heat stored in the fluid.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_running_the_case"><a class="anchor" href="#_running_the_case"></a>1. Running the case</h2>
+<h2 id="_inspect_the_jet_and_the_return_flow"><a class="anchor" href="#_inspect_the_jet_and_the_return_flow"></a>1. Inspect the jet and the return flow</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The commande line to run this case is:</p>
-</div>
-<div id="command-line2d" class="listingblock">
-<div class="title">2D</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 4 feelpp_toolbox_heatfluid --case "github:{repo:toolbox,path:examples/modules/heatfluid/examples/cabin}"</code></pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heatfluid/examples/cabin}"</pre>
-</div>
-</div>
-<div id="command-line3d" class="listingblock">
-<div class="title">3D</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 4 feelpp_toolbox_heatfluid --case "github:{repo:toolbox,path:examples/modules/heatfluid/examples/cabin}" --case.config-file cabin3d.cfg</code></pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heatfluid/examples/cabin}"</pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseconfigfileopt">
-<div class="title">Case config file option</div>
-<div class="content">
-<pre>--case.config-file cabin3d.cfg</pre>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_data_files"><a class="anchor" href="#_data_files"></a>2. Data files</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The case data files are available in Github <a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heatfluid/examples/cabin/">here</a></p>
-</div>
-<div class="paragraph">
-<p>For the 2D model :</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p><a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heatfluid/examples/cabin/cabin2d.cfg">CFG file</a></p>
-</li>
-<li>
-<p><a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heatfluid/examples/cabin/cabin2d.json">JSON file</a></p>
-</li>
-<li>
-<p><a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heatfluid/examples/cabin/cabin2d.geo">GEO file</a></p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>For the 3D model :</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p><a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heatfluid/examples/cabin/cabin3d.cfg">CFG file</a></p>
-</li>
-<li>
-<p><a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heatfluid/examples/cabin/cabin3d.json">JSON file</a></p>
-</li>
-<li>
-<p><a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heatfluid/examples/cabin/cabin3d.geo">GEO file</a></p>
-</li>
-</ul>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_geometry"><a class="anchor" href="#_geometry"></a>3. Geometry</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The geometry is an simplified cut of the cabin. The passengers are modeled by the six egg-shaped objects</p>
+<p><a id="_geometry"></a>
+<a id="_results"></a>
+<a id="_outputs"></a>
+The <a href="https://github.com/feelpp/toolbox/blob/25ea998b55f08b312be0f75bd65be36049e7b17e/toolboxes/modules/heatfluid/pages/cabin/index.adoc">original exercise</a> credits Airbus Group with the geometry.
+The two meshes describe different domains. The 2D section extends from \(x=-2\) to \(x=2\) m.
+Its crown reaches 2 m above the coordinate origin. The 3D cabin spans 1.50 m along \(z\).
+The passengers are six closed obstacles. The 3D air can pass around them along \(z\).</p>
 </div>
 <div class="imageblock">
 <div class="content">
-<img src="../_images/cabin/cabin2d.png" alt="100%">
+<img src="../_images/cabin/volume.png" alt="Cold jet between six warm passenger surfaces in a three dimensional cabin">
 </div>
-<div class="title">Figure 1. 2D Geometry</div>
+<div class="title">Figure 1. Air in the 3D model after 10 s. The transparent shell reveals the jet on the midplane. Each triangle uses its mean temperature.</div>
 </div>
-<div class="imageblock">
-<div class="content">
-<img src="../_images/cabin/cabin3d.png" alt="100%">
+<div class="paragraph">
+<p><a href="../_attachments/cabin/history.json" class="xref attachment study-view">Inspect the jet and passenger temperatures</a></p>
 </div>
-<div class="title">Figure 2. 3D Geometry</div>
+<div class="paragraph">
+<p>In the viewer, the left panel shows temperature and the right panel shows speed.
+Select <strong>Isolines</strong> to follow the 292.5 K front once the jet has cooled below that temperature.
+Move the time slider to see both fields and their spatial means at the same saved instant.
+The planar view covers the whole air section. The 3D animation shows the midplane \(z=0\).
+The two curves are means on the displayed surface. Use the archived volume measurements to assess the entire cabin.
+For the <strong>2D base mesh at 0.05 s</strong> the animation shows 42 of 81 states, keeping the initial state, the first step and each multiple of 0.1 s.
+Its EnSight archive and measurements retain all 81 states. The graded section at 0.05 s shows every step.
+Use <strong>Compare with</strong> for a second run in the same dimension. The slider keeps the times present in both records.
+Keep the same linear range for comparing two meshes.
+To distinguish the early jet, open the temperature <strong>Range</strong>, select <strong>Custom</strong>, enter 288 and 295 K, and press <strong>Apply</strong>.
+This clips the colours near the heated surfaces. Choose <strong>Full run</strong> again before reading their temperatures.</p>
+</div>
+<div class="paragraph">
+<p>Select <strong>3D · surfaces</strong> to rotate the midplane, passenger surfaces and open ports in the final field.
+Switch between temperature, speed, vertical velocity and pressure.
+The accompanying curves cover the full volume history. The surface in this view stays at the final instant.</p>
+</div>
+<div class="paragraph">
+<p><a href="../_attachments/cabin/history.json" class="xref attachment">Download the field index (JSON)</a></p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_input_parameters"><a class="anchor" href="#_input_parameters"></a>4. Input Parameters</h2>
+<h2 id="_compare_the_inlet_conditions"><a class="anchor" href="#_compare_the_inlet_conditions"></a>2. Compare the inlet conditions</h2>
 <div class="sectionbody">
+<div class="paragraph">
+<p><a id="_input_parameters"></a>
+The inlet normal points up. With \(t\) in seconds and all lengths in metres, let</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+a(t)&amp;=1-e^{-5t},\\
+f(x)&amp;=1-(x/0.05)^2,\\
+g(z)&amp;=1-(z/0.40)^2 .
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>The planar inlet has \(u_y=-0.75\,a(t)f(x)\) m/s.
+In 3D multiply this by \(g(z)\). The tangential components are zero.
+The factor 400 in the <a href="https://github.com/feelpp/toolbox/blob/25ea998b55f08b312be0f75bd65be36049e7b17e/toolboxes/modules/heatfluid/examples/cabin/cabin2d.json">planar input</a> gives a peak of 0.75 m/s at full speed.
+The factor 600 printed in the earlier description would give 1.125 m/s.
+The mean of each parabolic factor is \(2/3\).</p>
+</div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
+<col style="width: 25%;">
+<col style="width: 37.5%;">
+<col style="width: 37.5%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Name</th>
-<th class="tableblock halign-left valign-top">Description</th>
-<th class="tableblock halign-left valign-top">Value</th>
-<th class="tableblock halign-left valign-top">Unit</th>
-<th class="tableblock halign-left valign-top"></th>
+<th class="tableblock halign-left valign-top">Quantity</th>
+<th class="tableblock halign-left valign-top">2D section</th>
+<th class="tableblock halign-left valign-top">3D cabin</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(U_{in}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Amplitude of the velocity at the inlet</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0.75</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m.s^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Supply</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.10 m wide at \(y=1.875\) m</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.10 m × 0.80 m at \(y=1.90\) m</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(T_{in}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Temperature of the fluid at the inlet</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">288,15</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mean vertical speed at full flow</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−0.5 m/s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−1/3 m/s</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Each return</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.10 m high</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.10 m × 0.80 m</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Analytical full inflow</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.050 m²/s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.02667 m³/s</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Integrated full inflow on the main meshes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.050 m²/s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0266665 m³/s</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Air volume \(V\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.4554 m² per unit depth</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8.6223 m³</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nominal renewal time \(V/Q\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">89.11 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">323.34 s</p></td>
 </tr>
 </tbody>
 </table>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">"Parameters":
-{
-    "Uin":0.75,
-    "Tin":15
-},</code></pre>
-</div>
+<div class="paragraph">
+<p>Multiplying 0.050 m²/s by 0.80 m overestimates the inflow. Air slows down towards both ends of the 3D slot.
+The two meshes can also deliver different fractions of these analytical rates when the inlet data are interpolated in the velocity space.
+The planar profile is exactly quadratic. In 3D, the product \(f(x)g(z)\) includes a fourth-degree term.
+Integrate the interpolated trace on the slot for the discrete flow rate.
+The ratio \(V/Q\) assumes the full supply rate. It does not measure local air age or establish that mixing is complete.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_materials"><a class="anchor" href="#_materials"></a>5. Materials</h2>
+<h2 id="_specify_the_heat_input"><a class="anchor" href="#_specify_the_heat_input"></a>3. Specify the heat input</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>We consider a fluid in all the domain. We use a smooth approximation of the real physical parameters of the air in order to  model the turbulent loss of energy in the small scales.</p>
+<p><a id="_materials"></a>
+<a id="_boundary_conditions"></a>
+Set the initial velocity and relative pressure to zero, and set the air to \(T_0=293.15\) K.
+In <code>model.json</code> the region <code>Fluid</code> contains only air. Use the <a href="../theory.html" class="xref page">Boussinesq model</a>.
+Set <code>Boussinesq.ref-temperature=293.15</code>. The buoyancy term is \(-\rho\beta(T-T_0)\mathbf g\).
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heatfluid/heatfluid.cpp#L73-L81">default gravity in three dimensions</a> points along the cabin.
+Use <code>gravity-force={0,-9.80665,0}</code> to keep the downward direction along \(-y\) in the volume.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
+<col style="width: 28.5714%;">
+<col style="width: 71.4286%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Name</th>
-<th class="tableblock halign-left valign-top">Description</th>
-<th class="tableblock halign-left valign-top">Value</th>
-<th class="tableblock halign-left valign-top">Unit</th>
-<th class="tableblock halign-left valign-top"></th>
+<th class="tableblock halign-left valign-top">Marker</th>
+<th class="tableblock halign-left valign-top">Boundary data</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\rho\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Density</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(1\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(kg.m^{-3}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>inlet</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fluid.velocity</code> prescribes the downward jet. <code>heat.temperature</code> imposes \(288.15+5e^{-t}\) K.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mu\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Dynamic viscosity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(5.0\cdot 10^{-4}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(kg.m^{−1}.s^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>outlet1</code> and <code>outlet2</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use <code>fluid.normal_stress</code> with value zero at \(x=-1.9\) and \(x=1.9\) m. Conductive flux is zero. The two returns carry enthalpy out.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Thermal conductivity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(1.45\cdot 10^{-2}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W.m^{-1}.K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>walls</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No slip. Omit a heat condition for insulation.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(C_p\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Heat capacity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">stem::[1000]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(J.kg^{-1}.K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\beta\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Coefficient of thermal expansion</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(0.003660\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>passengers</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No slip. <code>heat.heat_flux</code> supplies a constant heat flux to the air.</p></td>
 </tr>
 </tbody>
 </table>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">"Materials":
-{
-    "Fluid":{
-        "rho":"1.0",
-        "mu":"5.0e-4",
-        "k":"1.45e-2",
-        "Cp":"1000",
-        "beta":"0.003660" //0.00006900
-    }
-},</code></pre>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>With the normal pointing <strong>out of the air</strong>, a positive passenger input \(q_b\) means
+\(-k\nabla T\cdot\mathbf n=-q_b\).
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatassembly.hpp#L181-L194">heat assembly</a> adds the prescribed value directly to the right-hand side.
+There is no automatic factor of \(C_p\).
+The old file contains <code>37.1e-3</code>. Entered literally, this supplies <strong>0.0371 W/m²</strong>.
+The earlier equation also contains a factor of \(C_p\).
+We test <strong>37.1 W/m²</strong> as a separate load hypothesis motivated by that factor and the planar coefficient.
+Neither reading establishes a measured passenger heat flux.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>On the main grids the heated boundary measures 11.6147 m in 2D and 4.8840 m² in 3D.
+With \(q_b=37.1\) W/m², these give <strong>430.90 W/m</strong> and <strong>181.20 W</strong> respectively.
+For each refined grid the code integrates its own discrete boundary.
+The literal load in the 2D control supplies only 0.431 W/m.</p>
+</div>
+<div class="paragraph">
+<p>On the same base mesh at 3.9 s, the literal input gives <strong>292.985 K</strong> in the air and <strong>293.162 K</strong> on the six passenger boundaries, averaged over the respective domains.
+Raising the flux to 37.1 W/m² gives <strong>293.357 K</strong> and <strong>304.835 K</strong>.
+The inflow initially cools the air in the first case. Passenger heating outweighs that cooling in the second.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2223%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Coefficient</th>
+<th class="tableblock halign-left valign-top">Original 2D</th>
+<th class="tableblock halign-left valign-top">Original 3D</th>
+<th class="tableblock halign-left valign-top">Paired inputs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(k\) (W/(m K))</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0145</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.00145</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0145</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(C_p\) (J/(kg K))</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,000</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(k/(\rho C_p)\) (m²/s)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.45 × 10⁻⁵</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.45 × 10⁻³</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.45 × 10⁻⁵</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/toolbox/blob/25ea998b55f08b312be0f75bd65be36049e7b17e/toolboxes/modules/heatfluid/examples/cabin/cabin3d.json">older volume input</a> gives a thermal diffusivity 100 times the planar value.
+The paired inputs use \(\rho=1\) kg/m³, \(\mu=0.0005\) Pa s and \(\beta=0.00366\) K⁻¹.
+These constant coefficients give a Prandtl number of about 34.5. They describe this numerical exercise.
+No turbulence closure or humidity model is active.</p>
+</div>
+<div class="sect2">
+<h3 id="_what_the_experiments_can_tell_us"><a class="anchor" href="#_what_the_experiments_can_tell_us"></a>3.1. What the experiments can tell us</h3>
+<div class="paragraph">
+<p>You et al. measured flow and heat transport with heated manikins in an aircraft cabin mock-up <a class="citation" id="cite-you2018-1" href="#ref-you2018">[1]</a>.
+Their heating of 72 W per manikin is a <strong>power</strong>. To compare a flux density with a power, multiply by the heated area first.
+A 2D integral gives power per metre of depth and requires a specified depth before such a comparison.
+Dehne, Volkmann and Schmeling studied the influence of passenger density in a long-range cabin with mixing ventilation <a class="citation" id="cite-dehne2024-1" href="#ref-dehne2024">[2]</a>.
+Their seat arrangement and air supply differ from this exercise.
+Use these studies to choose observations such as air speed and temperature near passengers.
+Neither study supplies a pointwise reference for this mesh.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>6. Boundary Conditions</h2>
+<h2 id="_run_the_coupled_problem"><a class="anchor" href="#_run_the_coupled_problem"></a>4. Run the coupled problem</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>We impose a standard no-slip condition on all the solid walls and on the passengers (homogeneous Dirichlet). The flow at the inlet it modeled by a poiseuille profile (Dirichlet). At the outlet we impose a do nothing (Neumann) condition.</p>
+<p><a id="_running_the_case"></a>
+<a id="_data_files"></a>
+The <a href="https://github.com/feelpp/toolbox/blob/25ea998b55f08b312be0f75bd65be36049e7b17e/toolboxes/modules/heatfluid/examples/cabin/cabin.cfg">original default CFG</a> duplicates the <a href="https://github.com/feelpp/toolbox/blob/25ea998b55f08b312be0f75bd65be36049e7b17e/toolboxes/modules/heatfluid/examples/cabin/cabin2d.cfg">planar CFG</a>.
+The <a href="https://github.com/feelpp/toolbox/blob/25ea998b55f08b312be0f75bd65be36049e7b17e/toolboxes/modules/heatfluid/examples/cabin/cabin3d.cfg">volume CFG</a> also leaves the interpolation orders implicit.
+All three use older boundary syntax. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/main_heatfluid.cpp#L54-L72">0.112.0 driver</a> defaults to <code>P1-P2P1</code>.
+The order string specifies temperature, velocity and pressure in that order.
+The cases here supply explicit orders, boundary sections and output measures in the external catalog.</p>
+</div>
+<div class="paragraph">
+<p>The planar and volume runs use continuous P1 temperature, P2 velocity and P1 pressure (Taylor–Hood).
+Both use BDF2 and the semi-implicit coupling. At each step the heat solve uses extrapolated velocity.
+The new temperature drives the buoyancy force in an Oseen solve.
+The original CFGs leave the GLS options commented out.
+Here <code>stabilization-gls.type=supg</code> stabilizes the heat equation unless explicitly disabled in a control.
+Velocity SUPG is active in the planar runs and off in the volume. There is no pressure stabilization in these Taylor–Hood runs.</p>
+</div>
+<div class="sect2">
+<h3 id="_launch_the_section"><a class="anchor" href="#_launch_the_section"></a>4.1. Launch the section</h3>
+<div class="paragraph">
+<p><a id="command-line2d"></a>
+<a href="https://docs.feelpp.org/user/latest/install/start.html">Install fpp</a> and extract the <strong>2D graded walls</strong> archive below.
+In its root, beside <code>catalog.json</code>, check the three input hashes against the manifest.
+Inspect the <a href="../../_attachments/fpp/v0.112.0/heatfluid/cabin-2d-layer/case.cfg" class="xref attachment">CFG</a>,
+<a href="../../_attachments/fpp/v0.112.0/heatfluid/cabin-2d-layer/model.json" class="xref attachment">JSON</a> and
+<a href="../../_attachments/fpp/v0.112.0/heatfluid/cabin-2d-layer/cabin.geo" class="xref attachment">Gmsh geometry</a>.
+Set <code>FEELPP_SIF</code> to the official Noble 0.112.0 image whose SHA-256 is recorded in <code>run.json</code>.
+Use a fresh output directory for each run.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">"velocity":
-{
-    "Dirichlet":
-    {
-        "inlet" : {"expr":"{0,-Uin*(0.05-x)*(x+0.05)*400*(1-exp(-5*t)),0}:x:y:z:t:Uin"},
-        "passengers" : {"expr":"{0,0}"},
-        "walls" : {"expr":"{0,0}"}
-    }
-},
-"fluid":
-{
-    "outlet":
-    {
-        "outlet1":
-        {
-            "expr":"0"
-        },
-        "outlet2":
-        {
-            "expr":"0"
-        }
-
-    }
-},</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp --release 0.112.0 run heatfluid cabin-2d-layer \
+  --catalog catalog.json --runtime apptainer --profile noble \
+  --output run --dry-run</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The passengers heat sources are modeled by a constant heat flux (Neumann).
-The temperature at the inlet is imposed with a Dirichlet condition.
-An homogeneous Neumann condition is set on the outlets.
-Finally, all the other boundaries are supposed to be insulated.</p>
+<p>Remove <code>--dry-run</code> to solve. For a one-task Slurm allocation, add <code>--slurm srun</code>.
+The archive also supports native execution from its root with the same Feel++ version.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">"temperature":
-{
-    "Dirichlet":
-    {
-        "inlet" : {"expr":"20-(20-Tin)*(1-exp(-t)):t:Tin"}
-        //"passengers" : {"expr":"20+15*(1-exp(-t)):t"}
-    },
-    "Neumann":
-    {
-        "passengers" : {"expr":"37.1e-3"}
-    }
-}</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">feelpp_toolbox_heatfluid --config-file heatfluid/cabin-2d-layer/case.cfg</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_launch_the_volume"><a class="anchor" href="#_launch_the_volume"></a>4.2. Launch the volume</h3>
+<div class="paragraph">
+<p><a id="command-line3d"></a>
+Extract the <strong>3D midplane</strong> archive in a separate directory.
+The <a href="../../_attachments/fpp/v0.112.0/heatfluid/cabin-3d-taylor/case.cfg" class="xref attachment">CFG</a> selects iterative solvers.
+The <a href="../../_attachments/fpp/v0.112.0/heatfluid/cabin-3d-taylor/model.json" class="xref attachment">JSON</a> and
+<a href="../../_attachments/fpp/v0.112.0/heatfluid/cabin-3d-taylor/cabin.geo" class="xref attachment">geometry</a> define the heated area and ports.
+The 3D GMRES solves use Jacobi scaling by the maximum absolute entry of each row.
+Set this PETSc option before entering the container.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">export APPTAINERENV_PETSC_OPTIONS="-pc_jacobi_type rowmax"
+fpp --release 0.112.0 run heatfluid cabin-3d-taylor \
+  --catalog catalog.json --runtime apptainer --profile noble \
+  --output run --dry-run</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For native execution set <code>PETSC_OPTIONS="-pc_jacobi_type rowmax"</code> and substitute <code>cabin-3d-taylor</code> in the native command.
+Keep the solver monitor options in each archive&#8217;s <code>README.txt</code> to check true residuals.
+The 2D reference uses GMRES with LU. All volume solves are iterative.</p>
+</div>
+<div class="paragraph">
+<p>The 3D stopping criteria use <strong>preconditioned</strong> residuals with relative tolerances of \(10^{-8}\) for velocity and pressure and \(10^{-10}\) for heat.
+The monitor separately reports \(\|b-Ax\|_2/\|b\|_2\) for the unscaled system.
+Compare two runs on their first four steps with the fluid tolerance set to \(10^{-8}\) and \(10^{-10}\).
+The mean temperature changes by at most \(2.0\times10^{-12}\) K.
+The stricter pilot later reached its iteration limit. We use only the completed, converged steps for this comparison.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_inspect_the_exported_fields"><a class="anchor" href="#_inspect_the_exported_fields"></a>4.3. Inspect the exported fields</h3>
+<div class="paragraph">
+<p>Open <code>heatfluid.exports/Export.case</code> under the single-rank results in ParaView.
+Inspect temperature, pressure and velocity. In 3D, select <strong>Slice</strong>, use a normal along \(z\) and choose the origin at \(z=0\).
+Look for the downward jet and warmer air near the six surfaces.
+At \(y=1\) m, use <strong>Plot Over Line</strong> between \(x=-1.5\) and \(x=1.5\) m.
+Read <code>heatfluid.measures/values.csv</code> for the integral quantities at every time step.</p>
+</div>
+<div class="paragraph">
+<p>The EnSight grid stores linear simplices. Nodal P1 temperature and pressure survive this export, to single precision.
+Reading only the velocity at the mesh vertices omits its P2 edge degrees of freedom.
+Each <code>model.json</code> adds the velocity and its spatial derivatives at cell barycentres.
+The archive checks that sampling rule with <code>p2Audit</code>, the squared distance to the origin.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/feel/feeldiscr/exportfieldset.hpp#L648-L685">element export</a> evaluates the field at the P0 interpolation point.
+A linear gradient has the same value there as its cell mean, whereas a quadratic velocity generally does not.
+Given the vertex values, the remaining unknowns are the corrections at the midpoints of the edges.
+Temperature and velocity use different polynomial degrees, so use the archived profile when comparing quadratic velocities.
+The replay solves a local system on triangles and a shared-edge least-squares system on tetrahedra.
+The replay checks reconstructed flow rates and thermal transport against the native face integrals.
+Use those native integrals for the budget. The browser displays speed sampled on a triangular surface.</p>
+</div>
+<div class="paragraph">
+<p>For a P1 scalar, extrema on each simplex occur at its vertices.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelmeasuresstatisticsevaluation.hpp#L20-L28">native Statistics min and max</a> sample quadrature points and can miss the most extreme vertex.
+The extrema reported below come from all exported temperature vertices. The archive reports both definitions.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_outputs"><a class="anchor" href="#_outputs"></a>7. Outputs</h2>
+<h2 id="_check_the_heat_budget"><a class="anchor" href="#_check_the_heat_budget"></a>5. Check the heat budget</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>We are intersting in the visualisation of the three fields : the velocity, the pressure and the temperature of the fluid.</p>
+<p>The reference for enthalpy and storage is \(T_0\).
+With \(\theta=T-T_0\) and outward velocity \(u_n=\mathbf u\cdot\mathbf n\), compute</p>
 </div>
-<div class="listingblock">
+<div class="stemblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">"PostProcess":
-{
-    "use-model-name":1,
-    "heat-fluid":
-    {
-        "Exports":
-        {
-            "fields":["fluid.velocity","fluid.pressure","heat.temperature","fluid.pid"]
-        }
-    },</code></pre>
+\[\begin{aligned}
+E &amp;= \int_\Omega \rho C_p\theta\,dV ,\\
+H &amp;= \int_{\partial\Omega}\rho C_p u_n\theta\,dS ,\\
+L &amp;= \int_{\Gamma_\mathrm{in}}-k\nabla T\cdot\mathbf n\,dS ,\\
+P_b &amp;= \int_{\Gamma_b}q_b\,dS .
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>A cold inlet has \(u_n&lt;0\) and \(\theta&lt;0\), so it makes a <strong>positive</strong> contribution to \(H\).
+A cold return contributes negatively. Keep each sign, including any local backflow.
+The apparent defect is \(D=\delta_t E+H+L-P_b\).
+Use BDF2 on the recorded storage, extending the initial value to the preceding history slot.
+The heat flux obtained by differentiating the finite element temperature at the prescribed inlet can differ from its weak reaction.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatassembly.hpp#L100-L112">heat equation</a> uses advective transport.
+For this <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heatfluid/heatfluid.cpp#L757-L765">semi-implicit solve</a>, heat advances first.
+Write \(\mathbf u^*\) for the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fluid/fluidmechanicsothers.cpp#L1003-L1031">extrapolated velocity</a>.
+Define \(H^*\) with this velocity and the current temperature. Then</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+A^* &amp;= \int_\Omega \rho C_p\mathbf u^*\cdot\nabla T\,dV ,\\
+B^* &amp;= \int_\Omega \rho C_p\theta\,\nabla\cdot\mathbf u^*\,dV ,\\
+A^* &amp;= H^* - B^* .
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>The archive checks this identity independently at each step.
+The reaction needed to balance the discrete transport is \(L^*=P_b-\delta_t E-A^*\).
+This definition alone cannot establish conservation.
+Report the three contributions \(H-H^*\), \(B^*\) and \(L-L^*\) to \(D\).</p>
+</div>
+<div class="sect2">
+<h3 id="_recover_the_inlet_reaction"><a class="anchor" href="#_recover_the_inlet_reaction"></a>5.1. Recover the inlet reaction</h3>
+<div class="paragraph">
+<p>The constant test function is not admissible at the prescribed inlet.
+Let \(w_h\) be the sum of the P1 basis functions at all inlet vertices, including the corners.
+Then \(1-w_h\) is zero along the inlet and is an admissible test.
+To recover the reaction independently, reassemble the temperature rows for \(w_h\) <strong>before</strong> imposing the inlet temperature by elimination.
+For constant material coefficients and linear temperature on a cell \(K\), define</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+r_K&amp;=\rho C_p(\delta_t T_h+\mathbf u^*\cdot\nabla T_h),\\
+b_K&amp;=\rho C_p\,\mathbf u^*\cdot\nabla w_h .
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>No element adjacent to the inlet touches a heated surface.
+The outward reaction is the negative of the sum of the constrained rows,</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+L_h=-\sum_K \int_K \big(&amp;r_K w_h\\
+ &amp;+ k\nabla T_h\cdot\nabla w_h\\
+ &amp;+ \tau_K r_K b_K\big)\,dV .
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>The last term follows the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatupdatestabilizationgls.hpp#L541-L598">thermal SUPG assembly</a>.
+Use the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelvf/stabilizationglsparameter.hpp#L96-L123">stabilization coefficient</a> with the shortest edge length and the velocity predictor at the cell barycentre.
+The replay integrates the polynomial products exactly through degree four.
+It checks the residual for \(1-w_h\) by comparing \(L_h\) with \(L^*\).</p>
+</div>
+<div class="paragraph">
+<p>For the first <strong>10 s in 3D</strong> the mean passenger input is 181.197 W.
+The raw flux estimate leaves a mean defect of <strong>−19.714 W</strong>, about −10.88% of the input.
+The mean transport correction \(H-H^*\) is −0.100 W. The mean divergence contribution is below 0.000003 W in magnitude.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 75%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Mean over 100 steps</th>
+<th class="tableblock halign-left valign-top">Power (W)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BDF2 storage</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">42.119</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Transport with the current velocity</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">119.354</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Conductive loss from the inlet gradient \(L\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.010</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Required outward reaction \(L^*\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">19.62439</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reassembled reaction \(L_h\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">19.62441</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SUPG contribution within \(L_h\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">14.234</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Use the last two rows to interpret the difference. The stabilization term contributes to the discrete reaction and must not be added as another physical heat loss.
+Using native BDF2 storage, the largest discrepancy between the two reaction estimates is 0.00222 W.
+Repeating the full difference with single-precision EnSight temperatures increases it to 0.775 W.
+The agreement of the discrete equations does not mean that the physical inlet gradient is resolved.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_why_pressure_interpolation_affects_the_heat_budget"><a class="anchor" href="#_why_pressure_interpolation_affects_the_heat_budget"></a>5.2. Why pressure interpolation affects the heat budget</h3>
+<div class="paragraph">
+<p>In the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fluid/fluidmechanicsassemblylinear.hpp#L320-L326">discrete continuity equation</a>, take the pressure test function \(q_h=T_h-T_0\).
+It is admissible here because temperature and pressure share the continuous P1 space.
+For Taylor–Hood without pressure stabilization, the integral of \(q_h\nabla\cdot\mathbf u_h\) vanishes to solver accuracy.
+The same holds for the extrapolation \(2\mathbf u_h^{n-1}-\mathbf u_h^{n-2}\) and hence for \(B^*\).
+The local divergence need not vanish inside each element.</p>
+</div>
+<div class="paragraph">
+<p>The equal-order diagnostic uses P1 velocity with SUPG–PSPG.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fluid/fluidmechanicsassemblystabilisationgls.hpp#L289-L320">PSPG terms</a> also test the momentum residual against \(-\tau\nabla q_h\).
+For \(q_h=1\) the extra term vanishes, so the net volume flux can be close to zero.
+For \(q_h=T_h-T_0\) it generally remains. A balanced supply and return can then coexist with a large heat defect.</p>
+</div>
+<div class="paragraph">
+<p>The planar comparison at 3.9 s illustrates the distinction.
+Both methods use the same 5,876 triangles and a 0.1 s step.
+Linear interpolation of the parabolic inlet gives 0.0495 m²/s for the equal-order diagnostic, against 0.0500 m²/s for Taylor–Hood.
+The table gives arithmetic means over 39 steps, excluding the initial condition.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 42.8571%;">
+<col style="width: 28.5714%;">
+<col style="width: 28.5715%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Velocity and pressure</th>
+<th class="tableblock halign-left valign-top">\(D\) (W/m)</th>
+<th class="tableblock halign-left valign-top">\(B^*\) (W/m)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P1/P1 with SUPG–PSPG, diagnostic</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+26.62</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+29.37</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P2/P1 with velocity SUPG</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−3.41</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−0.000033</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The first calculation balances mass but its velocity divergence strongly affects the heat budget.
+Do not use it to predict passenger temperatures. Even the second result needs a spatial resolution check.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_results"><a class="anchor" href="#_results"></a>8. Results</h2>
+<h2 id="_check_time_and_mesh_resolution"><a class="anchor" href="#_check_time_and_mesh_resolution"></a>6. Check time and mesh resolution</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>We proposed in the following video the results for the temperature
-field.</p>
+<p>At <strong>3.9 s</strong> compare four Taylor–Hood runs with 37.1 W/m² on the passengers.
+The fine and half-step rows change one input at a time.
+The last row switches off thermal SUPG and retains velocity SUPG.</p>
 </div>
-<div class="videoblock">
-<div class="title">Video of the temperature field in the cabin</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 42.8571%;">
+<col style="width: 14.2857%;">
+<col style="width: 14.2857%;">
+<col style="width: 14.2857%;">
+<col style="width: 14.2858%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Run</th>
+<th class="tableblock halign-left valign-top">Air mean (K)</th>
+<th class="tableblock halign-left valign-top">Heated surface mean (K)</th>
+<th class="tableblock halign-left valign-top">Min (K)</th>
+<th class="tableblock halign-left valign-top">Max (K)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Base, 5,876 triangles, 0.10 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">293.357</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">304.84</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">287.70</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">309.50</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fine, 10,161 triangles, 0.10 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">293.358</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">307.59</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">287.58</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">312.14</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Base, 0.05 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">293.360</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">304.89</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">287.70</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">309.52</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Base, 0.10 s, no heat SUPG</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">293.351</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">305.74</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">281.93</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">313.53</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Halving the step changes the mean air temperature by 0.0028 K. Refinement changes it by only 0.0007 K.
+Yet the mean on the six heated surfaces increases by <strong>2.75 K</strong> on the finer grid.
+Their combined perimeter also increases from 11.6147 to 11.6194 m, changing the source from 430.90 to 431.08 W/m.
+The near-wall temperatures have not converged.</p>
+</div>
+<div class="paragraph">
+<p>The diffusion length \(\sqrt{kt/(\rho C_p)}\) is about 7.52 mm at 3.9 s.
+For each heated facet measure the height of the adjacent simplex normal to the facet.
+The median height is 32.0 mm on the base mesh and 24.75 mm on the finer mesh.
+An accurate global mean can therefore coexist with poor resolution across a thermal layer.
+Using 3.9 s keeps the comparison on measured times. The base case requested 4 s but its last written state was at 3.9 s.
+For the extended graded comparison at \(\Delta t=0.05\) s, <code>time-final=10.001</code> leaves a small margin for floating-point accumulation.
+The 200th step is at 10 s. No data are extrapolated to 10.001 s.</p>
+</div>
+<div class="sect2">
+<h3 id="_resolve_the_heated_surfaces_locally"><a class="anchor" href="#_resolve_the_heated_surfaces_locally"></a>6.1. Resolve the heated surfaces locally</h3>
+<div class="paragraph">
+<p>The 7,226-triangle mesh keeps the original passenger perimeter and places a 5 mm first layer along it.
+The Gmsh <code>BoundaryLayer</code> field uses a growth factor of 1.35 and a target thickness of 40 mm.
+The supply has 20 intervals across its width. This grading changes resolution without adding a wall model.
+At 3.9 s it gives <strong>293.357 K</strong> for the air, <strong>314.09 K</strong> on the passengers and <strong>315.69 K</strong> at the hottest node.
+The first layer is thinner than the diffusion length at that instant.
+The surface mean changes by more than 9 K relative to the base mesh even though the two air means agree to three decimal places.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_resolve_the_start_of_the_3d_flow"><a class="anchor" href="#_resolve_the_start_of_the_3d_flow"></a>6.2. Resolve the start of the 3D flow</h3>
+<div class="paragraph">
+<p>Compare all three volume runs at <strong>0.5 s</strong>. The opening is still ramping up.
+The minimum of each field is 291.183 K, on the inlet.
+The last column reports the mean apparent defect over the recorded steps up to 0.5 s.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 27.2727%;">
+<col style="width: 18.1818%;">
+<col style="width: 18.1818%;">
+<col style="width: 18.1818%;">
+<col style="width: 18.1819%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Tetrahedra and step</th>
+<th class="tableblock halign-left valign-top">Air mean (K)</th>
+<th class="tableblock halign-left valign-top">Heated surface mean (K)</th>
+<th class="tableblock halign-left valign-top">Max (K)</th>
+<th class="tableblock halign-left valign-top">Mean \(D\) (W)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">7,074 at 0.10 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">293.1575</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">293.402</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">294.103</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−13.456</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">11,506 at 0.10 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">293.1578</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">293.504</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">294.719</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−10.070</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">7,074 at 0.05 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">293.1581</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">293.414</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">294.162</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−11.329</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The finer mesh increases the discrete heated area from 4.8840 to 4.9815 m².
+The input power therefore increases by 3.62 W, about 2%.
+The median cell height normal to the surface falls from 161 to 123 mm.
+At 0.5 s the diffusion length is only 2.69 mm.
+The meshes cannot resolve this near-wall scale. The table characterizes startup sensitivity and cannot validate the peak surface temperature.</p>
+</div>
+<div class="paragraph">
+<p><a href="../_attachments/cabin/mesh-and-step.csv" class="xref attachment">Compare the mesh, step, power, integrated fluxes and reaction terms in both dimensions (CSV)</a></p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_look_for_unphysical_cooling"><a class="anchor" href="#_look_for_unphysical_cooling"></a>6.3. Look for unphysical cooling</h3>
+<div class="paragraph">
+<p>The imposed inlet tends to 288.15 K from above. The initial air is warmer and the heated surfaces supply energy.
+A temperature below this limit is a warning in this setup.
+The smallest nodal value over the first 3.9 s falls to <strong>281.22 K</strong> without thermal SUPG, compared with <strong>287.70 K</strong> with it.
+The corresponding mean heat defects are −11.28 and −3.41 W/m.
+SUPG reduces the undershoot here. It does not preserve a temperature bound.</p>
+</div>
+<div class="paragraph">
+<p>To quantify its extent, intersect every triangle or tetrahedron with \(T_h&lt;288.15\) K.
+Measure this region and integrate \(\rho C_p\max(288.15-T_h,0)\) over it.
+The replay rounds differences below \(2\times10^{-5}\) K to zero before clipping to account for single-precision storage.
+This energy deficit measures the numerical undershoot. It is not extra cooling power.</p>
+</div>
+<div class="paragraph">
+<p>On the base grid an extended diagnostic reached a nodal minimum of 273.77 K at 8 s near \((x,y)=(-1.660,0.916)\) m.
+At 20 s the sublevel area had grown to 0.721% of the section, almost twice the 0.377% at 16 s.
+The long run was stopped. Its data are excluded from the downloadable trajectories.</p>
+</div>
+<div class="paragraph">
+<p>At 8 s, changing to the graded mesh raises the nodal minimum from 273.77 to 287.75 K.
+The fraction below 288.15 K falls from 0.232% to 0.075%, and the deficit falls from 18.76 to 0.40 J/m.
+The stop check starts at 20 s and runs every 2 s. It requires all three conditions together.
+The minimum is below 286 K, the area below 288.15 K exceeds 0.5%, and this area has grown since the check 4 s earlier.
+This rule limits the cost of a visibly deteriorating run. Passing it gives no bound on discretization error.</p>
+</div>
+<div class="paragraph">
+<p>The graded mesh also develops local errors when extended.
+At <strong>22.4 s</strong> one vertex near \((-1.385,1.082)\) m drops to <strong>277.25 K</strong>.
+Only one of 3,896 vertices is below 286 K. The region below 288.15 K covers 0.146% of the section, with a deficit of 11.25 J/m.
+Such a pulse can distort the local buoyancy force while barely changing an integrated budget.</p>
+</div>
+<div class="paragraph">
+<p>At the 68 s check, the cold area grew to <strong>1.216%</strong> from 0.082% at 64 s, with a minimum of 231.39 K and a deficit of 1,029.88 J/m.
+The run was stopped under the same rule.
+The 10 s runs below are separate calculations from rest. They cover the beginning of ventilation only.
+Neither long trajectory is available as a reference.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_compare_the_starts_at_10_s"><a class="anchor" href="#_compare_the_starts_at_10_s"></a>6.4. Compare the starts at 10 s</h3>
+<div class="paragraph">
+<p>The 10 s interval is 11.2% of the nominal planar renewal time and 3.1% of the volume renewal time.
+Do not infer steady conditions, comfort or air quality from these data.
+Use the <strong>2D · graded walls</strong> series to separate flow through each return from storage and enthalpy transport.</p>
+</div>
+<div class="paragraph">
+<p>At 10 s the two returns carry 22.35 and 27.65 L/s per metre of depth.
+The mean air temperature rises from 293.562 K at 9 s to 293.602 K at 10 s.
+The mean on the six heated surfaces rises from 322.24 to 322.67 K.
+The maximum reaches 338.11 K, giving \(\beta (T-T_0)\simeq 0.165\) locally.
+This is a warning for the small density variation assumed by the Boussinesq approximation.
+Across the 100 steps, mean storage is 202.12 W/m and mean outward enthalpy transport is 225.36 W/m.
+Using the gradient at the inlet leaves a mean gap of −3.42 W/m. The reassembled outward reaction averages +3.23 W/m.</p>
+</div>
+<div class="paragraph">
+<p>Choose <strong>2D · graded walls, half step</strong> for the same mesh at \(\Delta t=0.05\) s.
+Over the 101 shared times, the air means differ by at most 0.00283 K. The heated surface means differ by up to 0.417 K at 0.2 s.
+At 10 s the smaller step gives 293.604 K in the air and 322.71 K on the heated surfaces.
+The mean reaction changes to +3.21 W/m. For both steps, \(|L_h-L^*|\) stays below 0.00128 W/m.</p>
+</div>
+<div class="paragraph">
+<p>Both runs place the coldest point just below the supply at \((x,y)=(-0.0042,1.7951)\) m.
+The minima are 287.744 K at 9.2 s and 287.749 K at 9.35 s, respectively.
+At 10 s the area below 288.15 K covers 0.0808% and 0.0807% of the section.
+Halving the time step leaves this local undershoot almost unchanged.</p>
+</div>
+<div class="imageblock">
 <div class="content">
-<iframe width="1262" height="720" src="https://www.youtube.com/embed/rY6OYOnnWhg?rel=0&amp;autoplay=1&amp;loop=1&amp;playlist=rY6OYOnnWhg&amp;theme=light" frameborder="0" allowfullscreen></iframe>
+<img src="../_images/cabin/planar-budget.svg" alt="Flow rates at the two returns and the signed energy rates in the 2D start">
 </div>
 </div>
+<div class="imageblock">
+<div class="content">
+<img src="../_images/cabin/cold-area.svg" alt="Coldest vertex and fraction of the graded section below 288.15 K">
+</div>
+</div>
+<div class="paragraph">
+<p>The first panel follows the coldest vertex. The second shows whether the undershoot spreads.
+The curves and the graded series use every time step.
+The <a href="../_attachments/cabin/planar-budget.csv" class="xref attachment">complete measurements (CSV)</a> include the location of the minimum and the integrated deficit.</p>
+</div>
+<div class="paragraph">
+<p>At 10 s the 3D mean air temperature is 293.199 K.
+The six passenger surfaces have an area-weighted mean of 295.211 K.
+The returns carry 13.330 and 13.336 L/s. Their near equality at 10 s does not persist throughout startup.
+The net flow imbalance stays below \(4.51\times10^{-8}\) m³/s.
+At 8.5 s, the coldest vertex reaches 287.890 K near the supply while the minimum sampled by the solver is 287.948 K.
+The fraction of the volume below 288.15 K never exceeds 0.00736%.
+See the <a href="../_attachments/cabin/volume-history.csv" class="xref attachment">3D histories (CSV)</a> for the two returns, temperatures, storage and net transport.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_follow_the_jet_across_the_aisle"><a class="anchor" href="#_follow_the_jet_across_the_aisle"></a>6.5. Follow the jet across the aisle</h3>
+<div class="paragraph">
+<p>Use the same 121 positions at \(y=1\) m, with \(z=0\) in the volume.
+At the centre, \(x=0\), the section gives \(u_y=-0.496\) m/s and 290.63 K.
+The volume gives \(u_y=-0.679\) m/s and 289.64 K.
+These differences combine the different geometries, inlet shapes, mesh resolutions and velocity stabilization choices.
+The 3D jet can move along the aisle as well as across it.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="../_images/cabin/jet-profiles.svg" alt="Velocity and temperature along a horizontal line across both models at 10 s">
+</div>
+</div>
+<div class="paragraph">
+<p><a href="../_attachments/cabin/jet-profiles.csv" class="xref attachment">Compare the vertical velocities, other velocity components, speeds and temperatures (CSV)</a></p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_download_the_runs"><a class="anchor" href="#_download_the_runs"></a>7. Download the runs</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The ZIP for each run contains the input files, an <code>fpp</code> catalog, the EnSight fields and measures, checksums and scripts for the offline checks.
+Extract one ZIP in its own directory and follow <code>README.txt</code>.
+The field ZIP is a smaller animation of two scalar fields. Use the separate 3D surface file for the rotatable final state.
+The PNG gives a static view. The recipe records versions, mesh sizes, measurement definitions and the checksums of the associated files.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Run</th>
+<th class="tableblock halign-left valign-top">Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heatfluid/cabin-2d-layer/case.cfg" class="xref attachment">2D · graded walls · 10 s</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae66fd7da8d8e283a1556/download">EnSight ZIP (23.5 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae64fd7da8d8e283a154d/download">Fields ZIP (8.8 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae665d7da8d8e283a1553/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae664d7da8d8e283a1550/download">Recipe</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heatfluid/cabin-3d-taylor/case.cfg" class="xref attachment">3D · midplane · 10 s</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6dbd7da8d8e283a15b3/download">EnSight ZIP (36.3 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6cad7da8d8e283a15a7/download">Fields ZIP (0.3 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6cdd7da8d8e283a15ad/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6ced7da8d8e283a15b0/download">Surface VTK.js</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6cbd7da8d8e283a15aa/download">Recipe</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heatfluid/cabin-2d-layer-half/case.cfg" class="xref attachment">2D · graded walls · half step · 10 s</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae5f2d7da8d8e283a1547/download">EnSight ZIP (46.8 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae5d9d7da8d8e283a153e/download">Fields ZIP (17.4 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae5e4d7da8d8e283a1544/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae5e3d7da8d8e283a1541/download">Recipe</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heatfluid/cabin-2d-taylor/case.cfg" class="xref attachment">2D · base mesh · 3.9 s</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6b1d7da8d8e283a1583/download">EnSight ZIP (7.6 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6aad7da8d8e283a157a/download">Fields ZIP (2.9 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6aed7da8d8e283a1580/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6add7da8d8e283a157d/download">Recipe</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heatfluid/cabin-2d-fine/case.cfg" class="xref attachment">2D · finer mesh · 3.9 s</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae5bbd7da8d8e283a1529/download">EnSight ZIP (12.9 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae5b3d7da8d8e283a1520/download">Fields ZIP (4.8 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae5b7d7da8d8e283a1526/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae5b5d7da8d8e283a1523/download">Recipe</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heatfluid/cabin-2d-half/case.cfg" class="xref attachment">2D · half step · 4 s</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae5cdd7da8d8e283a1538/download">EnSight ZIP (15.4 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae5c5d7da8d8e283a152f/download">Fields ZIP (3.1 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae5c8d7da8d8e283a1535/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae5c7d7da8d8e283a1532/download">Recipe</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heatfluid/cabin-2d-no-supg/case.cfg" class="xref attachment">2D · no heat SUPG · 3.9 s</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6a3d7da8d8e283a1574/download">EnSight ZIP (7.6 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae69cd7da8d8e283a156b/download">Fields ZIP (3.0 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6a0d7da8d8e283a1571/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae69fd7da8d8e283a156e/download">Recipe</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heatfluid/cabin-2d-literal/case.cfg" class="xref attachment">2D · 0.0371 W/m² · 3.9 s</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae695d7da8d8e283a1565/download">EnSight ZIP (7.4 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae68ed7da8d8e283a155c/download">Fields ZIP (2.4 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae692d7da8d8e283a1562/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae690d7da8d8e283a155f/download">Recipe</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heatfluid/cabin-3d-fine/case.cfg" class="xref attachment">3D · finer mesh · 0.5 s</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6bcd7da8d8e283a1592/download">EnSight ZIP (3.1 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6b7d7da8d8e283a1589/download">Fields ZIP (33.7 KiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6bad7da8d8e283a158f/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6b9d7da8d8e283a158c/download">Recipe</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heatfluid/cabin-3d-half/case.cfg" class="xref attachment">3D · half step · 0.5 s</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6c4d7da8d8e283a15a1/download">EnSight ZIP (3.8 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6c0d7da8d8e283a1598/download">Fields ZIP (36.5 KiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6c3d7da8d8e283a159e/download">PNG</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ae6c1d7da8d8e283a159b/download">Recipe</a></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>To reproduce the comparisons, keep the original filenames and download all the complete ZIPs and the field index in the same directory.
+Use the recipes' version of <code>feelpp-results</code> and the plotting dependencies named in <code>run.json</code>.
+From the Toolbox checkout, run the following command.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">python scripts/examples/cabin_history.py data/history.json review data/cabin-*.zip</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Put only the complete ZIPs in <code>data</code> alongside the index. The script checks their SHA-256 values before reading the tables.
+It writes the CSV files and SVG figures under <code>review</code>.</p>
+</div>
+<div class="paragraph">
+<p><a href="../index.html" class="xref page">Return to the Heat &amp; Fluid gallery</a></p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>8. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-you2018"><p>You R, Zhang Y, Zhao X, Lin CH, Wei D, Liu J, et al. An innovative personalized displacement ventilation system for airliner cabins. Building and Environment. 2018 Jun;137:41–50. <a href="https://doi.org/10.1016/j.buildenv.2018.03.057">doi:10.1016/j.buildenv.2018.03.057</a> <a data-pagefind-ignore href="#cite-you2018-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li>
+<li id="ref-dehne2024"><p>Dehne T, Volkmann A, Schmeling D. Increased Passenger Density in a Long-Range Aircraft Cabin Mock-Up at Mixing Ventilation. In. Deutsche Gesellschaft für Luft- und Raumfahrt - Lilienthal-Oberth e.V.; 2024. <a href="https://doi.org/10.25967/610020">doi:10.25967/610020</a> <a data-pagefind-ignore href="#cite-dehne2024-1" aria-label="Return to citation 2, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">

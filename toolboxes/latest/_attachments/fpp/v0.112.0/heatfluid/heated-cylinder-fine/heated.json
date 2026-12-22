@@ -1,0 +1,172 @@
+{
+  "Name": "Heated wake behind a stationary cylinder and bar",
+  "ShortName": "HeatedWake",
+  "Models": {
+    "fluid": {
+      "equations": "Navier-Stokes"
+    }
+  },
+  "Parameters": {
+    "ubar": "2",
+    "chi": "t<2:t",
+    "sigma": 0.02,
+    "inlet_y_center": 0.2,
+    "inlet_temperature_added": "(1./20)*(1/(sigma*sqrt(2*pi)))*exp(-(y-inlet_y_center)^2/(2*sigma^2)):y:inlet_y_center:sigma"
+  },
+  "Meshes": {
+    "heatfluid": {
+      "Import": {
+        "filename": "$cfgdir/cfd.geo",
+        "hsize": 0.0375
+      }
+    }
+  },
+  "Materials": {
+    "Fluid": {
+      "rho": "1.0e3",
+      "mu": "1.0",
+      "k": "2.9e-5",
+      "Cp": "4185",
+      "beta": "0"
+    }
+  },
+  "InitialConditions": {
+    "heat": {
+      "temperature": {
+        "Expression": {
+          "myic": {
+            "markers": "Fluid",
+            "expr": 293.15
+          },
+          "myic2": {
+            "markers": "inlet",
+            "expr": "293.15+inlet_temperature_added:inlet_temperature_added"
+          }
+        }
+      }
+    }
+  },
+  "BoundaryConditions": {
+    "fluid": {
+      "velocity": {
+        "inlet": {
+          "expr": "{ (t>0.02)*1.5*ubar*(4./0.1681)*y*(0.41-y)*( ((1-cos(pi*t/2))/2)*chi + (1-chi) ),0}:ubar:y:t:chi"
+        },
+        "wall1": {
+          "expr": "{0,0}"
+        },
+        "wall2": {
+          "expr": "{0,0}"
+        }
+      },
+      "normal_stress": {
+        "outlet": {
+          "expr": "0"
+        }
+      }
+    },
+    "heat": {
+      "temperature": {
+        "inlet": {
+          "expr": "293.15+inlet_temperature_added:inlet_temperature_added"
+        }
+      },
+      "convective_heat_flux": {
+        "wall2": {
+          "h": 4000,
+          "Text": 293.15
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "heatfluid": {
+      "Exports": {
+        "fields": [
+          "fluid.velocity",
+          "fluid.pressure",
+          "heat.temperature"
+        ]
+      },
+      "Measures": {
+        "Statistics": {
+          "volumeIn": {
+            "markers": "inlet",
+            "type": "integrate",
+            "expr": "fluid_U_0:fluid_U_0"
+          },
+          "volumeOut": {
+            "markers": "outlet",
+            "type": "integrate",
+            "expr": "fluid_U_0:fluid_U_0"
+          },
+          "sensible": {
+            "markers": "Fluid",
+            "type": "integrate",
+            "expr": "4185000*(heat_T-293.15):heat_T"
+          },
+          "heatIn": {
+            "markers": "inlet",
+            "type": "integrate",
+            "expr": "4185000*fluid_U_0*(heat_T-293.15):fluid_U_0:heat_T"
+          },
+          "heatOut": {
+            "markers": "outlet",
+            "type": "integrate",
+            "expr": "4185000*fluid_U_0*(heat_T-293.15):fluid_U_0:heat_T"
+          },
+          "advection": {
+            "markers": "Fluid",
+            "type": "integrate",
+            "expr": "4185000*(fluid_U_0*heat_grad_T_0+fluid_U_1*heat_grad_T_1):fluid_U_0:fluid_U_1:heat_grad_T_0:heat_grad_T_1"
+          },
+          "wallRate": {
+            "markers": "wall2",
+            "type": "integrate",
+            "expr": "4000*(heat_T-293.15):heat_T"
+          },
+          "wallGradient": {
+            "markers": "wall2",
+            "type": "integrate",
+            "expr": "-2.9e-5*heat_dn_T:heat_dn_T"
+          },
+          "inletGradient": {
+            "markers": "inlet",
+            "type": "integrate",
+            "expr": "-2.9e-5*heat_dn_T:heat_dn_T"
+          },
+          "wallTemperature": {
+            "markers": "wall2",
+            "type": "mean",
+            "expr": "heat_T:heat_T"
+          }
+        },
+        "Points": {
+          "wake": {
+            "coord": "{0.8,0.2}",
+            "fields": [
+              "fluid.velocity",
+              "heat.temperature",
+              "fluid.pressure"
+            ]
+          }
+        }
+      }
+    },
+    "fluid": {
+      "Measures": {
+        "Forces": "wall2",
+        "Points": {
+          "pointA": {
+            "coord": "{0.6,0.2,0}",
+            "fields": "pressure"
+          },
+          "pointB": {
+            "coord": "{0.15,0.2,0}",
+            "fields": "pressure"
+          }
+        }
+      }
+    }
+  }
+}
