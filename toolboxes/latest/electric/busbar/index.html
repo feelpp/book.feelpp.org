@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>BusBar :: Feel++ Docs</title>
+    <title>Current in a straight busbar :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/electric/busbar/index.html">
     <link rel="prev" href="../quarterturn/index.html">
     <link rel="next" href="../electromagnets/index.html">
-    <meta name="description" content="Compare the electric potential in a busbar in two and three dimensions.">
+    <meta name="description" content="Check why the same voltage drives current to the left in the 2D bar and upwards in the 3D bar.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -1176,295 +1176,280 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">BusBar</h1>
+<h1 class="page">Current in a straight busbar</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="../index.html" class="xref page">Electric gallery</a></p>
+<p><a href="../index.html" class="xref page">Electric gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../electric.html" class="xref page">Command</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
 </div>
 <div class="paragraph">
-<p>In this example, we model a busbar as a rectangular conductor.
-A differential electrical potential is applied to the entry and exit.</p>
+<p><strong>Why does the current change direction?</strong>
+The two models use the same material and a potential difference of 0.25 V.
+Extruding the rectangle adds 0.5 m of depth, and the 3D geometry also moves the electrodes onto the other pair of sides.
+That doubles the path length and halves the field strength.
+The computed current is 24 MA per metre of depth in 2D and 3 MA through the whole bar in 3D.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/theory-busbar.svg"><img src="../_images/theory-busbar.svg" alt="Current flows left towards V0 at x = 0 in 2D and up towards V0 at y = 1 in the 3D midplane."></a>
+</div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_running_the_case"><a class="anchor" href="#_running_the_case"></a>1. Running the case</h2>
+<h2 id="_run_the_two_inputs"><a class="anchor" href="#_run_the_two_inputs"></a>1. Run the two inputs</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The command line to run this case in 2D is</p>
+<p><a id="_running_the_case"></a>Use the <a href="../../fpp-studies.html#electric-studies" class="xref page">external catalog</a> in a fresh directory.
+Append <code>--dry-run</code> to inspect the command and output location.
+<a id="_input_parameters"></a>These studies preserve the settings and geometry of the two supplied models.</p>
 </div>
 <div id="command-line-2d" class="listingblock">
+<div class="title">2D <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/busbar/2d.cfg">CFG</a>, <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/busbar/2d.json">JSON</a> and <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/busbar/2d.geo">geometry</a></div>
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 4 feelpp_toolbox_electric --case "github:{path:toolboxes/electric/cases/busbar}" --case.config-file 2d.cfg</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run electric busbar-2d</code></pre>
 </div>
-</div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{path:toolboxes/electric/cases/busbar}"</pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseconfigfileopt">
-<div class="title">Case config file option</div>
-<div class="content">
-<pre>--case.config-file 2d.cfg</pre>
-</div>
-</div>
-<div class="paragraph">
-<p>The command line to run this case in 3D is</p>
 </div>
 <div id="command-line-3d" class="listingblock">
+<div class="title">3D <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/busbar/3d.cfg">CFG</a>, <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/busbar/3d.json">JSON</a> and <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/busbar/3d.geo">geometry</a></div>
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 4 feelpp_toolbox_electric --case "github:{path:toolboxes/electric/cases/busbar}" --case.config-file 3d.cfg</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run electric busbar-3d</code></pre>
 </div>
 </div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{path:toolboxes/electric/cases/busbar}"</pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseconfigfileopt">
-<div class="title">Case config file option</div>
-<div class="content">
-<pre>--case.config-file 3d.cfg</pre>
-</div>
+<div class="paragraph">
+<p><a id="_model_toolbox"></a><code>case.dimension</code> chooses the dimension. The <a href="../electric.html#_options" class="xref page">driver</a> uses continuous P1 elements by default.
+The CFG contains the legacy <code>fe-approximation</code> option. Use <code>case.discretization</code> to select the polynomial order.
+Both models set <code>Meshes.electric.Import.hsize</code> to 0.1 m and use GAMG preconditioning.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_geometry"><a class="anchor" href="#_geometry"></a>2. Geometry</h2>
+<h2 id="_locate_the_terminals"><a class="anchor" href="#_locate_the_terminals"></a>2. Locate the terminals</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The busbar conductor consists in a rectangular cross section extruded along the x axis in 2D.
-In 3D, this is the same geometry, but extruded along the z axis.</p>
+<p><a id="_geometry"></a>The rectangle spans 0 to 1 m along \(x\) and −1 to 1 m along \(y\).
+The extrusion spans −0.25 to 0.25 m along \(z\).
+<a id="_materials"></a>In both models <code>Materials.omega.sigma</code> sets \(\sigma=4.8\times10^7\) S/m.
+The model is stationary and has no volumetric current source.</p>
 </div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_input_parameters"><a class="anchor" href="#_input_parameters"></a>3. Input parameters</h2>
-<div class="sectionbody">
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Name</th>
-<th class="tableblock halign-left valign-top">Description</th>
-<th class="tableblock halign-left valign-top">Value</th>
-<th class="tableblock halign-left valign-top">Unit</th>
-<th class="tableblock halign-left valign-top"></th>
+<th class="tableblock halign-left valign-top">Marker and condition</th>
+<th class="tableblock halign-left valign-top">2D</th>
+<th class="tableblock halign-left valign-top">3D</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(Lx\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">length</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>V0</code>, 0 V</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(x=0\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(y=1\)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(Ly\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">width</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>V1</code>, 0.25 V</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(x=1\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(y=-1\)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(Lz\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thickness (3D)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0.5</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Lside</code>, <code>Rside</code>, insulated</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(y=\pm1\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(x=1,0\)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(V_D\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">electrical potential</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">9</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(V\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>top</code>, <code>bottom</code>, insulated</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No end faces</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(z=\pm0.25\)</p></td>
 </tr>
 </tbody>
 </table>
-<div class="sect2">
-<h3 id="_model_toolbox"><a class="anchor" href="#_model_toolbox"></a>3.1. Model &amp; Toolbox</h3>
+<div class="paragraph">
+<p><a id="_boundary_conditions"></a>Only <code>V0</code> and <code>V1</code> appear under <code>BoundaryConditions.electric.electric_potential</code>.
+The other sides carry zero normal current through the natural condition.
+In 3D, check the physical surfaces assigned from the Gmsh extrusion before using a profile from the 2D case.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_derive_the_reference"><a class="anchor" href="#_derive_the_reference"></a>3. Derive the reference</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In a homogeneous conductor with constant cross section and equipotential end faces, the current magnitude is \(I=\sigma A\,\Delta V/L\) <a class="citation" id="cite-yangSteadyCurrents-1" href="#ref-yangSteadyCurrents">[1]</a>.
+Use path length \(L\) and cross section \(A\) perpendicular to the current.
+In two dimensions replace the area by the terminal length to get current per metre of depth.</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+ V_{2\mathrm D}&amp;=0.25x,\\
+ V_{3\mathrm D}&amp;=0.125(1-y).
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>Both potentials satisfy Laplace&#8217;s equation and the marked boundary values with coordinates in metres.
+The electric field \(\mathbf E=-\nabla V\) points towards <code>V0</code>.
+Use \(\mathbf J=\sigma\mathbf E\) and outward normals when integrating the terminal currents.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 42.8571%;">
+<col style="width: 28.5714%;">
+<col style="width: 28.5715%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Analytical quantity</th>
+<th class="tableblock halign-left valign-top">2D</th>
+<th class="tableblock halign-left valign-top">3D</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Path length</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1 m</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2 m</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Terminal length or area</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2 m</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.5 m²</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nonzero field component</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(E_x=-0.25\) V/m</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(E_y=+0.125\) V/m</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Current at <code>V0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+24 MA/m</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+3 MA</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Current at <code>V1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−24 MA/m</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−3 MA</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Joule heating density</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3 MW/m³</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.75 MW/m³</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Power</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6 MW/m</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.75 MW</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Check the power twice. Multiply the incoming current magnitude by 0.25 V, then integrate \(\sigma\lVert\mathbf E\rVert^2\) over the domain.
+The ratio of the applied voltage to the incoming current gives 10.42 nΩ for a 1 m depth of the planar bar and 83.33 nΩ for the 3D bar.
+An extruded 2D solution with 0.5 m depth would carry 12 MA.
+The 3D result has a different current path and a smaller terminal area.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="results"><a class="anchor" href="#results"></a>4. Compare the two bars</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_verification_benchmark"></a>The two stationary runs used Feel++ 0.112.0 and Gmsh 4.12.1 on one MPI rank.
+The 2D mesh has 484 triangles and the 3D mesh has 4,910 tetrahedra.
+The curves have the same endpoints. The 3D slope is half as steep when plotted against distance from the grounded end.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/theory-terminals.svg"><img src="../_images/theory-terminals.svg" alt="Exact lines and sampled potentials reach 0.25 V at 1 m in 2D and at 2 m in 3D."></a>
+</div>
+</div>
+<div class="paragraph">
+<p><a href="../_attachments/busbar/fields.json" class="xref attachment study-view">Explore both bars and compare the profiles</a></p>
+</div>
+<div class="paragraph">
+<p>Select <strong>2D busbar</strong> and inspect <strong>Current density x</strong>. Switch to <strong>3D busbar</strong> and inspect <strong>Current density y</strong>.
+Use a linear scale for these signed components. Each exact component is uniform, so a narrow automatic range can exaggerate rounding differences.
+The 3D surface shows the boundary. The profile samples the interior along the line through the centre.
+The horizontal coordinate in the viewer is the fraction of the path from <code>V0</code> to <code>V1</code>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 42.8571%;">
+<col style="width: 28.5714%;">
+<col style="width: 28.5715%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">From exported fields</th>
+<th class="tableblock halign-left valign-top">2D, per metre</th>
+<th class="tableblock halign-left valign-top">3D, total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Peak absolute potential error at vertices</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.49 × 10⁻⁸ V</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">7.45 × 10⁻⁹ V</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Peak field error in cells</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.84 × 10⁻⁹ V/m</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.54 × 10⁻⁸ V/m</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Net outward current</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0 A/m</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+0.112 A</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Integrated Joule heating</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6,000,000 W/m</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">749,999.996 W</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The 3D imbalance is below four parts in 100 million of the incoming current.
+These discrepancies include rounding of the single-precision exports. Zero at the recorded precision alone cannot certify exact conservation.
+The <a href="../_attachments/busbar/verification.csv" class="xref attachment">balance table (CSV)</a> uses one metre of depth for 2D so its totals have units of amperes and watts.</p>
+</div>
 <div class="ulist">
 <ul>
 <li>
-<p>This problem is described by a steady electric conduction model for \(V\) with Dirichlet boundary conditions on entry/exit.</p>
+<p>2D · <a href="../_attachments/busbar/electric-busbar-2d.csv" class="xref attachment">Midline (CSV)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a196f2db54981c18bc083/download">Inputs, fields and analysis (ZIP)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19702db54981c18bc086/download">Recipe (JSON)</a></p>
 </li>
 <li>
-<p><strong>toolbox</strong>:  electric</p>
+<p>3D · <a href="../_attachments/busbar/electric-busbar-3d.csv" class="xref attachment">Midline (CSV)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19702db54981c18bc092/download">Inputs, fields and analysis (ZIP)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19702db54981c18bc095/download">Recipe (JSON)</a></p>
 </li>
 </ul>
 </div>
-</div>
 <div class="sect2">
-<h3 id="_materials"><a class="anchor" href="#_materials"></a>3.2. Materials</h3>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 16.6666%;">
-<col style="width: 16.6666%;">
-<col style="width: 16.6666%;">
-<col style="width: 16.6666%;">
-<col style="width: 16.6666%;">
-<col style="width: 16.667%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Name</th>
-<th class="tableblock halign-left valign-top">Description</th>
-<th class="tableblock halign-left valign-top">Marker</th>
-<th class="tableblock halign-left valign-top">Value</th>
-<th class="tableblock halign-left valign-top">Unit</th>
-<th class="tableblock halign-left valign-top"></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\sigma\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">electric conductivity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">omega</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(4.8e7\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(S.m^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="sect2">
-<h3 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>3.3. Boundary conditions</h3>
+<h3 id="_reconstruct_the_profiles_in_paraview"><a class="anchor" href="#_reconstruct_the_profiles_in_paraview"></a>4.1. Reconstruct the profiles in ParaView</h3>
 <div class="paragraph">
-<p>The boundary conditions are imposed electric potential on entry/exit (<code>V0</code>, <code>V1</code>).
-On the other boundaries, zero normal current is applied through the natural homogeneous Neumann condition.</p>
+<p><a id="_outputs"></a>Open <code>electric.exports/Export.case</code> in ParaView under <code>feelppdb/toolboxes/electric/busbar/2d/np_1/</code> or the corresponding <code>3d</code> directory.
+The nodal array <code>electric-potential</code> and the cell array <code>electric-field</code> are the physical exports.
+<code>pid</code> identifies partitions. The input requests no integrated measures.
+To reconstruct power, square and integrate the unsmoothed cell field before applying the conductivity.</p>
 </div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Marker</th>
-<th class="tableblock halign-left valign-top">Type</th>
-<th class="tableblock halign-left valign-top">Value</th>
-<th class="tableblock halign-left valign-top"></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">V0</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Dirichlet</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">V1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Dirichlet</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(V_D\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Lside, Rside, top*, bottom*</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Neumann</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-</tbody>
-</table>
 <div class="paragraph">
-<p>*: only in 3D</p>
+<p>Use <strong>Plot Over Line</strong> with 100 intervals from <code>V0</code> towards <code>V1</code>.
+Sample from \((0,0,0)\) to \((1,0,0)\) in 2D and from \((0.5,1,0)\) to \((0.5,-1,0)\) in 3D.
+Both midpoints should have a potential of 0.125 V.
+The linear potential belongs to the P1 space, so this checks the markers, signs and solve accuracy.
+Use the <a href="../convergence-square/index.html" class="xref page">harmonic square</a> to measure convergence under refinement.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_outputs"><a class="anchor" href="#_outputs"></a>4. Outputs</h2>
+<h2 id="_references"><a class="anchor" href="#_references"></a>5. References</h2>
 <div class="sectionbody">
-<div class="paragraph">
-<p>The main fields of concern are:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>electric potential \(V\)</p>
-</li>
-<li>
-<p>current density \(\mathbf{j}\)</p>
-</li>
-<li>
-<p>electric field \(\mathbf{E}\)</p>
-</li>
-<li>
-<p>Joule losses density</p>
-</li>
-</ul>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_verification_benchmark"><a class="anchor" href="#_verification_benchmark"></a>5. Verification Benchmark</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The analytical solution is given by:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[V(x) = V_0 + \left(\frac{x}{Lx}-1\right) (V_1-V_0)\]
-</div>
-</div>
-<div class="paragraph">
-<p>Note that we may get an expression for the resistance \(R\) of the busbar from this equation.
-We recall that \(R\) is defined as \(R = V_D/I\) where \(I\) stands for the total current
-flowing in the busbar (\(V_D\) corresponds to the differential applied voltage).</p>
-</div>
-<div class="paragraph">
-<p>By definition:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[I = \int_{V0} \mathbf{j} \cdot \mathbf{n} \,d\Gamma\]
-</div>
-</div>
-<div class="paragraph">
-<p>From Gauss law we have: \(\mathbf{j} = \sigma\,\mathbf{E} = -\sigma \nabla V\). It follows:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[R = \frac{1}{\sigma} \frac{Lx}{S}\]
-</div>
-</div>
-<div class="paragraph">
-<p>with \(S=Ly*Lz\).</p>
-</div>
-<div class="paragraph">
-<p>We will check if the approximations converge at the appropriate rate:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>k+1 for the \(L_2\) norm for \(V\)</p>
-</li>
-<li>
-<p>k for the \(H_1\) norm for \(V\)</p>
-</li>
-<li>
-<p>k for the \(L_2\) norm for \(\mathbf{E}\) and \(\mathbf{j}\)</p>
-</li>
-<li>
-<p>k-1 for the \(H_1\) norm for \(\mathbf{E}\) and \(\mathbf{j}\)</p>
-</li>
-</ul>
-</div>
+<ol class="references"><li id="ref-yangSteadyCurrents"><p>Yang SD. Lesson 10. Steady Electric Currents. National Tsing Hua University. <a href="https://www.ee.nthu.edu.tw/sdyang/Courses/EM/Lesson10_Slides.pdf">Source</a> <a data-pagefind-ignore href="#cite-yangSteadyCurrents-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">

@@ -7,7 +7,7 @@
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/fpp-studies.html">
     <link rel="prev" href="examples.html">
     <link rel="next" href="advection-examples.html">
-    <meta name="description" content="Choose a CFD, CFPDE or Heat study, inspect the exact inputs and run it locally or with Slurm.">
+    <meta name="description" content="Choose a Toolbox study, inspect the exact inputs and run it locally or with Slurm.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../_/css/site.css">
 
@@ -1218,10 +1218,43 @@ The launcher checks the inputs before submission. Use a directory visible from t
 </div>
 </div>
 <div class="sect1">
-<h2 id="_heat_transfer"><a class="anchor" href="#_heat_transfer"></a>2. Heat transfer</h2>
+<h2 id="electric-studies"><a class="anchor" href="#electric-studies"></a>2. Electric</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The <a href="heat/motor/index.html" class="xref page">motor cooling study</a> uses a 3D mesh with 3.64 million tetrahedra.
+<p>Compare P1 and P2 on the same three grids of the <a href="electric/convergence-square/index.html" class="xref page">unit square</a>.
+The final number counts intervals on each edge.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run electric square-p1-8
+fpp run electric square-p1-16
+fpp run electric square-p1-32
+fpp run electric square-p2-8
+fpp run electric square-p2-16
+fpp run electric square-p2-32</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <a href="electric/busbar/index.html" class="xref page">busbars</a> have different electrode locations.
+For the <a href="electric/quarterturn/index.html" class="xref page">quarter turn</a>, start with the packaged 2D command and halve the target mesh size twice.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run electric busbar-2d
+fpp run electric busbar-3d
+fpp run electric quarter-turn
+fpp run electric quarter-turn-fine
+fpp run electric quarter-turn-finer</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="heat-transfer"><a class="anchor" href="#heat-transfer"></a>3. Heat transfer</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_heat_transfer"></a>
+The <a href="heat/motor/index.html" class="xref page">motor cooling study</a> uses a 3D mesh with 3.64 million tetrahedra.
 The external catalog provides the CFG and JSON. Heat downloads the 190 MiB mesh from Girder and partitions it at startup.</p>
 </div>
 <div class="listingblock">
@@ -1234,13 +1267,28 @@ fpp run heat motor</code></pre>
 <p>The study gives the <a href="heat/motor/index.html#command-line" class="xref page">MPI command</a> and an energy check.
 Start only one instance of <code>fpp</code> per run.</p>
 </div>
+<div class="paragraph">
+<p>The <a href="heat/ISO_10211_2007/index.html" class="xref page">thermal bridge study</a> checks a composite wall, a two-storey corner and a bar through insulation.
+Compare film and gradient rates separately on the same mesh.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run heat bridge-2 --dry-run
+fpp run heat bridge-2
+fpp run heat bridge-2-fine
+fpp run heat bridge-3-coarse
+fpp run heat bridge-3
+fpp run heat bridge-4
+fpp run heat bridge-4-fine</code></pre>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_cfd"><a class="anchor" href="#_cfd"></a>3. CFD</h2>
+<h2 id="_cfd"><a class="anchor" href="#_cfd"></a>4. CFD</h2>
 <div class="sectionbody">
 <div class="sect2">
-<h3 id="_cylinder_and_rigid_bar"><a class="anchor" href="#_cylinder_and_rigid_bar"></a>3.1. Cylinder and rigid bar</h3>
+<h3 id="_cylinder_and_rigid_bar"><a class="anchor" href="#_cylinder_and_rigid_bar"></a>4.1. Cylinder and rigid bar</h3>
 <div class="paragraph">
 <p>Compare <a href="cfd/TurekHron/cfd1.html" class="xref page">CFD1</a> and <a href="cfd/TurekHron/cfd2.html" class="xref page">CFD2</a> on two grids each.
 For <a href="cfd/TurekHron/cfd3.html" class="xref page">CFD3</a>, use the short inlet ramp to check the setup before comparing two time steps over 10 s.</p>
@@ -1258,7 +1306,7 @@ fpp run fluid turek-cfd3-dt005</code></pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_water_in_a_cyclone"><a class="anchor" href="#_water_in_a_cyclone"></a>3.2. Water in a cyclone</h3>
+<h3 id="_water_in_a_cyclone"><a class="anchor" href="#_water_in_a_cyclone"></a>4.2. Water in a cyclone</h3>
 <div class="paragraph">
 <p>Start with <a href="cfd/cyclone/index.html" class="xref page">the cyclone flow explorer</a>.
 Each Reynolds number has a wall-adapted run and a run on the initial mesh with the <code>-base</code> suffix.
@@ -1293,7 +1341,7 @@ fpp run fluid cyclone-4000</code></pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_oscillating_plate"><a class="anchor" href="#_oscillating_plate"></a>3.3. Oscillating plate</h3>
+<h3 id="_oscillating_plate"><a class="anchor" href="#_oscillating_plate"></a>4.3. Oscillating plate</h3>
 <div class="paragraph">
 <p>Compare the five velocity probes in the <a href="cfd/stokes_boundary_layer/index.html" class="xref page">Stokes boundary layer</a>.
 The baseline uses 80 steps per period. Try 40 or 160 steps, then keep 80 steps and double the number of vertical mesh intervals.
@@ -1311,7 +1359,7 @@ fpp run fluid stokes-wall-8</code></pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_lid_driven_cavity"><a class="anchor" href="#_lid_driven_cavity"></a>3.4. Lid-driven cavity</h3>
+<h3 id="_lid_driven_cavity"><a class="anchor" href="#_lid_driven_cavity"></a>4.4. Lid-driven cavity</h3>
 <div class="paragraph">
 <p>Explore the <a href="cfd/lid-driven-cavity/index.html" class="xref page">lid-driven cavity</a> in a square and a cube.
 Compare the steady runs at a Reynolds number of 1,000 first.
@@ -1353,7 +1401,7 @@ fpp run fluid cavity-start-3d-fine</code></pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_backward_facing_step"><a class="anchor" href="#_backward_facing_step"></a>3.5. Backward-facing step</h3>
+<h3 id="_backward_facing_step"><a class="anchor" href="#_backward_facing_step"></a>4.5. Backward-facing step</h3>
 <div class="paragraph">
 <p>Start with the <a href="cfd/laminar_isothermal_backward_facing_step/index.html" class="xref page">velocity profiles</a> at a Reynolds number of 389 on two structured meshes.
 The two adapted variants keep the same physics and refine the wall and step at import.
@@ -1398,7 +1446,7 @@ fpp run fluid step-elman-3d-b</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_coefficient_form_pdes"><a class="anchor" href="#_coefficient_form_pdes"></a>4. Coefficient form PDEs</h2>
+<h2 id="_coefficient_form_pdes"><a class="anchor" href="#_coefficient_form_pdes"></a>5. Coefficient form PDEs</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Compare <a href="cfpdes/prey-predator/index.html" class="xref page">prey and predator densities</a> at the 51 integer times from 0 to 50.
@@ -1481,7 +1529,7 @@ fpp run cfpdes bridge-iso</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_keep_an_offline_copy"><a class="anchor" href="#_keep_an_offline_copy"></a>5. Keep an offline copy</h2>
+<h2 id="_keep_an_offline_copy"><a class="anchor" href="#_keep_an_offline_copy"></a>6. Keep an offline copy</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>The <a href="_attachments/fpp/v0.112.0/catalog.json" class="xref attachment">Toolbox catalog</a> records each case, its default directory and the SHA-256 digest of every input.

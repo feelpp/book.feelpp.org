@@ -7,7 +7,7 @@
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/electric/convergence-square/index.html">
     <link rel="prev" href="../electromagnets/index.html">
     <link rel="next" href="../theory.html">
-    <meta name="description" content="Test specification for a harmonic potential. The packaged inputs are missing.">
+    <meta name="description" content="Compare the voltage and field errors of linear and quadratic elements on three triangular meshes.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -1180,44 +1180,378 @@ MathJax.Hub.Config({
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="../index.html" class="xref page">Electric gallery</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
+<p><a href="../index.html" class="xref page">Electric gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../electric.html" class="xref page">Command</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
 </div>
-<div id="command-line" class="admonitionblock warning">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-warning" title="Warning"></i>
-</td>
-<td class="content">
-The <a href="https://github.com/feelpp/feelpp/tree/v0.112.0/toolboxes/electric/cases">packaged Electric cases</a> do not include a CFG or mesh for this test.
-For an executable comparison with an exact solution, use the <a href="../quarterturn/index.html" class="xref page">quarter-turn conductor</a>.
-</td>
-</tr>
-</table>
+<div class="paragraph">
+<p><strong>How much does halving the mesh size reduce the error?</strong>
+The measured voltage error falls by a factor of about four with linear elements and eight with quadratic elements.
+On a square, each element has straight sides and the mesh covers the exact domain.
+The potential varies smoothly, yet neither linear nor quadratic elements can represent it exactly.
+This makes it possible to measure the discretization error separately from the boundary approximation in the <a href="../quarterturn/index.html" class="xref page">quarter turn</a>.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/theory-square.svg"><img src="../_images/theory-square.svg" alt="Exact potential contours bend across the unit square. Field arrows point to the left and upwards. The potential ranges from 0.54 V to 2.72 V."></a>
+</div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_model_setup"><a class="anchor" href="#_model_setup"></a>1. Model setup</h2>
+<h2 id="_exact_solution"><a class="anchor" href="#_exact_solution"></a>1. Exact solution</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Consider steady conduction on a square with uniform conductivity \(\sigma=1\).
-Prescribe the exact potential on all four sides.</p>
+<p>Use a square with side length \(L=1\) m. Write \(x,y\) for the coordinates divided by \(L\).
+The material has uniform conductivity \(\sigma=1\) S/m.
+Prescribe the following voltage on all four sides, with \(V_*=1\) V.</p>
 </div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_exact_solution"><a class="anchor" href="#_exact_solution"></a>2. Exact solution</h2>
-<div class="sectionbody">
 <div class="stemblock">
 <div class="content">
-\[V(x,y) = e^x \cos(y)\]
+\[V=V_*e^x\cos y .\]
 </div>
 </div>
 <div class="paragraph">
-<p>The two second derivatives cancel, so the potential solves Laplace&#8217;s equation.
-To test convergence, compare the numerical potential with this expression in the \(L^2\) and \(H^1\) norms on successively finer meshes.</p>
+<p>The two second derivatives cancel, so the exact voltage satisfies Laplace&#8217;s equation throughout the square.
+In physical coordinates the field is</p>
 </div>
+<div class="stemblock">
+<div class="content">
+\[\mathbf E=\frac{V_*}{L}e^x
+\begin{pmatrix}-\cos y\\ \sin y\end{pmatrix}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>The current density \(\mathbf J=\sigma\mathbf E\) has zero divergence.
+The Joule heating density depends only on \(x\).
+Its integral over the square gives an independent power check per metre of depth.</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+ P'&amp;=\sigma V_*^2\frac{e^2-1}{2}\\
+   &amp;\simeq 3.19453\ \mathrm{W/m}.
+\end{aligned}\]
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_set_the_boundary_data_and_space"><a class="anchor" href="#_set_the_boundary_data_and_space"></a>2. Set the boundary data and space</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_model_setup"></a>The <a href="../../fpp-studies.html#electric-studies" class="xref page">external catalog</a> supplies new study inputs for the existing <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/main_electric.cpp">Electric driver</a>.
+The following files describe the first P1 run.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Input</th>
+<th class="tableblock halign-left valign-top">Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/electric/square-p1-8/square.geo" class="xref attachment">Geometry</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The physical surface <code>omega</code> fills the square. The physical line <code>boundary</code> groups all four edges.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/electric/square-p1-8/square.json" class="xref attachment">Model</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Materials.omega.sigma</code> fixes conductivity. <code>BoundaryConditions.electric.electric_potential.boundary.expr</code> sets <code>exp(x)*cos(y):x:y</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/electric/square-p1-8/square.cfg" class="xref attachment">Solver</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>case.dimension=2</code> and <code>case.discretization=P1</code> select continuous linear elements. The P2 inputs change the polynomial degree on the same grids.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Prescribe the trace at boundary degrees of freedom. No current boundary condition or volume source is needed.
+The <a href="../theory.html" class="xref page">weak form</a> uses test functions vanishing on all four edges.
+The CFG requests GMRES with GAMG preconditioning and a relative tolerance of \(10^{-12}\).</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="command-line"><a class="anchor" href="#command-line"></a>3. Run the refinement study</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Use one fresh working directory. Each command selects a separate output directory.
+Append <code>--dry-run</code> to preview the solver and paths.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run electric square-p1-8
+fpp run electric square-p1-16
+fpp run electric square-p1-32
+fpp run electric square-p2-8
+fpp run electric square-p2-16
+fpp run electric square-p2-32</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The final number \(N\) counts intervals along each edge.
+The transfinite grid splits each square into two triangles. Its maximum element diameter is \(h=\sqrt{2}L/N\), while the edge spacing in the JSON file is \(L/N\).</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 14.2857%;">
+<col style="width: 28.5714%;">
+<col style="width: 28.5714%;">
+<col style="width: 28.5715%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">\(N\)</th>
+<th class="tableblock halign-left valign-top">Triangles</th>
+<th class="tableblock halign-left valign-top">P1 degrees of freedom</th>
+<th class="tableblock halign-left valign-top">P2 degrees of freedom</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">128</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">81</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">289</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">16</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">512</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">289</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,089</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">32</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2,048</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,089</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,225</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>These counts include the prescribed boundary degrees of freedom.
+The P2 space adds one degree of freedom on every edge.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="results"><a class="anchor" href="#results"></a>4. Inspect the six exported fields</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="../_attachments/convergence-square/fields.json" class="xref attachment study-view">Select a mesh and polynomial degree</a></p>
+</div>
+<div class="paragraph">
+<p>These six stationary runs used Feel++ 0.112.0 and Gmsh 4.12.1 on a single MPI rank.
+The horizontal axis follows the line at \(y=0.5\) from left to right. Select <strong>Export − exact</strong> to see the interpolation error between mesh vertices.
+At a mesh edge the probe uses the first adjacent triangle for the piecewise constant field.
+Use <strong>Linear</strong> for potential and <strong>Log</strong> for the strictly positive field magnitude to compare equal ratios.</p>
+</div>
+<div class="paragraph">
+<p>For the first run, start under <code>feelppdb/toolboxes/electric/square-p1-8/np_1/</code>.
+Open <code>electric.exports/Export.case</code> in ParaView.
+Colour by potential, add contours at 1, 1.5 and 2 V, then inspect the element field and Joule losses.
+Along the line from \((0,0.5)\) to \((1,0.5)\), the exact field magnitude increases by a factor of \(e\).</p>
+</div>
+<div class="sect2">
+<h3 id="_why_the_p2_export_gives_a_different_power"><a class="anchor" href="#_why_the_p2_export_gives_a_different_power"></a>4.1. Why the P2 export gives a different power</h3>
+<div class="paragraph">
+<p>At \(N=8\) the P2 solver gives <strong>3.19453 W/m</strong> from the squared gradient norm.
+Integrating the squared cell field from the same EnSight export gives <strong>3.18899 W/m</strong>.
+The viewer interpolates the voltage linearly between 81 vertices and stores one field vector per triangle.
+The quadratic solver uses 289 voltage degrees of freedom and a varying gradient on each triangle.</p>
+</div>
+<div class="paragraph">
+<p>For convergence use the row in <code>electric.measures/values.csv</code>.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelmeasuresnormevaluation.hpp#L30-L43">solver</a> evaluates the errors on the finite element function before the visualization export.
+The exported linear geometry alone cannot recover the P2 edge values.</p>
+</div>
+<div class="paragraph">
+<p>The <code>PostProcess.electric.Measures.Norm.voltage</code> block names <code>electric-potential</code> and sets <code>quad</code> and <code>quad1</code> to 8.
+Its <code>grad_solution</code> is the potential gradient, which has the opposite sign to the electric field.
+With the prefix <code>Norm_voltage_</code>, read the following suffixes.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Suffix</th>
+<th class="tableblock halign-left valign-top">Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>L2-error</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Voltage error integrated in the L² norm, in V·m</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SemiH1-error</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L² error in the field, in V</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>H1-error</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Full H¹ error. Its square is the sum of the squares of the two error values above in the model coordinates.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SemiH1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L² norm of the computed voltage gradient. Square this value and multiply by the conductivity to recover power per unit depth.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>For the H¹ sum the numbers coincide with the dimensionless errors obtained by normalizing lengths by 1 m and potential by 1 V.
+Changing units without changing these scales would alter the relative weight of the two terms.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_compare_the_measured_orders"><a class="anchor" href="#_compare_the_measured_orders"></a>5. Compare the measured orders</h2>
+<div class="sectionbody">
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/theory-convergence.svg"><img src="../_images/theory-convergence.svg" alt="Solver L² voltage error against subdivisions per side. The P2 curve falls faster than the P1 curve."></a>
+</div>
+</div>
+<div class="paragraph">
+<p>All three columns of errors below come from the native solver.
+The <a href="../_attachments/convergence-square/verification.csv" class="xref attachment">verification table (CSV)</a> also distinguishes power from the solver (<code>native_W_m</code>) and from the exported field (<code>exported_W_m</code>).
+The profiles sample the exported fields at 101 points. Each ZIP contains the selected inputs, mesh, EnSight files, solver norms and analysis script.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 11.1111%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2223%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Space, N</th>
+<th class="tableblock halign-left valign-top">Voltage L²</th>
+<th class="tableblock halign-left valign-top">Field L²</th>
+<th class="tableblock halign-left valign-top">Full H¹</th>
+<th class="tableblock halign-left valign-top">Data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P1, 8</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.0503 × 10⁻³</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.0280 × 10⁻¹</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.0282 × 10⁻¹</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/convergence-square/electric-square-p1-8.csv" class="xref attachment">CSV</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19712db54981c18bc0c0/download">ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19712db54981c18bc0c3/download">Recipe (JSON)</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P1, 16</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5.1400 × 10⁻⁴</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5.1436 × 10⁻²</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5.1438 × 10⁻²</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/convergence-square/electric-square-p1-16.csv" class="xref attachment">CSV</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19702db54981c18bc0a2/download">ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19702db54981c18bc0a5/download">Recipe (JSON)</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P1, 32</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.2859 × 10⁻⁴</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.5722 × 10⁻²</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.5723 × 10⁻²</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/convergence-square/electric-square-p1-32.csv" class="xref attachment">CSV</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19712db54981c18bc0b1/download">ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19712db54981c18bc0b4/download">Recipe (JSON)</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P2, 8</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.0473 × 10⁻⁵</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.3253 × 10⁻³</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.3257 × 10⁻³</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/convergence-square/electric-square-p2-8.csv" class="xref attachment">CSV</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19732db54981c18bc0ed/download">ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19732db54981c18bc0f0/download">Recipe (JSON)</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P2, 16</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5.0579 × 10⁻⁶</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5.8169 × 10⁻⁴</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5.8171 × 10⁻⁴</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/convergence-square/electric-square-p2-16.csv" class="xref attachment">CSV</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19722db54981c18bc0cf/download">ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19722db54981c18bc0d2/download">Recipe (JSON)</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P2, 32</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6.3219 × 10⁻⁷</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.4544 × 10⁻⁴</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.4545 × 10⁻⁴</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/convergence-square/electric-square-p2-32.csv" class="xref attachment">CSV</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19722db54981c18bc0de/download">ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19722db54981c18bc0e1/download">Recipe (JSON)</a></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>For either error \(E\) on consecutive meshes use</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[r=\frac{\log(E_{\rm coarse}/E_{\rm fine})}
+{\log(h_{\rm coarse}/h_{\rm fine})}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Compute the slope separately on each pair of meshes, following Dokken, Langtangen and Logg <a class="citation" id="cite-dokkenConvergence-1" href="#ref-dokkenConvergence">[1]</a>.
+For smooth solutions on regular triangulations the expected orders are \(p+1\) in voltage and \(p\) in the gradient and full H¹ norm.
+The measured rates below use the unrounded solver columns.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Space, N</th>
+<th class="tableblock halign-left valign-top">Voltage</th>
+<th class="tableblock halign-left valign-top">Field</th>
+<th class="tableblock halign-left valign-top">Full H¹</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P1, 8 → 16</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.9960</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.9990</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.9992</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P1, 16 → 32</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.9990</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.9997</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.9998</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P2, 8 → 16</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3.0004</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.9991</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.9993</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P2, 16 → 32</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3.0001</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.9998</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.9998</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A single error on one mesh cannot show the slope.
+Check the diameter, polynomial order, trace and quadrature before interpreting a discrepancy.
+For a solution that both spaces can represent exactly, use the <a href="../busbar/index.html" class="xref page">busbar</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>6. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-dokkenConvergence"><p>Dokken JS, Langtangen HP, Logg A. The FEniCSx tutorial. Error control: Computing convergence rates. <a href="https://jsdokken.com/dolfinx-tutorial/chapter4/convergence.html">Source</a> <a data-pagefind-ignore href="#cite-dokkenConvergence-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">

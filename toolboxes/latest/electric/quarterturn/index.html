@@ -1205,9 +1205,11 @@ The <a href="../theory.html" class="xref page">steady conduction equations</a> a
 </div>
 <div class="stemblock">
 <div class="content">
-\[\nabla\cdot\mathbf J=0,\qquad
-\mathbf J=\sigma\mathbf E,\qquad
-\mathbf E=-\nabla V.\]
+\[\begin{aligned}
+ \nabla\cdot\mathbf J&amp;=0,\\
+ \mathbf J&amp;=\sigma\mathbf E,\\
+ \mathbf E&amp;=-\nabla V.
+\end{aligned}\]
 </div>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -1248,9 +1250,11 @@ With \(C=0.25/(\pi/2)\) and \(r^2=x^2+y^2\), the analytical solution is</p>
 </div>
 <div class="stemblock">
 <div class="content">
-\[V=C\,\operatorname{atan2}(x,y),\qquad
-\mathbf E=\frac{C}{r^2}(-y,x),\qquad
-\lVert\mathbf E\rVert=\frac{C}{r}.\]
+\[\begin{aligned}
+ V&amp;=C\,\operatorname{atan2}(x,y),\\
+ \mathbf E&amp;=\frac{C}{r^2}(-y,x),\\
+ \lVert\mathbf E\rVert&amp;=\frac{C}{r}.
+\end{aligned}\]
 </div>
 </div>
 <div class="paragraph">
@@ -1290,7 +1294,10 @@ The reference run used one MPI rank and produced a single steady solution.
 The export contains the potential at nodes, the electric field vector on elements and the partition identifier <code>pid</code>.</p>
 </div>
 <div class="paragraph">
-<p><a href="../_attachments/quarterturn/electric-quarter-turn.json" class="xref attachment study-view">Quarter-turn conductor data index (JSON)</a></p>
+<p><a href="../_attachments/quarterturn/electric-quarter-turn.json" class="xref attachment study-view">Compare three meshes and their profiles</a></p>
+</div>
+<div class="paragraph">
+<p>Start with <strong>Quarter-turn conductor</strong> for the 0.1 m mesh. Use the other two runs for the <a href="#refine-bend">refinement study</a>.</p>
 </div>
 <div class="paragraph">
 <p><a href="../_attachments/quarterturn/electric-quarter-turn.csv" class="xref attachment">Profiles (CSV)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba17/download">Download the surface (VTK.js)</a></p>
@@ -1358,7 +1365,7 @@ Both <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/feel/feelmod
 <p>For the independent calculation, reconstruct the affine potential and its gradient on each triangle from the nodal values.
 Integrate the squared errors with a seven-point rule of degree five and take the square roots.
 The relative gaps are below \(10^{-6}\) for both norms using the single-precision scene.
-A convergence rate would require a series of meshes.</p>
+The mesh comparison below uses the native solver errors at all three levels.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1370,8 +1377,10 @@ For the exact curved domain, use \(dA=r\,dr\,d\theta\).</p>
 </div>
 <div class="stemblock">
 <div class="content">
-\[P'_h=\sigma\sum_K A_K\lVert\mathbf E_K\rVert^2,\qquad
-P'=\sigma C^2\frac{\pi}{2}\ln(2).\]
+\[\begin{aligned}
+ P'_h&amp;=\sigma\sum_K A_K\lVert\mathbf E_K\rVert^2,\\
+ P'&amp;=\sigma C^2\frac{\pi}{2}\ln(2).
+\end{aligned}\]
 </div>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -1407,14 +1416,158 @@ A total power in watts would require the conductor depth.</p>
 <p>Take the normal pointing out of the conductor. Integrate \(-\sigma\nabla V_h\cdot\mathbf n\) over the boundary edges of the adjacent triangles.
 The current per metre is <strong>+5.27694 MA/m</strong> through the grounded vertical edge and <strong>−5.28006 MA/m</strong> through the horizontal edge.
 The residual is about −3.12 kA/m, or 0.059% of the incoming magnitude.
-The exact magnitudes are equal to \(\sigma C\ln 2=5.29525\) MA/m. Raw P1 gradients need not balance exactly.
-One mesh cannot establish an order of convergence.</p>
+The exact magnitudes are equal to \(\sigma C\ln 2=5.29525\) MA/m. Raw P1 gradients need not balance exactly.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="command-line-3d"><a class="anchor" href="#command-line-3d"></a>4. Three-dimensional variant</h2>
+<h2 id="refine-bend"><a class="anchor" href="#refine-bend"></a>4. Separate the boundary and field errors</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="../../fpp-studies.html#electric-studies" class="xref page">additional inputs</a> halve the target mesh size from 0.1 m to 0.05 and 0.025 m.
+Keep the packaged 2D result as the reference run. Both refinements use the same material, voltages and P1 approximation.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run electric quarter-turn-fine
+fpp run electric quarter-turn-finer</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Start with the arc geometry. For each boundary chord of length \(a\) on a circle of radius \(r\), the largest radial gap is</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\delta=r-\sqrt{r^2-(a/2)^2}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Measure this gap separately on <code>Rint</code> and <code>Rext</code>.
+The chord approximation adds area inside the inner arc and removes it at the outer arc.
+Recording only the total area can hide this cancellation.
+Compare the mesh area with \(3\pi/4\) m².</p>
+</div>
+<div class="paragraph">
+<p>On the 596-triangle mesh, 16 inner chords add 0.00126104 m² and 32 outer chords remove 0.00126150 m².
+The maximum radial gaps are 1.205 mm and 0.602 mm respectively.
+The area differences almost cancel, but the power density is four times larger near the inner arc.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 60%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Field and integration domain</th>
+<th class="tableblock halign-left valign-top">Power per metre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Exact field, circular arcs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,323,813.60 W/m</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Exact field, polygonal mesh</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,324,964.79 W/m</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Computed cell field, polygonal mesh</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,326,109.30 W/m</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The <a href="../_attachments/quarterturn/power.csv" class="xref attachment">geometry and power table (CSV)</a> uses the degree-five rule on each triangle for the middle row.
+Changing the integration domain adds about 1,151 W/m. Replacing the exact field by the computed field on this mesh adds a further 1,145 W/m.
+The latter difference includes the change in boundary normals.</p>
+</div>
+<div class="sect2">
+<h3 id="_compare_the_refinements"><a class="anchor" href="#_compare_the_refinements"></a>4.1. Compare the refinements</h3>
+<div class="paragraph">
+<p>Replaying the packaged case on one rank with Feel++ 0.112.0 and Gmsh 4.12.1 reproduced the input files, exported arrays and error table byte for byte.
+The two smaller target sizes use the same solver and post-processing settings.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Target size</th>
+<th class="tableblock halign-left valign-top">Triangles</th>
+<th class="tableblock halign-left valign-top">Solver L²</th>
+<th class="tableblock halign-left valign-top">Solver H¹</th>
+<th class="tableblock halign-left valign-top">Power from cells (W/m)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.1 m</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">596</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5.5514 × 10⁻⁵</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.8853 × 10⁻³</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,326,109.30</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.05 m</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2,257</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.3912 × 10⁻⁵</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.4626 × 10⁻³</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,324,389.22</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.025 m</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8,845</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3.5211 × 10⁻⁶</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.2441 × 10⁻³</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,323,962.09</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The L² error falls by about four at each step and the full H¹ error by about two.
+At 0.025 m the power excess has fallen to 148.49 W/m. Integrating the exact field over the polygon accounts for 74.21 W/m, leaving 74.28 W/m from the change in field.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/theory-imbalance.svg"><img src="../_images/theory-imbalance.svg" alt="Net current is negative, positive and negative again as the mesh is refined."></a>
+</div>
+</div>
+<div class="paragraph">
+<p>The signed current defect changes from −3.12 to +1.29 and then −2.49 kA/m.
+Its magnitude increases at the last step even though both error norms decrease.
+The terminal gradients are local traces of the P1 solution. The global norm and power checks alone cannot certify terminal current balance.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="../_attachments/quarterturn/verification.csv" class="xref attachment">Three meshes, arc gaps, errors, currents and power (CSV)</a></p>
+</li>
+<li>
+<p>0.05 m · <a href="../_attachments/quarterturn/electric-quarter-turn-fine.csv" class="xref attachment">Profiles (CSV)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19742db54981c18bc10b/download">Inputs, fields and analysis (ZIP)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19742db54981c18bc10e/download">Recipe (JSON)</a></p>
+</li>
+<li>
+<p>0.025 m · <a href="../_attachments/quarterturn/electric-quarter-turn-finer.csv" class="xref attachment">Profiles (CSV)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19732db54981c18bc0fc/download">Inputs, fields and analysis (ZIP)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a19732db54981c18bc0ff/download">Recipe (JSON)</a></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The exact field is tangent to the circular arcs, but it has a nonzero normal component along parts of the straight chords.
+The observed errors therefore involve both the domain approximation and the potential space.
+The <a href="../convergence-square/index.html" class="xref page">square test</a> keeps its exact geometry on every mesh.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="command-line-3d"><a class="anchor" href="#command-line-3d"></a>5. Three-dimensional variant</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/quarter-turn/3d.geo">extrusion</a> extends 5 m along the \(z\) axis.
@@ -1426,7 +1579,7 @@ All measurements above refer to the 2D run.</p>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_references"><a class="anchor" href="#_references"></a>5. References</h2>
+<h2 id="_references"><a class="anchor" href="#_references"></a>6. References</h2>
 <div class="sectionbody">
 <ol class="references"><li id="ref-yangSteadyCurrents"><p>Yang SD. Lesson 10. Steady Electric Currents. National Tsing Hua University. <a href="https://www.ee.nthu.edu.tw/sdyang/Courses/EM/Lesson10_Slides.pdf">Source</a> <a data-pagefind-ignore href="#cite-yangSteadyCurrents-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li></ol>
 </div>
