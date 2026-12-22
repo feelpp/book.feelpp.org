@@ -21,6 +21,7 @@ import check_scenes as check
 SITE = Path("build/site")
 START = SITE / "user/latest/install/start.html"
 CATALOG = check.ROOT.parent / "containers/release.json"
+MANUAL_STUDIES = {"electric-quarter-turn": "quarterturn", "heat-thermo2d": "thermo2d"}
 
 
 class SceneLinks(HTMLParser):
@@ -103,6 +104,21 @@ class Scenes(unittest.TestCase):
         ):
             check.fetch(self.results["solid-cantilever"], "scene")
 
+    def check_study_index(self, index: Path) -> dict:
+        """Check the indexed scene, archive and local measurements against their digests."""
+        record = json.loads(index.read_bytes())[index.stem]
+        self.assertEqual(record["scene"]["format"], "surface-1")
+        if "samples" in record:
+            table = record["samples"]
+            data = (index.parent / table["href"]).read_bytes()
+            self.assertEqual(hashlib.sha256(data).hexdigest(), table["sha256"])
+        if index.stem in self.results:
+            registered = self.results[index.stem]
+            for asset in ("scene", "archive"):
+                self.assertEqual(record[asset]["file_id"], registered[asset + "_id"])
+                self.assertEqual(record[asset]["sha256"], registered[asset + "_sha256"])
+        return record
+
     @unittest.skipUnless(START.is_file(), "Build the Antora site first")
     def test_published_examples(self) -> None:
         """Keep the rendered command and downloads together in the correct case."""
@@ -115,13 +131,22 @@ class Scenes(unittest.TestCase):
         for key, record in self.results.items():
             with self.subTest(key=key):
                 module = record["folder"].split("/")[0]
-                page = (SITE / "toolboxes/latest" / module / "manual.html").read_text()
-                section = page.split(f'id="{key}"', 1)
+                manual = SITE / "toolboxes/latest" / module / "manual.html"
+                section = manual.read_text().split(f'id="{key}"', 1)
                 self.assertEqual(len(section), 2)
                 body = section[1].split("<h3", 1)[0].split("<h2", 1)[0]
                 self.assertIn("fpp run " + key.replace("-", " ", 1) + "</code>", body)
                 links = SceneLinks(body)
-                self.assertEqual(links.scenes, [check.download_url(record, "scene")])
+                if key in MANUAL_STUDIES:
+                    folder = f"_attachments/{MANUAL_STUDIES[key]}"
+                    self.assertEqual(links.scenes, [])
+                    self.assertEqual(links.studies, [f"{folder}/{key}.json"])
+                    study = self.check_study_index(manual.parent / links.studies[0])
+                    self.assertEqual(study["samples"]["href"], f"{key}.csv")
+                    self.assertIn(f"{folder}/{key}.csv", links.downloads)
+                else:
+                    self.assertEqual(links.studies, [])
+                    self.assertEqual(links.scenes, [check.download_url(record, "scene")])
                 self.assertIn(check.download_url(record, "archive"), links.downloads)
                 self.assertIn(check.download_url(record, "recipe"), links.downloads)
                 if "time" in self.views[key]:
@@ -157,17 +182,8 @@ class Scenes(unittest.TestCase):
                 self.assertCountEqual(links.studies, [f"../_attachments/{slug}/{key}.json" for key in keys])
                 for href in links.studies:
                     index = page.parent / href
-                    record = json.loads(index.read_bytes())[index.stem]
-                    self.assertEqual(record["scene"]["format"], "surface-1")
-                    if "samples" in record:
-                        table = record["samples"]
-                        data = (index.parent / table["href"]).read_bytes()
-                        self.assertEqual(hashlib.sha256(data).hexdigest(), table["sha256"])
+                    self.check_study_index(index)
                     if index.stem in self.results:
-                        registered = self.results[index.stem]
-                        for asset in ("scene", "archive"):
-                            self.assertEqual(record[asset]["file_id"], registered[asset + "_id"])
-                            self.assertEqual(record[asset]["sha256"], registered[asset + "_sha256"])
                         checked.add(index.stem)
         self.assertEqual(checked, {"solid-cantilever", "electric-quarter-turn", "heat-thermo2d",
                                    "thermoelectric-test", "heatfluid-cavity"})
