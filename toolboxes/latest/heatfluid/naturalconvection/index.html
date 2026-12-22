@@ -1221,6 +1221,12 @@ The <a href="../manual.html#heatfluid-cavity" class="xref page">reference job</a
 With <strong>Sym log</strong> and a custom range of −0.5 to 0.5, the central colour still marks zero and the weak variations in the core stand out.
 For speed, keep the full range to compare the two boundary layers.</p>
 </div>
+<div class="paragraph">
+<p>Follow the arrows on the temperature map. Near the left wall the fluid carries heat upwards.
+Switch on <strong>Isolines</strong> at zero to see where the temperature crosses the reference value.
+Move <strong>Seed x</strong> or change <strong>Seeds</strong> to trace a different set of streamlines.
+The <a href="../_attachments/naturalconvection/heatfluid-cavity-coupling.json" class="xref attachment">velocity components and heat transfer (JSON)</a> come from the same steady export.</p>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -1329,8 +1335,11 @@ In table.vertical_centerline.0.csv, \(u_x\) reaches −0.130648 near the bottom 
 These samples show clockwise circulation. Their spacing can miss the extrema evaluated on the marked lines.</p>
 </div>
 <div class="paragraph">
-<p>The profile selector uses the physical coordinate along each cut. The scene shows the speed, while the profiles give the signed velocity components.
-The two samples of temperature at the centre of the square should be compared at the same position.</p>
+<p>Choose the horizontal velocity profile. Moving the cursor changes \(y\) at \(x=0.5\).
+Switch to the vertical velocity to sweep \(x\) at \(y=0.5\).
+The marker follows the chosen cut. Tap the field for a free reading, then move the cursor to return to the profile.
+The chart uses the recorded solver samples. The probe and streamlines interpolate the exported vertex velocities linearly.
+They omit the edge values of the quadratic velocity space. Use the solver measurements for the reference comparison.</p>
 </div>
 <div class="imageblock">
 <div class="content">
@@ -1366,6 +1375,11 @@ For centreline speeds, multiply the marked-line extrema by \(\sqrt{Ra\,Pr}=266.4
 <td class="tableblock halign-left valign-top"><p class="tableblock">Hot-wall mean</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">4.51574</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">4.509</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mean across the cavity from vertex fields</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.51229</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.519</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Hot-wall minimum</p></td>
@@ -1410,6 +1424,21 @@ Multiply by edge length and sum.</p>
 The hot integral differs from the stored measure by \(2.26\times10^{-8}\).
 The two-wall imbalance relative to the hot integral is <strong>0.04886%</strong>.
 This is a diagnostic of the exported gradients on one mesh. A refinement study would show how the imbalance changes.</p>
+</div>
+<div class="paragraph">
+<p>The probe also reports the mean flux across the unit square in the same units as the wall integral.
+For the free-fall velocity scale it is</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\overline{Nu}=\int_\Omega
+\left(\sqrt{Ra\,Pr}\,u_x T-\partial_x T\right)\,dA.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Integrate the product of the two linear vertex interpolants exactly on each triangle.
+The result, <strong>4.51229</strong>, differs from the hot-wall value by about 0.076%.
+The first calculation uses the whole domain and the reconstructed velocity. The second uses only the temperature gradient at the wall.</p>
 </div>
 <div class="paragraph">
 <p>Download the <a href="../_attachments/naturalconvection/walls.csv" class="xref attachment">edge gradients (CSV)</a>.
