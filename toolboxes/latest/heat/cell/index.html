@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Diffusion and Uptake into a Spherical Cell :: Feel++ Docs</title>
+    <title>Diffusion and uptake at a spherical membrane :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/heat/cell/index.html">
     <link rel="prev" href="../3Dbuilding/index.html">
     <link rel="next" href="../stent/index.html">
-    <meta name="description" content="Model diffusion and uptake inside a spherical cell.">
+    <meta name="description" content="Compare a 3D diffusion calculation with a radial series at the membrane, at a nearby probe and over the full shell.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -18,7 +18,6 @@
 <link rel="icon" href="../../../../_/img/favicon.ico" type="image/x-icon">
 <script>!function(l,p){if(l.protocol!==p&&l.host=="docs.antora.org"){l.protocol=p}else if(/\.gitlab\.io$/.test(l.host)){l.replace(p+"//docs.antora.org"+l.pathname.substr(l.pathname.indexOf("/",1))+l.search+l.hash)}}(location,"https:")</script>
 
-    <script type="text/javascript" src="../../../../_/js/vendor/visu-vtk.js"></script>
 
 
 <script type="text/x-mathjax-config">
@@ -90,13 +89,7 @@ MathJax.Hub.Config({
   }
 });
 </script>
-<!--<script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.3/MathJax.js?config=TeX-MML-AM_CHTML"></script>-->
-<!-- <script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-MML-AM_CHTML' async></script> -->
-<script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-AMS_CHTML'></script>
-<!--<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.6.0/MathJax.js?config=TeX-MML-AM_HTMLorMML"></script>-->
-
-<!--<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.9.0/katex.min.css" integrity="sha384-TEMocfGvRuD1rIAacqrknm5BQZ7W7uWitoih+jMNFXQIbNl16bO8OZmylH/Vi/Ei" crossorigin="anonymous">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.9.0/katex.min.js" integrity="sha384-jmxIlussZWB7qCuB+PgKG1uLjjxbVVIayPJwi6cG6Zb4YKq0JIw+OMnkkEC7kYCq" crossorigin="anonymous"></script>-->
+<script src="../../../../_/mathjax/MathJax.js?config=TeX-AMS_CHTML"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=UA-65761593-1"></script>
 <script>function gtag(){dataLayer.push(arguments)};window.dataLayer=window.dataLayer||[];gtag('js',new Date());gtag('config','UA-65761593-1')</script>
 <script>var uiRootPath = '../../../../_'</script>
@@ -585,7 +578,7 @@ MathJax.Hub.Config({
     <span class="nav-text">Diffusion</span>
 <ul class="nav-list">
   <li class="nav-item is-current-page" data-depth="3">
-    <a class="nav-link" href="index.html">Uptake in a cell</a>
+    <a class="nav-link" href="index.html">Uptake at a spherical membrane</a>
   </li>
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../stent/index.html">Drug delivery from a stent</a>
@@ -1144,7 +1137,7 @@ MathJax.Hub.Config({
     <li><a href="../../index.html">Toolboxes Manual</a></li>
     <li><a href="../index.html">Heat Transfer</a></li>
     <li>Diffusion</li>
-    <li><a href="index.html">Uptake in a cell</a></li>
+    <li><a href="index.html">Uptake at a spherical membrane</a></li>
   </ul>
 </nav>
 
@@ -1177,491 +1170,477 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Diffusion and Uptake into a Spherical Cell</h1>
+<h1 class="page">Diffusion and uptake at a spherical membrane</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="../index.html" class="xref page">Heat Transfer gallery</a></p>
+<p><a href="../index.html" class="xref page">Heat Transfer gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../heat.html" class="xref page">Command</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
 </div>
 <div class="paragraph">
-<p>We took this example from <a href="#dokos">Dokos</a>.</p>
+<p><a id="_description"></a><strong>How far does a change at the membrane travel in one millisecond?</strong>
+From an initial 100 mM, the radial solution falls to 23.346 mM at the membrane but only to 93.319 mM half a micrometre away.
+The fine 3D calculation with 25 µs steps gives 23.355 mM on average at the membrane and 93.240 mM at that probe.
+The total absorbed amount agrees to within 0.000002 pmol, even though the pointwise errors remain visible.</p>
+</div>
+<div class="paragraph">
+<p><a href="../_attachments/cell/history.json" class="xref attachment study-view">Compare concentrations and nodal errors</a></p>
+</div>
+<div class="paragraph">
+<p>The view opens at 1 ms. Choose <strong>Each frame</strong> under the error field&#8217;s <strong>Range</strong> control to reveal small differences at this time.
+Switch back to <strong>Full run</strong> for a fixed scale from −6 to +6 mM and move to the first step to see the larger errors near the absorbing surface.
+Select <strong>Compare with</strong> to inspect two runs at their 21 common times.
+The fine run with the shorter step has 41 states when viewed alone.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The viewer unwraps a section through \(z=0\). Left to right spans the first 1.019 µm outside the membrane. Bottom to top spans angles from −45° to +45°. The axes have different scales.</p>
+</li>
+<li>
+<p>The first field is concentration. The second is the signed difference from the radial reference <strong>at the mesh nodes</strong>. The viewer interpolates those differences over each triangle.</p>
+</li>
+<li>
+<p>The charts report means weighted by the original section areas. For the full 3D field, open <code>heat.exports/Export.case</code> from a run archive in ParaView.</p>
+</li>
+</ul>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_description"><a class="anchor" href="#_description"></a>1. Description</h2>
+<h2 id="_compare_the_measurements"><a class="anchor" href="#_compare_the_measurements"></a>1. Compare the measurements</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>\(\quad\)In this example, we will build a diffusion and uptake into a spherical cell model. We will use Fick&#8217;s laws of diffusion.</p>
+<p><a id="_result"></a>At 1 ms the probe approaches the radial reference as the mesh is refined.
+Halving the time step on the same fine mesh improves the integrated uptake but moves the probe slightly farther from the reference.</p>
 </div>
-<div class="paragraph">
-<p>\(\quad\) Fick’s second law describes the transient changes of concentration with time, and is written mathematically as a PDE in the concentration variable c:</p>
-</div>
-<div class="stemblock">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 22%;">
+<col style="width: 23%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Run</th>
+<th class="tableblock halign-left valign-top">Probe (mM)</th>
+<th class="tableblock halign-left valign-top">Surface mean (mM)</th>
+<th class="tableblock halign-left valign-top">Absorbed (pmol)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Radial series</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">93.3187</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">23.3460</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.552784</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Coarse, 50 µs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">92.8766</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">23.3811</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.552790</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fine, 50 µs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">93.2511</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">23.3543</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.552695</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fine, 25 µs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">93.2399</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">23.3549</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.552786</p></td>
+</tr>
+</tbody>
+</table>
+<div class="imageblock">
 <div class="content">
-\[\begin{equation}
-  \label{eq:1}
-  \frac{\partial c}{\partial t} = \nabla \cdot (D \nabla c)
-\end{equation}\]
+<img src="../_images/cell/uptake.png" alt="Radial concentration and probe errors with the total uptake rate over one millisecond">
 </div>
+<div class="title">Figure 1. The line along the positive x-axis at 1 ms, the probe error over time and the full uptake rate. Symbols mark saved values. The dark line gives the radial reference.</div>
 </div>
 <div class="paragraph">
-<p>with \(D\)  the diffusion coefficient of the substance in a given medium in SI units of \(m^{2}s^{-1}\). The typical values for \(D\) are \([ 0.6 \times 10^{-9}, 2 \times 10^{-9}\)]  \(m^{2}s^{-1}\) for individual ions and \([ 10^{-11}, 10^{-10}\)]  \(m^{2}s^{-1}\) for biological molecules.</p>
+<p><strong>Why can the probe error be negative when the nearby nodal errors are positive?</strong>
+The probe is between two vertices. On the fine mesh, linearly interpolating the exact nodal values at 1 ms already introduces an error of −0.1611 mM.
+Interpolating the numerical nodal errors adds +0.0823 mM at the shorter step.
+Together they give the observed −0.0788 mM.
+This also explains why the sign of the error at the probe can differ from the colour at that location.</p>
 </div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
 <div class="paragraph">
-<p>We obtain an equation similar to heat transfert. Thus we will use the toolbox <code>heat</code>.</p>
+<p>The P1 solutions overshoot the initial concentration.
+Across all saved 3D fields the maxima are 100.825, 100.174 and 100.185 mM in table order.
+These values are numerical overshoots. The section samples only part of the domain.
+Neither the section nor the small mass defect guarantees pointwise accuracy.</p>
 </div>
-<div class="paragraph">
-<p>For the  Boundary Conditions, we have the typical value for cell surface: \(-0,0005c \ mol\ s^{-1}m^{-2}\) where \(c\) is the nutriment concentration in \(mM\)</p>
+</td>
+</tr>
+</table>
 </div>
-<div class="paragraph">
-<p>\(\quad\) We consider a spherical cell of radius \(50 \mu m\) taking a nutrient from the interstitial space and metabolising it. The initial concentration in the interstitial space is \(100 mM\), we try to find the concentration of nutrient \(0.5 \mu m\) from the cell surface as a function of the time.</p>
 </div>
-<div class="sect2">
-<h3 id="_running_the_model"><a class="anchor" href="#_running_the_model"></a>1.1. Running the model</h3>
+</div>
+<div class="sect1">
+<h2 id="_run_the_three_variants"><a class="anchor" href="#_run_the_three_variants"></a>2. Run the three variants</h2>
+<div class="sectionbody">
 <div class="paragraph">
-<p>The command line to run this case is</p>
+<p><a id="_running_the_model"></a>Use <a href="https://docs.feelpp.org/user/latest/install/start.html">fpp</a> with the <a href="../../fpp-studies.html#heat-transfer" class="xref page">external catalog</a> in a fresh directory.
+These mesh and solver inputs target Feel++ 0.112.0.
+The selected runs use one CPU each.</p>
 </div>
 <div id="command-line" class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 16 feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/cell}"</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp --release 0.112.0 run heat cell-coarse --dry-run
+fpp --release 0.112.0 run heat cell-coarse
+fpp --release 0.112.0 run heat cell-fine
+fpp --release 0.112.0 run heat cell-fine-half-step</code></pre>
 </div>
 </div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heat/examples/cell}"</pre>
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_geometry"><a class="anchor" href="#_geometry"></a>1.2. Geometry</h3>
 <div class="paragraph">
-<p>We have the  interstitial space and the cell-membrane as shown below</p>
+<p><a id="_data_files"></a>Each selector supplies a complete configuration.
+Compare the mesh counts in the GEO files and the step sizes in the CFG files.
+The three JSON files are identical.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 100%;">
+<col style="width: 40%;">
+<col style="width: 60%;">
 </colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Run</th>
+<th class="tableblock halign-left valign-top">Inputs</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/cell/cell_cut_view.png" alt="200" width="200"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Coarse, 50 µs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heat/cell-coarse/cell.cfg" class="xref attachment">CFG</a> · <a href="../../_attachments/fpp/v0.112.0/heat/cell-coarse/cell.json" class="xref attachment">JSON</a> · <a href="../../_attachments/fpp/v0.112.0/heat/cell-coarse/cell.geo" class="xref attachment">GEO</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fine, 50 µs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heat/cell-fine/cell.cfg" class="xref attachment">CFG</a> · <a href="../../_attachments/fpp/v0.112.0/heat/cell-fine/cell.json" class="xref attachment">JSON</a> · <a href="../../_attachments/fpp/v0.112.0/heat/cell-fine/cell.geo" class="xref attachment">GEO</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fine, 25 µs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heat/cell-fine-half-step/cell.cfg" class="xref attachment">CFG</a> · <a href="../../_attachments/fpp/v0.112.0/heat/cell-fine-half-step/cell.json" class="xref attachment">JSON</a> · <a href="../../_attachments/fpp/v0.112.0/heat/cell-fine-half-step/cell.geo" class="xref attachment">GEO</a></p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-</div>
 <div class="sect1">
-<h2 id="_input"><a class="anchor" href="#_input"></a>2. Input</h2>
+<h2 id="_define_the_shell_and_the_uptake_law"><a class="anchor" href="#_define_the_shell_and_the_uptake_law"></a>3. Define the shell and the uptake law</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>As we have this value \(-0,0005c \ mol\ s^{-1}m^{-2}\) for the boundary condition, we use Robin condition for the bondary condition:</p>
+<p><a id="dokos"></a>The spherical uptake example follows Dokos <a class="citation" id="cite-dokos2017Diffusion-1" href="#ref-dokos2017Diffusion">[1]</a>.
+The unknown is the concentration \(c\) in the fluid <strong>outside</strong> the cell.
+The model represents uptake by a partially absorbing inner surface. It does not solve an intracellular equation.</p>
+</div>
+<div class="paragraph">
+<p><a id="_geometry"></a>The fluid fills a spherical shell with inner radius \(a=50\) µm and outer radius \(b=70\) µm.
+The geometry retains the sector around the positive x-axis where \(x\ge |y|\) and \(x\ge |z|\).
+The four symmetry planes carry zero normal flux.
+Six such sectors tile the shell. Multiply extensive quantities by six and leave the concentrations unchanged.</p>
+</div>
+<div class="paragraph">
+<p><a id="_input"></a>The <a href="../theory.html" class="xref page">heat equation</a> represents diffusion with no volumetric source.</p>
 </div>
 <div class="stemblock">
 <div class="content">
-\[\begin{equation}
-    \label{eq:2}
-    - k \nabla c \cdot n = H(c - G)
-\end{equation}\]
+\[\begin{aligned}
+\partial_t c &amp;= D\,\Delta c,\\
+\mathbf{j} &amp;= -D\,\nabla c,\\
+c(r,0) &amp;= 100\ \mathrm{mM}.
+\end{aligned}\]
 </div>
 </div>
 <div class="paragraph">
-<p>and for thr PDE:</p>
+<p><a id="_json_file"></a>Read <code>temperature</code> and <code>heat_T</code> as the concentration in mM, numerically equal to mol/m³.
+<a id="_names"></a>Use µm for length and seconds for time throughout the inputs.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">JSON or mesh key</th>
+<th class="tableblock halign-left valign-top">Meaning in this model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Materials.medium</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a id="_materials"></a>On <code>fluid</code>, set <code>rho</code> and <code>Cp</code> to 1 so the time coefficient is one. Set <code>k</code> to 50 for \(D=50\) µm²/s, or \(5\times10^{-11}\) m²/s.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>InitialConditions</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Set <code>heat.temperature</code> uniformly to 100 mM.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cell-membrane</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a id="_boundary_conditions"></a>Under <code>BoundaryConditions.heat</code>, set <code>convective_heat_flux.uptake</code> to <code>h=500</code> µm/s and <code>Text=0</code> mM.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>exterior-walls</code> and <code>symmetry</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Set <code>flux.closed.expr</code> to zero on all five reflecting faces.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatassembly.hpp#L195-L211">Robin term</a> uses a speed \(H=500\) µm/s, or \(5\times10^{-4}\) m/s.
+Multiplying by the concentration difference gives the flux density.
+The outward unit normal of the fluid points <strong>toward the centre</strong> on the inner sphere, so</p>
 </div>
 <div class="stemblock">
 <div class="content">
-\[\begin{equation}
-  \label{eq:3}
-  \frac{\partial c}{\partial t} = \nabla \cdot (D \nabla c)
-\end{equation}\]
+\[\begin{aligned}
+\mathbf{j}\cdot\mathbf{n}
+  &amp;= D\,\partial_r c(a,t)\\
+  &amp;= H\,c(a,t).
+\end{aligned}\]
 </div>
 </div>
 <div class="paragraph">
-<p>We will use those inputs:</p>
+<p>Positive uptake removes material from the fluid.
+It corresponds to a negative flux in the <a href="../manual.html#heat-direction" class="xref page">inward-positive Heat convention</a>.
+The uniform initial state has zero gradient. Its trace does not satisfy the Robin law at startup, which makes the first step sensitive to the time discretisation.</p>
+</div>
+<div class="sect2">
+<h3 id="_resolve_the_layer_next_to_the_membrane"><a class="anchor" href="#_resolve_the_layer_next_to_the_membrane"></a>3.1. Resolve the layer next to the membrane</h3>
+<div class="paragraph">
+<p>At 1 ms the diffusion length \(\sqrt{Dt}\) is only 0.224 µm.
+The GEO files grade the radial spacing away from the absorbing surface.
+Each fine layer is 1.14 times thicker than the previous one. The coarse ratio is \(1.14^2\).</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 25%;">
-<col style="width: 25%;">
+<col style="width: 50%;">
 <col style="width: 25%;">
 <col style="width: 25%;">
 </colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Mesh property</th>
+<th class="tableblock halign-left valign-top">Coarse</th>
+<th class="tableblock halign-left valign-top">Fine</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Name</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Values</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Units</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Angular divisions per edge</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">16</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">32</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(D\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">diffusion coefficient</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(5 \times 10^{-11}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m^{2}s^{-1}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Radial intervals</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">20</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">40</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(r_{cell}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">cell radius</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(50 \times 10^{-6}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">First interval (nm)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">31.89</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">14.90</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(r_{exterior}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">exterior radius</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(70 \times 10^{-6}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tetrahedra</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30 720</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">245 760</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(H\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">uptake through the cell surface</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(5 \times 10^{-4}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(mol\ s^{-1}\ m^{-2}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Membrane triangles</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">512</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2 048</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(G\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">in cell concentration</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(0\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(mM\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Volume error</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−0.436%</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−0.109%</p></td>
 </tr>
 </tbody>
 </table>
 <div class="paragraph">
-<p>Here we suppose that the concentration inside the cell is equal to 0, but we can change it.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_data_files"><a class="anchor" href="#_data_files"></a>3. Data files</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The case data files are available in Github <a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/cell/">here</a></p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p><a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/cell/cellule3d.cfg">CFG file</a> - [<a href="https://github.com/feelpp/toolbox/edit/master/examples/modules/heat/examples/cell/cellule3d.cfg">Edit the file</a>]</p>
-</li>
-<li>
-<p><a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/cell/cellule3d.json">JSON file</a> - [<a href="https://github.com/feelpp/toolbox/edit/master/examples/modules/heat/examples/cell/cellule3d.json">Edit the file</a>]</p>
-</li>
-</ul>
-</div>
-<div class="sect2">
-<h3 id="_json_file"><a class="anchor" href="#_json_file"></a>3.1. Json file</h3>
-<div class="sect3">
-<h4 id="_names"><a class="anchor" href="#_names"></a>3.1.1. Names</h4>
-<div class="paragraph">
-<p>A model JSON file starts by giving names (long and short).</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre>"Name": " Diffusion and Uptake into a Spherical Cell", <i class="conum" data-value="1"></i><b>(1)</b>
-"ShortName":"Cell",<i class="conum" data-value="2"></i><b>(2)</b></pre>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Name of the example, usually printed on-screen and in log files during simulations</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>Short name of the example, it is used to create directories to store the results of the simulation of the model</td>
-</tr>
-</table>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_materials"><a class="anchor" href="#_materials"></a>3.1.2. Materials</h4>
-<div class="paragraph">
-<p>This section of the Model JSON file defines material properties linking the Physical Entities in the mesh data structures to these properties.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">"Materials":
-    {
-        "fluid":<i class="conum" data-value="1"></i><b>(1)</b>
-        {
-	    "markers":"fluid", <i class="conum" data-value="1"></i><b>(1)</b>
-            "rho":"1", <i class="conum" data-value="2"></i><b>(2)</b>
-            "mu":"0", <i class="conum" data-value="2"></i><b>(2)</b>
-            "k":"5e-11", <i class="conum" data-value="3"></i><b>(3)</b>
-            "Cp":"1" <i class="conum" data-value="2"></i><b>(2)</b>
-        }
-    }</code></pre>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>gives the name of the physical entity (here <code>Physical Surface</code>) associated to the Material.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>\(\rho\)  and \(C_p\) equal to 1 and \(\mu\) equals to 0  to have the similarity between the heat transfert equation and Fick&#8217;s law of diffusion.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>here \(k\) take the role of \(D\).</td>
-</tr>
-</table>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>3.1.3. Boundary Conditions</h4>
-<div class="paragraph">
-<p>This section of the Model JSON file defines the boundary conditions.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">"BoundaryConditions":
-    {
-        "temperature": <i class="conum" data-value="1"></i><b>(1)</b>
-        {
-             "Robin": <i class="conum" data-value="2"></i><b>(2)</b>
-            {
-                "cell-membrane": <i class="conum" data-value="3"></i><b>(3)</b>
-                {
-                  "expr1":"5e-4", <i class="conum" data-value="4"></i><b>(4)</b>
-                  "expr2":"0" <i class="conum" data-value="5"></i><b>(5)</b>
-                }
-            }
-        }
-    },</code></pre>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>the field name of the toolbox to which the boundary condition is associated</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>the type of boundary condition to apply, here <code>Robin</code></td>
-</tr>
-<tr>
-<td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>the physical entity (associated to the mesh) to which the condition is applied</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="4"></i><b>4</b></td>
-<td>expr1 is for the \(H\) expression</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="5"></i><b>5</b></td>
-<td>expr2 is for the \(G\) expression</td>
-</tr>
-</table>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_post_process"><a class="anchor" href="#_post_process"></a>3.1.4. Post Process</h4>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">"PostProcess": <i class="conum" data-value="1"></i><b>(1)</b>
-    {
-      	"Exports": <i class="conum" data-value="2"></i><b>(2)</b>
-      	{
-              "fields":["temperature","pid"] <i class="conum" data-value="3"></i><b>(3)</b>
-      	},
-         "Measures": <i class="conum" data-value="4"></i><b>(4)</b>
-        {
-            "Points": <i class="conum" data-value="5"></i><b>(5)</b>
-            {
-                "pointA": <i class="conum" data-value="6"></i><b>(6)</b>
-                {
-                    "coord":"{5.05e-5, 0,0}", <i class="conum" data-value="7"></i><b>(7)</b>
-                    "fields":"temperature" <i class="conum" data-value="8"></i><b>(8)</b>
-                }
-            }
-        }
-    }</code></pre>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>the name of the section</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>the <code>Exports</code> identifies the toolbox fields that have to be exported for visualisation</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>the list of fields to be exported</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="4"></i><b>4</b></td>
-<td>the <code>Mesures</code> identifies the toolbox</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="5"></i><b>5</b></td>
-<td>the type of area to be measured, here <code>Point</code></td>
-</tr>
-<tr>
-<td><i class="conum" data-value="6"></i><b>6</b></td>
-<td>the name of the Point, here "pointA"</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="7"></i><b>7</b></td>
-<td>the coordinates of the point "pointA"</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="8"></i><b>8</b></td>
-<td>the type of measure to do, here <code>temperature</code></td>
-</tr>
-</table>
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_cfg_file"><a class="anchor" href="#_cfg_file"></a>3.2. CFG file</h3>
-<div class="paragraph">
-<p>The Model CFG (<code>.cfg</code>) files allow to pass command line options to Feel++ applications. In particular, it allows to</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>setup the mesh</p>
-</li>
-<li>
-<p>define the solution strategy and configure the linear/non-linear algebraic solvers.</p>
-</li>
-</ul>
+<p>The volume error comes from replacing the spherical surfaces by planar facets.
+The initial amount in the full spherical shell is 91.31563 pmol. The two meshes give 90.91747 and 91.21586 pmol after scaling by six.
+Compute the absorbed amount from <strong>each mesh&#8217;s own initial amount</strong> before comparing with the radial reference.</p>
 </div>
 <div class="paragraph">
-<p>The Cfg file used is</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre>directory=Cell3DExport <i class="conum" data-value="1"></i><b>(1)</b>
-case.dimension=3 <i class="conum" data-value="2"></i><b>(2)</b>
-[heat] <i class="conum" data-value="3"></i><b>(3)</b>
-mesh.filename=$cfgdir/cellule3d.geo <i class="conum" data-value="4"></i><b>(4)</b>
-gmsh.hsize=5e-7#0.01#0.05 <i class="conum" data-value="5"></i><b>(5)</b>
-filename=$cfgdir/cellule3d.json <i class="conum" data-value="6"></i><b>(6)</b>
-initial-solution.temperature=100 <i class="conum" data-value="7"></i><b>(7)</b>
-reuse-prec=1 <i class="conum" data-value="8"></i><b>(8)</b>
-pc-type=gamg <i class="conum" data-value="9"></i><b>(9)</b>
-
-[heat.bdf] <i class="conum" data-value="10"></i><b>(10)</b>
-order=2 <i class="conum" data-value="11"></i><b>(11)</b>
-
-[ts] <i class="conum" data-value="12"></i><b>(12)</b>
-time-step=1e-5 <i class="conum" data-value="13"></i><b>(13)</b>
-time-final=1e-3 <i class="conum" data-value="14"></i><b>(14)</b>
-restart.at-last-save=true <i class="conum" data-value="15"></i><b>(15)</b></pre>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>the directory where the results are exported</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>the dimension of the application, by default 3D</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>toolbox prefix</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="4"></i><b>4</b></td>
-<td>the geometric file</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="5"></i><b>5</b></td>
-<td>the mesh step</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="6"></i><b>6</b></td>
-<td>the associated Json file</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="7"></i><b>7</b></td>
-<td>the initial solution: here the temperature take the role of the concentration</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="8"></i><b>8</b></td>
-<td>to reuse the precedent solution</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="9"></i><b>9</b></td>
-<td>the chosen method for pre-conditionnement</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="10"></i><b>10</b></td>
-<td>heat.bdf</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="11"></i><b>11</b></td>
-<td>heat.bdf order</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="12"></i><b>12</b></td>
-<td>time setup</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="13"></i><b>13</b></td>
-<td>time step</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="14"></i><b>14</b></td>
-<td>time final</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="15"></i><b>15</b></td>
-<td>restart at last save</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>We didn&#8217;t configure the solver, cause in this case, the system is linear, and by default the solver chosen is the linear one.</p>
+<p><a id="_cfg_file"></a>All three runs use continuous P1 elements, conjugate gradients and GAMG with <code>ksp-rtol=1e-12</code>.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/feel/feelts/bdf.hpp#L604-L618">BDF start strategy</a> takes one backward Euler step followed by BDF2.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heat/main_ht.cpp#L21-L35">Heat driver</a> saves the initial state and each subsequent step.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/feel/feelts/tsbase.hpp#L230-L244">time loop</a> stops after passing <code>ts.time-final</code>.
+The value <code>0.001000001</code> includes a 1 ns roundoff margin so that the last saved state is at 1 ms on both grids.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_result"><a class="anchor" href="#_result"></a>4. Result</h2>
+<h2 id="_check_the_mass_balance"><a class="anchor" href="#_check_the_mass_balance"></a>4. Check the mass balance</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>We obtain this distribution of concentration at \(t = 0.001s\) and the concentration as a function of time at a point located \(0.5\ \mu m\) from the spherical cell boundary:</p>
+<p><a id="_post_process"></a>In <code>heat.measures/values.csv</code>, <code>pointA</code> samples the radius 50.5 µm at \(y=z=0\).
+The <code>surface</code> statistic averages over the inner face.
+One mM µm³ equals \(10^{-6}\) pmol. The factor \(s=6\times10^{-6}\) converts the sector integrals to full-shell amounts and rates.</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+M &amp;= s\int_{\Omega_h} c_h\,dV,\\
+U &amp;= s\int_{\Gamma_h} H c_h\,dS.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>Here \(\Omega_h\) is the meshed sector and \(\Gamma_h\) is its membrane.
+The statistics <code>stockPmol</code> and <code>uptakePmolPerS</code> already include \(s\).
+For <code>Normal_Heat_Flux_gradient</code> multiply the raw result by \(s\) once.
+This last rate comes from the gradient on the adjoining tetrahedra.</p>
+</div>
+<div class="paragraph">
+<p>For each step check \(\delta_t M+U=0\) using the new time level for the rate.
+Take a first difference at the first step. For all later steps use</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\delta_t M_n =
+\frac{3 M_n-4 M_{n-1}+M_{n-2}}{2\Delta t}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>The largest balance defect divided by \(U\) is below \(4.3\times10^{-10}\) across all 80 steps.
+At 1 ms the gradient rate is 360.683 pmol/s on the coarse mesh and 364.078 pmol/s on the fine mesh at 50 µs.
+The corresponding Robin rates are 366.493 and 366.654 pmol/s.
+The gradient is an independent diagnostic. Use the Robin rate for the discrete balance.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_construct_the_radial_reference"><a class="anchor" href="#_construct_the_radial_reference"></a>5. Construct the radial reference</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The shell has a reflecting exterior and a partially absorbing interior as in the spherical target problem of Grebenkov, Metzler and Oshanin <a class="citation" id="cite-grebenkov2018Reaction-1" href="#ref-grebenkov2018Reaction">[2]</a>.
+For uniform initial concentration, normalising by the initial value gives the same diffusion problem as the survival probability in that geometry.</p>
+</div>
+<div class="paragraph">
+<p>Set \(L=b-a\) and \(y=(r-a)/L\).
+The substitution \(u=rc\) reduces radial diffusion to a one-dimensional heat equation.
+For a mode \(f(y)\) the endpoint conditions are</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+f'(0)&amp;=\alpha f(0),\\
+f'(1)&amp;=\beta f(1),\\
+\alpha&amp;=L/a+HL/D,\\
+\beta&amp;=L/b.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>The <a href="../_attachments/cell/radial.py" class="xref attachment">NumPy script</a> brackets the positive roots \(z\) of</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\tan z = \frac{(\alpha-\beta)z}{z^2+\alpha\beta}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>It projects the uniform initial concentration after the same change of variables.
+Each mode decays at rate \(D(z/L)^2\).
+At the saved times from 25 µs onward, using 1 024 or 2 048 modes changes the checked concentrations by less than \(10^{-9}\) mM.
+The <a href="../_attachments/cell/check_radial.py" class="xref attachment">early-time check</a> also compares with an unbounded exterior.
+The two solutions agree here because the outer wall lies about 89 diffusion lengths away at 1 ms.
+That approximation need not hold for longer times.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_inspect_the_data"><a class="anchor" href="#_inspect_the_data"></a>6. Inspect the data</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Use the <a href="../_attachments/cell/reference.csv" class="xref attachment">radial history</a> and the <a href="../_attachments/cell/reference-1ms.csv" class="xref attachment">radial line at 1 ms</a> as references.
+Each run table retains the measured probe, surface mean, two rates, BDF defect and extrema of the 3D nodal field.
+The profiles follow the mesh edges on the positive x-axis at all saved times.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Illustration</caption>
 <colgroup>
-<col style="width: 50%;">
-<col style="width: 50%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
 </colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Run</th>
+<th class="tableblock halign-left valign-top">History</th>
+<th class="tableblock halign-left valign-top">Profiles</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><span class="image"><img src="../_images/cell/result3D.png" alt="100%"></span></p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/cell/result_curve.png" alt="100%"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Coarse, 50 µs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/cell/cell-coarse.csv" class="xref attachment">21 states</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/cell/cell-coarse-profiles.csv" class="xref attachment">441 values</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fine, 50 µs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/cell/cell-fine.csv" class="xref attachment">21 states</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/cell/cell-fine-profiles.csv" class="xref attachment">861 values</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fine, 25 µs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/cell/cell-fine-half-step.csv" class="xref attachment">41 states</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../_attachments/cell/cell-fine-half-step-profiles.csv" class="xref attachment">1 681 values</a></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The <a href="../_attachments/cell/history.json" class="xref attachment">viewer index</a> identifies each archive and its paired fields.
+Unpack one archive and follow its <code>README.md</code> to rebuild the section, the table and the figure.
+The scripts read the saved EnSight fields with <code>feelpp-results</code> and integrate the P1 values on the original mesh.
+The largest discrepancy with the solver probe is below 0.000004 mM.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Run</th>
+<th class="tableblock halign-left valign-top">Feel++ 0.112.0 downloads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Coarse, 50 µs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2a8392d7da8d8e283a13cd/download">EnSight ZIP (712 KiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a8390d7da8d8e283a13c7/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a838fd7da8d8e283a13c4/download">Viewer ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a8391d7da8d8e283a13ca/download">PNG</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fine, 50 µs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2a8398d7da8d8e283a13dc/download">EnSight ZIP (4.9 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a8396d7da8d8e283a13d6/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a8395d7da8d8e283a13d3/download">Viewer ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a8397d7da8d8e283a13d9/download">PNG</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fine, 25 µs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2a83a1d7da8d8e283a13eb/download">EnSight ZIP (6.0 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a839dd7da8d8e283a13e5/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a839cd7da8d8e283a13e2/download">Viewer ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a839ed7da8d8e283a13e8/download">PNG</a></p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<div class="sect1 reference">
-<h2 id="_references"><a class="anchor" href="#_references"></a>5. References</h2>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>7. References</h2>
 <div class="sectionbody">
-<div class="ulist">
-<ul>
-<li>
-<p><a id="dokos"></a> <em>Modelling organs, tissues, cells and devices : using MATLAB and COMSOL multiphysics</em>, Socrates Dokos, 2017, Berlin, Germany, Springer</p>
-</li>
-</ul>
-</div>
+<ol class="references"><li id="ref-dokos2017Diffusion"><p>Dokos S. Models of Diffusion and Heat Transfer. In: Modelling Organs, Tissues, Cells and Devices. Springer Berlin Heidelberg; 2017. p. 237–61. <a href="https://doi.org/10.1007/978-3-642-54801-7_7">doi:10.1007/978-3-642-54801-7_7</a> <a data-pagefind-ignore href="#cite-dokos2017Diffusion-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li>
+<li id="ref-grebenkov2018Reaction"><p>Grebenkov DS, Metzler R, Oshanin G. Strong defocusing of molecular reaction times results from an interplay of geometry and reaction control. Communications Chemistry. 2018 Dec 13;1(1):96. <a href="https://doi.org/10.1038/s42004-018-0096-x">doi:10.1038/s42004-018-0096-x</a> <a data-pagefind-ignore href="#cite-grebenkov2018Reaction-1" aria-label="Return to citation 2, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">

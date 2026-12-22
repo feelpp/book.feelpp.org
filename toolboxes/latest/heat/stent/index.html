@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Drug Delivery in a Coronary Stent :: Feel++ Docs</title>
+    <title>Drug release into a flowing lumen :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/heat/stent/index.html">
     <link rel="prev" href="../cell/index.html">
     <link rel="next" href="../opus/index.html">
-    <meta name="description" content="Follow drug diffusion from a stent into the arterial wall.">
+    <meta name="description" content="Compare tracer concentration and advective flux near a stent. Test mass conservation and locate negative concentrations on two radial meshes.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -18,7 +18,6 @@
 <link rel="icon" href="../../../../_/img/favicon.ico" type="image/x-icon">
 <script>!function(l,p){if(l.protocol!==p&&l.host=="docs.antora.org"){l.protocol=p}else if(/\.gitlab\.io$/.test(l.host)){l.replace(p+"//docs.antora.org"+l.pathname.substr(l.pathname.indexOf("/",1))+l.search+l.hash)}}(location,"https:")</script>
 
-    <script type="text/javascript" src="../../../../_/js/vendor/visu-vtk.js"></script>
 
 
 <script type="text/x-mathjax-config">
@@ -90,13 +89,7 @@ MathJax.Hub.Config({
   }
 });
 </script>
-<!--<script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.3/MathJax.js?config=TeX-MML-AM_CHTML"></script>-->
-<!-- <script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-MML-AM_CHTML' async></script> -->
-<script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-AMS_CHTML'></script>
-<!--<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.6.0/MathJax.js?config=TeX-MML-AM_HTMLorMML"></script>-->
-
-<!--<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.9.0/katex.min.css" integrity="sha384-TEMocfGvRuD1rIAacqrknm5BQZ7W7uWitoih+jMNFXQIbNl16bO8OZmylH/Vi/Ei" crossorigin="anonymous">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.9.0/katex.min.js" integrity="sha384-jmxIlussZWB7qCuB+PgKG1uLjjxbVVIayPJwi6cG6Zb4YKq0JIw+OMnkkEC7kYCq" crossorigin="anonymous"></script>-->
+<script src="../../../../_/mathjax/MathJax.js?config=TeX-AMS_CHTML"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=UA-65761593-1"></script>
 <script>function gtag(){dataLayer.push(arguments)};window.dataLayer=window.dataLayer||[];gtag('js',new Date());gtag('config','UA-65761593-1')</script>
 <script>var uiRootPath = '../../../../_'</script>
@@ -585,7 +578,7 @@ MathJax.Hub.Config({
     <span class="nav-text">Diffusion</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../cell/index.html">Uptake in a cell</a>
+    <a class="nav-link" href="../cell/index.html">Uptake at a spherical membrane</a>
   </li>
   <li class="nav-item is-current-page" data-depth="3">
     <a class="nav-link" href="index.html">Drug delivery from a stent</a>
@@ -1177,607 +1170,788 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Drug Delivery in a Coronary Stent</h1>
+<h1 class="page">Drug release into a flowing lumen</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="../index.html" class="xref page">Heat Transfer gallery</a></p>
+<p><a href="../index.html" class="xref page">Heat Transfer gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../heat.html" class="xref page">Command</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
 </div>
 <div class="paragraph">
-<p>We took this example from : [Socrates_Dokos_(auth.)]_Modelling_Organs,_Tissues(z-lib.org) .</p>
+<p><strong>Where is the concentration highest, and where does the flow carry the most tracer?</strong>
+A band on the wall releases a dissolved tracer into a pipe.
+The axial speed falls to zero at the ideal wall. Tracer must diffuse away from it before the flow can carry it downstream.
+This example uses the Heat toolbox to solve for <strong>molar concentration</strong>.</p>
+</div>
+<div class="paragraph">
+<p><a id="_description"></a></p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/stent-lumen.svg"><img src="../_images/stent-lumen.svg" alt="A 9 mm long pipe of diameter 2 mm with an inward flux between 1.5 and 7.5 mm. The parabolic flow points right."></a>
+</div>
+<div class="title">Figure 1. The green strip shows the region sampled by the viewer. The band extends all around the pipe.</div>
+</div>
+<div class="paragraph">
+<p>The geometry follows the teaching example in Dokos <a class="citation" id="cite-dokos2017Diffusion-1" href="#ref-dokos2017Diffusion">[1]</a>.
+Only the fluid inside the pipe is meshed.
+The band supplies a prescribed flux. The model omits individual struts, the coating and the surrounding tissue.
+Vairo et al. <a class="citation" id="cite-stent2010Transport-1" href="#ref-stent2010Transport">[2]</a> examine how tissue properties, local flow and device geometry affect transport in a multidomain model.
+The two studies ask different questions. Concentration in this lumen cannot establish a dose in tissue.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_description"><a class="anchor" href="#_description"></a>1. Description</h2>
+<h2 id="_read_the_near_wall_section"><a class="anchor" href="#_read_the_near_wall_section"></a>1. Read the near-wall section</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>\(\quad\) In this example, we will build a drug delivery in a coronary stent model.</p>
+<p><a href="../_attachments/stent/history.json" class="xref attachment study-view">Inspect the near-wall section</a></p>
 </div>
 <div class="paragraph">
-<p>\(\quad\) A drug-eluting stent is used to re-open the vessel in a occuled artery for blood flow. This stent slowly release drugs to prevent scar tissue formation and keep the artery open. Typcally, we use pactitaxel or sirolimus and its analogues including everolimus.  We wish to implement a simplified model of such a system to determine the blood drug distribution as a function of time along the artery. We have this PDE:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{equation}
-  \label{eq:1}
-  \frac{\partial c}{\partial t} + u \cdot \nabla c = \nabla \cdot (D \nabla c)
-\end{equation}\]
-</div>
+<p>The viewer opens at the final time, 250 ms.
+Use <strong>Compare with</strong> to inspect both meshes at all 251 common times.
+The full-run ranges are −24 to 2,000 µmol/m³ and −0.089 to 7.4 µmol/(m² s).
+Keep these ranges fixed to compare the two meshes.
+For a closer look at early times, choose <strong>Sym log</strong> for a symmetric logarithmic scale that retains both signs.
+Choose <strong>First</strong> for the initial condition, then advance five steps to the profile at 5 ms.</p>
 </div>
 <div class="paragraph">
-<p>For the velocity, we have this profile:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{equation}
-  \label{eq:2}
-  u = \frac{u_{max}}{R^2} (R^2 - r^2 )
-\end{equation}\]
-</div>
+<p>The slice follows the positive \(x\) side of the pipe at \(y=0\).
+The wall is at the top. The horizontal axis follows the 9 mm pipe from left to right.
+The viewer stretches depth by <strong>40×</strong> to make the thin layer visible. The top and bottom edges are only 200 µm apart in the fluid.
+The field values and averages use the original physical dimensions.</p>
 </div>
 <div class="paragraph">
-<p>where \(u\) is the velocity in the axial direction, \(u_{max}\) is the maximum velocity (=50 \(cm^{-1}\)), \(R\) is the arterial radius (=1mm), and r is the radial distance from the central axis.</p>
+<p>Choose a time to compare the concentration \(c\) in µmol/m³ with the axial advective flux \(u_z c\) in µmol/(m² s).
+The second field measures transport per unit area along the pipe.
+The normal flux that releases tracer from the wall is a different quantity.
+At a wall vertex concentration can be high while the axial advective flux is zero.
+Follow the peak of the latter away from the wall.</p>
 </div>
 <div class="paragraph">
-<p>We use a mono-exponential decay of stent drug-content:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{equation}
-  \label{eq:3}
-  M = M_0 exp(-kt)
-\end{equation}\]
-</div>
+<p>On the 18-layer section at 250 ms, the highest nodal concentration is about <strong>1,993 µmol/m³</strong>, on the wall at \(z=7.239\) mm.
+The largest axial flux on that section reaches <strong>7.34 µmol/(m² s)</strong> just beyond the end of the band, at \(z=7.533\) mm and 9.73 µm into the fluid.
+At 22 layers the peak is 7.36 µmol/(m² s), at the same axial position but a depth of 7.99 µm.
+Refining the mesh has a greater effect on the depth of the peak than on its magnitude.</p>
 </div>
 <div class="paragraph">
-<p>\(\quad\) The duration in the example is \(10^5s\). But, we will only compute 1s duration and use a time step of \(1e^{-4}s\).</p>
+<p>The time traces show <strong>area means on the strip</strong>.
+The viewer interpolates the nodal values for colour, while the mean of the flux integrates the quadratic speed times the linear concentration.
+Use the mass table below for a balance over the whole pipe.</p>
 </div>
-<div class="sect2">
-<h3 id="_running_the_model"><a class="anchor" href="#_running_the_model"></a>1.1. Running the model</h3>
 <div class="paragraph">
-<p>The command line to run this case are:</p>
+<p><a id="_running_the_model"></a></p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_run_the_two_meshes"><a class="anchor" href="#_run_the_two_meshes"></a>2. Run the two meshes</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_data_files"></a></p>
+</div>
+<div class="paragraph">
+<p>Use the <a href="../../fpp-studies.html#heat-transfer" class="xref page">Heat catalog</a> with the release selector in <code>fpp</code>.
+The runs use Feel++ 0.112.0 with one rank. Use a fresh output directory for each run.</p>
 </div>
 <div id="command-line" class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 8 feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/stent}"</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp --release 0.112.0 run heat stent-layer --dry-run
+fpp --release 0.112.0 run heat stent-layer
+fpp --release 0.112.0 run heat stent-layer-fine</code></pre>
 </div>
 </div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Radial layers</th>
+<th class="tableblock halign-left valign-top">Inputs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">18</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heat/stent-layer/case.cfg" class="xref attachment">CFG</a> · <a href="../../_attachments/fpp/v0.112.0/heat/stent-layer/arterial_3d.json" class="xref attachment">JSON</a> · <a href="../../_attachments/fpp/v0.112.0/heat/stent-layer/arterial_3d.geo" class="xref attachment">GEO</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">22</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heat/stent-layer-fine/case.cfg" class="xref attachment">CFG</a> · <a href="../../_attachments/fpp/v0.112.0/heat/stent-layer-fine/arterial_3d.json" class="xref attachment">JSON</a> · <a href="../../_attachments/fpp/v0.112.0/heat/stent-layer-fine/arterial_3d.geo" class="xref attachment">GEO</a></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Open heat.exports/Export.case in ParaView and select heat.temperature.
+Its unit here is mol/m³. Multiply by a million for µmol/m³.
+Keep the negative end of the range visible.
+The table heat.measures/values.csv contains rates, the amount in the fluid and three point histories.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 40%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Probe</th>
+<th class="tableblock halign-left valign-top">Position (mm)</th>
+<th class="tableblock halign-left valign-top">What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>onBand</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">(1, 0, 4)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Concentration on the wall under the band</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nearWall</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">(0.995, 0, 9)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Outlet, 5 µm from the wall</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pointA</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">(0, 0.5, 9)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Outlet, halfway from the axis to the wall</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><a id="_input"></a></p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_read_the_transport_model"><a class="anchor" href="#_read_the_transport_model"></a>3. Read the transport model</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_names"></a></p>
+</div>
+<div class="paragraph">
+<p><a id="_materials"></a></p>
+</div>
+<div class="paragraph">
+<p>In <code>Fluid</code>, set <code>rho</code> and <code>Cp</code> to one and <code>k</code> to the diffusivity \(D\).
+The unknown <code>heat_T</code> then represents concentration \(c\).
+The equation, with time in seconds and lengths in metres, is</p>
+</div>
+<div class="stemblock">
 <div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heat/examples/stent}"</pre>
+\[\partial_t c + u_z\,\partial_z c = D\,\Delta c.\]
 </div>
+</div>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatassembly.hpp#L103-L116">advection term</a> uses the prescribed velocity.
+It has only an axial component, with \(r^2=x^2+y^2\).</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[u_z(r)=U\left(1-\frac{r^2}{R^2}\right).\]
+</div>
+</div>
+<div class="paragraph">
+<p><a id="_parameters"></a></p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 40%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">JSON</th>
+<th class="tableblock halign-left valign-top">Quantity</th>
+<th class="tableblock halign-left valign-top">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>R</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pipe radius</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1 mm</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lStent</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Band length</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6 mm</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>umax</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Centreline speed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.5 m/s</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>D</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Diffusivity</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.266 × 10⁻¹⁰ m²/s</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Mo</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Initial amount on the stent</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">49.2 nmol</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kr</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Release constant</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5.555 × 10⁻⁵ s⁻¹</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>These are the rounded SI values from the <a href="https://github.com/feelpp/toolbox/blob/d785ab1e7f8dadc8777b9d4c3064a27d5bebd69d/toolboxes/modules/heat/examples/stent/arterial_3d.json">original parameters</a>.
+The release constant corresponds to about 0.2 per hour.
+Increasing the diffusivity to suppress oscillations would change the physical model.</p>
+</div>
+<div class="paragraph">
+<p><a id="_boundary_conditions"></a></p>
+</div>
+<div class="sect2">
+<h3 id="_which_way_does_the_flux_point"><a class="anchor" href="#_which_way_does_the_flux_point"></a>3.1. Which way does the flux point?</h3>
+<div class="paragraph">
+<p>The stent reservoir holds \(M(t)=M_0\exp(-k_r t)\).
+Spread its loss uniformly over the smooth cylindrical area \(A=2\pi R\ell\).
+With \(\mathbf n\) pointing <strong>out of the fluid</strong>, the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatassembly.hpp#L182-L193">weak boundary term</a> adds positive <code>flux</code> to the right-hand side.</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[D\,\partial_n c = g(t)
+= \frac{k_r M(t)}{A}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>This is an inward molar flux in mol/(m² s). The outward diffusive flux on the same boundary is \(-g(t)\).</p>
+</div>
+<div class="paragraph">
+<p><a id="_ininitial_conditions"></a></p>
+</div>
+<div class="paragraph">
+<p>Initially the fluid contains no tracer.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Marker</th>
+<th class="tableblock halign-left valign-top">Boundary condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>inflow</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fixed concentration zero at \(z=0\). The diffusive flux is free.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>stent</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prescribed inward flux from 1.5 to 7.5 mm.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>artery</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Zero normal diffusive flux outside the band.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>outflow</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Zero normal diffusive flux at 9 mm. The flow can still carry tracer out.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><a id="_json_file"></a></p>
+</div>
+<div class="paragraph">
+<p>The current <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelphysics.cpp#L208-L215">model reader</a> takes the velocity from <code>Models.heat.setup.convection</code>.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatboundaryconditions.cpp#L101-L128">boundary reader</a> uses <code>temperature</code> and <code>flux</code> under <code>BoundaryConditions.heat</code>.
+The <a href="https://github.com/feelpp/toolbox/blob/d785ab1e7f8dadc8777b9d4c3064a27d5bebd69d/toolboxes/modules/heat/examples/stent/arterial_3d.cfg">older CFG</a> stores the velocity in a different place.
+Use the paired JSON and CFG from the catalog to keep the flow and injection active together.</p>
+</div>
+<div class="paragraph">
+<p><a id="_cfg_file"></a></p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_input"><a class="anchor" href="#_input"></a>2. Input</h2>
+<h2 id="_resolve_the_layer_and_the_ends_of_the_band"><a class="anchor" href="#_resolve_the_layer_and_the_ends_of_the_band"></a>4. Resolve the layer and the ends of the band</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>We will use those inputs:</p>
+<p>The characteristic diffusion distance \(\sqrt{2D\,\Delta t}\) is only 0.924 µm in one millisecond.
+Both meshes have 64 sides around the pipe and 36 intervals along it.
+The axial intervals touching either end of the band are <strong>3 µm</strong> wide.
+The radial cells become progressively thinner towards the wall in the outer 200 µm.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 14.2857%;">
+<col style="width: 28.5714%;">
+<col style="width: 28.5714%;">
+<col style="width: 28.5715%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Layers</th>
+<th class="tableblock halign-left valign-top">First interval</th>
+<th class="tableblock halign-left valign-top">Nodes</th>
+<th class="tableblock halign-left valign-top">Tetrahedra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">18</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.352 µm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">58,275</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">333,072</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">22</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.187 µm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">67,747</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">388,368</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The calculation uses continuous linear elements and a 1 ms step.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatupdatestabilizationgls.hpp#L538-L555">SUPG term</a> acts along streamlines.
+It does not enforce a nonnegative concentration.</p>
+</div>
+<div class="paragraph">
+<p>At 5 µm from the wall the axial speed is 4.9875 mm/s.
+In one time step, fluid travels about 5 µm, more than the 3 µm interval at each end of the band.
+There the axial Péclet number \(u_z\,\Delta z/(2D)\) is about 17.5.
+This estimate uses the spacing along the pipe. It explains why advection matters even within the thin layer.
+Use this ratio to assess spatial resolution. Stability of the implicit solver is a separate question.</p>
+</div>
+<div class="paragraph">
+<p>The time integrator starts with backward Euler and then uses BDF2.
+GMRES with ILU uses a relative tolerance of \(10^{-10}\).
+The release law varies on a much longer scale than the simulated startup.
+The CFG sets the stop bound to 0.2505 s.
+The 251 saved times run from 0 to 0.250 s at 1 ms intervals.
+Both runs used one MPI rank with the Heat 0.112.0 package.
+The true relative residual stayed below \(7.25\times10^{-11}\) for all 500 linear solves.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_compare_the_radial_profile_with_a_plane_wall"><a class="anchor" href="#_compare_the_radial_profile_with_a_plane_wall"></a>5. Compare the radial profile with a plane wall</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>At 5 ms, the diffusion distance is about 2.07 µm, much smaller than the radius of 1 mm.
+Take a radial cut at \(z=4.5\) mm, halfway along the band.
+For a first check, neglect curvature and axial transport and keep the applied inward flux at \(g_0=g(0)\).
+The release rate changes by less than three parts in ten million over this interval.</p>
+</div>
+<div class="paragraph">
+<p>Let \(d=R-r\) increase <strong>into</strong> the fluid.
+The half-line problem has zero initial concentration and \(-D\,\partial_d c(0,t)=g_0\).
+Its solution is</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+\eta &amp;= d/(2\sqrt{Dt}),\\
+a &amp;= 2g_0\sqrt{t/D},\\
+\frac{c_{\rm flat}}{a}
+ &amp;= \frac{e^{-\eta^2}}{\sqrt{\pi}}
+ - \eta\,\mathrm{erfc}(\eta).
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>Differentiating in depth gives \(-D\,\partial_d c_{\rm flat}=g_0\,\mathrm{erfc}(\eta)\).
+This recovers the flux at the wall and approaches zero in the interior.
+Use this reference near the centre of the band at startup only.
+The pipe calculation includes a faceted cylinder, a source of finite length and advection.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/stent-radial.svg"><img src="../_images/stent-radial.svg" alt="Concentration and signed difference from the plane-wall limit over the first eight micrometres at the centre of the band."></a>
+</div>
+<div class="title">Figure 2. The upper panel compares the radial profiles. The lower panel subtracts the plane-wall solution.</div>
+</div>
+<div class="paragraph">
+<p>Download the <a href="../_attachments/stent/radial.csv" class="xref attachment">5 ms radial profiles</a> in µmol/m³.
+Depth is in µm and increases away from the wall.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. Concentration at 5 ms in µmol/m³</caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
 <col style="width: 25%;">
 <col style="width: 25%;">
 </colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Depth (µm)</th>
+<th class="tableblock halign-left valign-top">Plane</th>
+<th class="tableblock halign-left valign-top">18 layers</th>
+<th class="tableblock halign-left valign-top">22 layers</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Name</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Values</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Units</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">280.06</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">278.19</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">278.79</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(u_{max}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum blood velocity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(5 0\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(cm/s\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">62.10</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">63.24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">62.91</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(D\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Drug diffusion coefficient</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(2.56 \times 10^{-4}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(cm^{2}/ min\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">7.05</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8.32</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8.39</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Drug release rate</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(0.2\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(1 / hour\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(R\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Artery radius</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(1\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(mm\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(L_{artery}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Arterysegment lenght</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(9\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(mm\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(L_{stent}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Stent lenght</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(6\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(mm\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(Mo\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Initial stent drug content</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(49.2\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(nmol\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.009</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−0.040</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−0.015</p></td>
 </tr>
 </tbody>
 </table>
 <div class="paragraph">
-<p>After converting units, we obtain these values:</p>
+<p>At the wall the difference from the plane reference falls from 0.67% to 0.45%.
+At 8 µm both discretizations give a negative value.
+Use the wall agreement to check the release scale. It does not establish accuracy throughout the layer.</p>
 </div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Name</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Values</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Units</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(u_{max}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum blood velocity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(0.5\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\ s^{-1}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(D\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Drug diffusion coefficient</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(4.266 \times 10^{-10}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m^{2}/ s\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Drug release rate</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(5.555\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(1 / s\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(R\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Artery radius</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(1 \times 10^{-3}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(L_{artery}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Arterysegment lenght</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(9 \times 10^{-3}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(L_{stent}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Stent lenght</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(6 \times 10^{-3}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(Mo\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Initial stent drug content</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(49.2\times 10^{-9}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(mol\)</p></td>
-</tr>
-</tbody>
-</table>
+<div class="paragraph">
+<p>The two numerical profiles use linear interpolation on the radial edges at 4.5 mm. The probe <code>onBand</code> is 0.5 mm upstream of this cut.</p>
+</div>
+<div class="paragraph">
+<p><a id="_post_process"></a></p>
+</div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_data_files"><a class="anchor" href="#_data_files"></a>3. Data files</h2>
+<h2 id="_check_the_amount_in_the_fluid"><a class="anchor" href="#_check_the_amount_in_the_fluid"></a>6. Check the amount in the fluid</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The case data files are available in Github <a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/stent/">here</a></p>
+<p>For a polygon with straight edges, the band area \(A_h\) differs slightly from the area used in the input law.</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\frac{A_h}{A}
+= \frac{64\sin(\pi/64)}{\pi}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Both meshes therefore receive 99.9598% of the smooth-cylinder release.
+The exact amount injected into the faceted lumen since the start is</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[I_h(t) = \frac{A_h}{A}\, M_0
+\left(1-e^{-k_r t}\right).\]
+</div>
+</div>
+<div class="paragraph">
+<p>Let \(S\) denote the integral of concentration over the fluid.
+Let \(F\) be the advective outflow and \(J\) the outward diffusive flux integrated over the inlet.</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+F &amp;= \int_{\rm out} u_z c\,dA,\\
+J &amp;= -\int_{\rm in} D\,\partial_n c\,dA,\\
+\dot S + F + J &amp;= A_h g(t).
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>Use the prescribed rate on the band.
+Replacing that rate by the gradient of the computed field would test gradient recovery instead.
+At the fixed inlet, a gradient estimate of \(J\) is available, so the resulting balance remains a diagnostic.</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p><a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/stent/arterial2d.cfg">CFG file</a> - [<a href="https://github.com/feelpp/toolbox/edit/master/examples/modules/heat/examples/stent/arterial2d.cfg">Edit the file</a>]</p>
+<p><code>Statistics_input_integrate</code> measures the prescribed input in mol/s.</p>
 </li>
 <li>
-<p><a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/stent/arterial2d.json">JSON file</a> - [<a href="https://github.com/feelpp/toolbox/edit/master/examples/modules/heat/examples/stent/arterial2d.json">Edit the file</a>]</p>
+<p><code>Statistics_inventory_integrate</code> measures the amount in the lumen in mol.</p>
+</li>
+<li>
+<p><code>Statistics_advection_integrate</code> measures the outgoing advective rate in mol/s.</p>
+</li>
+<li>
+<p><code>Normal_Heat_Flux_inflow</code> integrates the outward diffusive rate at the inlet in mol/s.</p>
+</li>
+<li>
+<p><code>Normal_Heat_Flux_stent</code> is the outward rate obtained from the gradient at the band. Its expected sign is negative.</p>
 </li>
 </ul>
 </div>
-<div class="sect2">
-<h3 id="_json_file"><a class="anchor" href="#_json_file"></a>3.1. Json file</h3>
-<div class="sect3">
-<h4 id="_names"><a class="anchor" href="#_names"></a>3.1.1. Names</h4>
 <div class="paragraph">
-<p>A model JSON file starts by giving names (long and short).</p>
+<p>The independent check integrates the stored linear field over every tetrahedron and its product with the quadratic velocity on every outlet triangle.
+For each step it differentiates storage with the solver&#8217;s time formula.
+For the cumulative check it adds the trapezoidal integral of the two outward rates to storage and subtracts \(I_h\).
+This check asks whether the amount still in the lumen plus the integrated outward transport accounts for the prescribed release.
+It combines a reconstructed inlet gradient with time quadrature and the finite precision of the saved fields.
+A small defect in this global sum can conceal local oscillations of opposite signs.</p>
 </div>
-<div class="listingblock">
+<div class="imageblock">
 <div class="content">
-<pre>"Name": "Drug Delivery in a Coronary Stent", <i class="conum" data-value="1"></i><b>(1)</b>
-"ShortName":"Stent",<i class="conum" data-value="2"></i><b>(2)</b></pre>
+<a class="image" href="../_images/stent-balance.svg"><img src="../_images/stent-balance.svg" alt="Cumulative release and storage in picomoles, and advective outflow on both meshes in picomoles per second."></a>
 </div>
+<div class="title">Figure 3. Release and stock refer to the 22-layer mesh. The lower panel compares the two outlet rates using the same sign convention.</div>
 </div>
-<div class="colist arabic">
-<table>
+<div class="paragraph">
+<p>Download the full balances for <a href="../_attachments/stent/stent-layer.csv" class="xref attachment">18 layers</a> or <a href="../_attachments/stent/stent-layer-fine.csv" class="xref attachment">22 layers</a>.
+In these tables the independent integral is in pmol, rates are in pmol/s and concentration is in mol/m³.
+For each nonzero field, the two position columns <code>min_z_mm</code> and <code>min_depth_um</code> locate a vertex at the minimum over the whole mesh.
+Depth is measured from the nominal radius. A minimum outside the section will be absent from the viewer.
+The storage derivative starts at the first positive time.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 2. Lumen balance at 250 ms</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
 <tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Name of the example, usually printed on-screen and in log files during simulations</td>
+<th class="tableblock halign-left valign-top">Quantity</th>
+<th class="tableblock halign-left valign-top">18 layers</th>
+<th class="tableblock halign-left valign-top">22 layers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Released on mesh (pmol)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.682986</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.682986</p></td>
 </tr>
 <tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>Short name of the example, it is used to create directories to store the results of the simulation of the model</td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stored (pmol)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.667768</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.667661</p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Integrated outward transport (pmol)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.015217</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.015324</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cumulative defect (pmol)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−9.85 × 10⁻⁷</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−9.25 × 10⁻⁷</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Advective outflow (pmol/s)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.332872</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.333682</p></td>
+</tr>
+</tbody>
 </table>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_parameters"><a class="anchor" href="#_parameters"></a>3.1.2. Parameters</h4>
 <div class="paragraph">
-<p>As shown above, we have those parameters. Note that we use \(kr\) instead of \(k\) because we use the <code>heat toolbox</code> and k is used in heat PDE.</p>
+<p>Compute the defect before rounding the table entries.
+Relative to the 18-layer case, refinement lowers the final stock by 0.016% and increases the final outflow by 0.243%.
+The maximum absolute cumulative defect relative to the release at each positive time stays below 0.000145% on both meshes.</p>
 </div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">  "Parameters":
-  {
-    "umax": "0.5",
-      "D":"4.266e-10",
-     "R": "1e-3",
-     "Mo":"49e-9",
-     "kr":"5.555e-5",
-     "lStent":"6e-3",
-  }</code></pre>
-</div>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_materials"><a class="anchor" href="#_materials"></a>3.1.3. Materials</h4>
 <div class="paragraph">
-<p>This section of the Model JSON file defines material properties linking the Physical Entities in the mesh data structures to these properties.</p>
+<p>The wall gradient responds more slowly than the imposed source.
+At 5 ms, the imposed rate is 2.732 pmol/s.
+Reversing the sign of the outward gradient estimate gives 2.551 and 2.635 pmol/s for 18 and 22 layers.
+By 250 ms those estimates recover 99.17% and 99.55% of the prescribed rate.</p>
 </div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">  "Materials":
-  {
-    "Fluid":
-      {
-         "markers":"Fluid",
-          "rho":"1.0",
-          "mu":"0",
-          "k":"D:D",
-          "Cp":"1.0"
-      }
-  },</code></pre>
-</div>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>3.1.4. Boundary Conditions</h4>
 <div class="paragraph">
-<p>This section of the Model JSON file defines the boundary conditions.</p>
+<p><a id="_results"></a></p>
 </div>
-<div class="listingblock">
+</div>
+</div>
+<div class="sect1">
+<h2 id="_check_the_sign_of_the_concentration"><a class="anchor" href="#_check_the_sign_of_the_concentration"></a>7. Check the sign of the concentration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelmeasuresstatisticsevaluation.hpp#L20-L42">statistics routine</a> evaluates extrema at quadrature points.
+The extrema of a continuous linear field on each tetrahedron occur at its vertices.
+Read both measures before interpreting a small negative value.</p>
+</div>
+<div class="paragraph">
+<p>To quantify the undershoot, cut each tetrahedron crossed by \(c=0\) and integrate \(-c\) over the part with \(c&lt;0\).
+Divide this amount by the net positive stock \(S\) at the same instant.
+This fraction is undefined at startup, when the stock is zero.</p>
+</div>
+<div class="imageblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">  "BoundaryConditions":
-  {
-      "temperature": <i class="conum" data-value="1"></i><b>(1)</b>
-      {
-           "Dirichlet": <i class="conum" data-value="2"></i><b>(2)</b>
-          {
-            "inflow": <i class="conum" data-value="3"></i><b>(3)</b>
-            {
-              "expr":"0" <i class="conum" data-value="4"></i><b>(4)</b>
-            }
-          },
-          "Neumann": <i class="conum" data-value="2"></i><b>(2)</b>
-          {
-            "stent": <i class="conum" data-value="3"></i><b>(3)</b>
-            {
-              "expr":"kr*M/(2*pi*R*lStent):kr:M:lStent:R" <i class="conum" data-value="4"></i><b>(4)</b>
-            },
-            "artery":<i class="conum" data-value="3"></i><b>(3)</b>
-            {
-              "expr":"0" <i class="conum" data-value="4"></i><b>(4)</b>
-            },
-            "outflow":<i class="conum" data-value="3"></i><b>(3)</b>
-            {
-              "expr":"0"<i class="conum" data-value="4"></i><b>(4)</b>
-            }
-          }
-      }
-  },</code></pre>
+<a class="image" href="../_images/stent-layers.svg"><img src="../_images/stent-layers.svg" alt="Percent undershoot and integrated negative fraction at every positive time on both meshes."></a>
 </div>
+<div class="title">Figure 4. The first panel divides the magnitude of the most negative nodal value by the peak. The second divides integrated negative concentration by net stock.</div>
 </div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>the field name of the toolbox to which the boundary condition is associated</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>the type of boundary condition to apply</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>the physical entity (associated to the mesh) to which the condition is applied</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="4"></i><b>4</b></td>
-<td>the mathematical expression associated to the condition</td>
-</tr>
-</table>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_ininitial_conditions"><a class="anchor" href="#_ininitial_conditions"></a>3.1.5. InInitial Conditions</h4>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">  "InitialConditions" : {
-        "temperature" : {
-            "" : {
-                "" : { "expr" : "0" }
-            }
-        }
-    },</code></pre>
-</div>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_post_process"><a class="anchor" href="#_post_process"></a>3.1.6. Post Process</h4>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">"PostProcess": <i class="conum" data-value="1"></i><b>(1)</b>
-    {
-	     "Exports":  <i class="conum" data-value="2"></i><b>(2)</b>
-	      {
-          "fields":["temperature","pid"] <i class="conum" data-value="3"></i><b>(3)</b>
-        },
-         "Measures": <i class="conum" data-value="4"></i><b>(4)</b>
-        {
-            "Points": <i class="conum" data-value="5"></i><b>(5)</b>
-            {
-                "pointA": <i class="conum" data-value="6"></i><b>(6)</b>
-                {
-                    "coord":"{0,R/2.0, 9e-3}", <i class="conum" data-value="7"></i><b>(7)</b>
-                    "fields":"temperature" <i class="conum" data-value="8"></i><b>(8)</b>
-                }
-            }
-        }
-    }</code></pre>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>the name of the section</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>the <code>Exports</code> identifies the toolbox fields that have to be exported for visualisation</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>the list of fields to be exported</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="4"></i><b>4</b></td>
-<td>the <code>Mesures</code> identifies the toolbox</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="5"></i><b>5</b></td>
-<td>the type of area to be measured, here <code>Point</code></td>
-</tr>
-<tr>
-<td><i class="conum" data-value="6"></i><b>6</b></td>
-<td>the name of the Point, here "pointA"</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="7"></i><b>7</b></td>
-<td>the coordinates of the point "pointA"</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="8"></i><b>8</b></td>
-<td>the type of measure to do, here <code>temperature</code></td>
-</tr>
-</table>
-</div>
-</div>
+<div class="paragraph">
+<p>Download the <a href="../_attachments/stent/sensitivity.csv" class="xref attachment">mesh comparison at matching times</a>.
+The columns <code>band</code> and <code>near_wall</code> contain the two corresponding probe readings in µmol/m³.
+The columns <code>negative</code>, <code>undershoot</code>, <code>recovery</code> and <code>defect</code> are percentages.
+Recovery compares the inward gradient estimate with the prescribed rate.
+The cumulative defect uses the release on the mesh as denominator.</p>
 </div>
 <div class="sect2">
-<h3 id="_cfg_file"><a class="anchor" href="#_cfg_file"></a>3.2. CFG file</h3>
+<h3 id="_what_limits_the_comparison"><a class="anchor" href="#_what_limits_the_comparison"></a>7.1. What limits the comparison?</h3>
 <div class="paragraph">
-<p>The Model CFG (<code>.cfg</code>) files allow to pass command line options to Feel++ applications. In particular, it allows to</p>
+<p>Only the radial spacing changes between the two runs.
+Both meshes approximate the circular wall with the same 64 chords.
+At the midpoint of each chord the boundary is about 1.20 µm inside the ideal radius.
+The prescribed axial speed is tangent to the faceted wall but vanishes exactly only at its vertices.
+Neither the angular resolution nor the time step is varied in this comparison.</p>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p>setup the mesh</p>
-</li>
-<li>
-<p>define the solution strategy and configure the linear/non-linear algebraic solvers.</p>
-</li>
-</ul>
+<div class="paragraph">
+<p>The P1 field can change sign near the ends of the band and at the outlet.</p>
 </div>
-<div class="listingblock">
-<div class="title">cfg file configuration</div>
+<div class="imageblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">directory=Stent2DExport/1 <i class="conum" data-value="1"></i><b>(1)</b>
-case.dimension=3 <i class="conum" data-value="2"></i><b>(2)</b>
-case.discretization=P1 <i class="conum" data-value="3"></i><b>(3)</b>
-
-[heat] <i class="conum" data-value="4"></i><b>(4)</b>
-mesh.filename=$cfgdir/arterial3d_v3.msh <i class="conum" data-value="5"></i><b>(5)</b>
-#gmsh.hsize=2e-4#0.01#0.05
-
-filename=$cfgdir/arterial2d.json <i class="conum" data-value="6"></i><b>(6)</b>
-
-velocity-convection={0,0,umax*((R^2)-(x^2)_(y^2))/(R^2)}:umax:R:x:y:D <i class="conum" data-value="7"></i><b>(7)</b>
-initial-solution.temperature=0 <i class="conum" data-value="8"></i><b>(8)</b>
-
-pc-type=lu #gasm <i class="conum" data-value="9"></i><b>(9)</b>
-do_export_all=1 <i class="conum" data-value="10"></i><b>(10)</b>
-
-ksp-maxit=1000 <i class="conum" data-value="11"></i><b>(11)</b>
-stabilization-gls=1 <i class="conum" data-value="12"></i><b>(12)</b>
-
-ksp-rtol=1e-20 <i class="conum" data-value="13"></i><b>(13)</b>
-snes-rtol=1e-20 <i class="conum" data-value="13"></i><b>(13)</b>
-snes-ksp-rtol=1e-20 <i class="conum" data-value="13"></i><b>(13)</b>
-
-[heat.bdf]
-order=2 <i class="conum" data-value="14"></i><b>(14)</b>
-
-[ts]
-time-step=1e-4 <i class="conum" data-value="15"></i><b>(15)</b>
-time-final=1 <i class="conum" data-value="16"></i><b>(16)</b>
-#restart.at-last-save=true <i class="conum" data-value="17"></i><b>(17)</b></code></pre>
+<a class="image" href="../_images/stent-outlet.svg"><img src="../_images/stent-outlet.svg" alt="Signed early advective outflow and the near-wall outlet probe on both radial meshes."></a>
 </div>
+<div class="title">Figure 5. The top panel expands the first 125 ms of the outlet history. The lower panel follows one point 5 µm below the wall over all 250 steps. A horizontal rule marks zero on each plot.</div>
 </div>
-<div class="colist arabic">
-<table>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 3. Extremes over the 250 positive times</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
 <tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>the directory where the results are exported: 1 for part1 and 2 for part2</td>
+<th class="tableblock halign-left valign-top">Quantity</th>
+<th class="tableblock halign-left valign-top">18 layers</th>
+<th class="tableblock halign-left valign-top">22 layers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Minimum outflow (pmol/s)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−0.003460 at 103 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−0.003181 at 102 ms</p></td>
 </tr>
 <tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>the dimension of the application, by default 3D</td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Steps with negative outflow</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">80</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">78</p></td>
 </tr>
 <tr>
-<td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>we use \(\mathbb{P1}\)</td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Largest nodal undershoot (% of peak)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.606 at 1 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.308 at 1 ms</p></td>
 </tr>
 <tr>
-<td><i class="conum" data-value="4"></i><b>4</b></td>
-<td>toolbox prefix</td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Largest negative fraction (% of stock)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0849 at 78 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0607 at 94 ms</p></td>
 </tr>
 <tr>
-<td><i class="conum" data-value="5"></i><b>5</b></td>
-<td>the mesh file</td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Minimum nodal value (µmol/m³)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−23.29 at 180 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−23.76 at 180 ms</p></td>
 </tr>
-<tr>
-<td><i class="conum" data-value="6"></i><b>6</b></td>
-<td>the associated Json file</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="7"></i><b>7</b></td>
-<td>the velocity expression</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="8"></i><b>8</b></td>
-<td>the initial solution: here the temperature take the role of the concentration</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="9"></i><b>9</b></td>
-<td>the chosen method for decomposition</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="10"></i><b>10</b></td>
-<td>to export all result</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="11"></i><b>11</b></td>
-<td>to change the maximum iteration for each step</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="12"></i><b>12</b></td>
-<td>as we compute convection, we need to apply stabilisation</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="13"></i><b>13</b></td>
-<td>to change the tolerance into \(1e-20\)</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="14"></i><b>14</b></td>
-<td>heat.bdf</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="15"></i><b>15</b></td>
-<td>time step : 1e-4s</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="16"></i><b>16</b></td>
-<td>time final : 1s</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="17"></i><b>17</b></td>
-<td>restart at last save</td>
-</tr>
+</tbody>
 </table>
+<div class="paragraph">
+<p>The largest negative fraction of the inventory decreases with refinement.
+The most negative nodal value occurs at the outlet rim at 180 ms on both meshes and grows slightly in magnitude.
+A negative outward advective rate here reflects numerical undershoot. The velocity profile points downstream throughout the interior.
+Both meshes give small outflows of alternating sign during startup.
+Neither the first nonzero outlet sample nor the first crossing of zero gives a reliable arrival time.
+An arrival criterion would require a stated detection threshold and a separate check of the probe under spatial and temporal refinement.</p>
+</div>
+<div class="paragraph">
+<p>The <code>nearWall</code> reading is negative at 130 and 129 of the 250 positive times, respectively.
+The two meshes support a comparison of total storage during startup.
+They leave a substantial uncertainty in local concentrations where the tracer signal is weak.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_results"><a class="anchor" href="#_results"></a>4. Results</h2>
+<h2 id="_replay_the_measurements"><a class="anchor" href="#_replay_the_measurements"></a>8. Replay the measurements</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>We obtain those curves:</p>
+<p><a href="../_attachments/stent/history.json" class="xref attachment">Study index and SHA-256 checksums</a></p>
+</div>
+<div class="paragraph">
+<p>Keep the two run archives and extract them into separate directories named <code>stent-layer</code> and <code>stent-layer-fine</code>.
+Each archive includes the mesh with its original precision, the EnSight fields and the unmodified solver table.
+The file <code>run.json</code> records the software versions. The scripts use <code>feelpp-results</code> and the Python packages listed there.
+The tables and the viewer work without the Python environment.</p>
+</div>
+<div class="paragraph">
+<p>With the matching environment, run these checks inside the first directory.
+Replace the archive name in the second directory.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">python3 -B checks/test_stent_balance.py
+python3 -B checks/replay_stent.py ../heat-stent-layer.zip replay
+python3 -B checks/plot_strip.py replay/fields.zip replay/strip.png</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then run the comparison from either directory to regenerate the two profiles and the sensitivity table.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">python3 -B checks/compare_stent.py ../stent-layer/replay ../stent-layer-fine/replay comparison</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Inspect <code>replay/differences.csv</code> for the difference between independent integration and the solver measurements.
+The replay maps each EnSight vertex back to the original mesh because rounding the coordinates of the thinnest cells can affect their gradients.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_download_the_runs"><a class="anchor" href="#_download_the_runs"></a>9. Download the runs</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Each EnSight ZIP includes the original inputs, measurements and scripts for replay.
+The recipe records the solver, command and file checksums.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Illustration</caption>
 <colgroup>
-<col style="width: 100%;">
+<col style="width: 25%;">
+<col style="width: 75%;">
 </colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Run</th>
+<th class="tableblock halign-left valign-top">Feel++ 0.112.0 downloads</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><span class="image"><img src="../_images/stent/result_5em10.png" alt="400" width="400"></span></p>
-</div></div></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">18 layers</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ab450d7da8d8e283a1408/download">EnSight ZIP (32.7 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab447d7da8d8e283a13f5/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab446d7da8d8e283a13f2/download">Viewer ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab448d7da8d8e283a13f9/download">PNG</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">22 layers</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ab466d7da8d8e283a1428/download">EnSight ZIP (34.3 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab45dd7da8d8e283a1416/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab45bd7da8d8e283a1410/download">Viewer ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab45ed7da8d8e283a141c/download">PNG</a></p></td>
 </tr>
 </tbody>
 </table>
-<div class="paragraph">
-<p>But as we see, the result is not good, so we try another value of D =  \(4.266 \times 10^{-8}\)</p>
 </div>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 2. Illustration</caption>
-<colgroup>
-<col style="width: 100%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><span class="image"><img src="../_images/stent/result_5em8.png" alt="400" width="400"></span></p>
-</div></div></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>and also D = \(4.266 \times 10^{-6}\)</p>
 </div>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 3. Illustration</caption>
-<colgroup>
-<col style="width: 100%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><span class="image"><img src="../_images/stent/result_5em6.png" alt="400" width="400"></span></p>
-</div></div></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>We see that we get positive values when D increases.</p>
-</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>10. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-dokos2017Diffusion"><p>Dokos S. Models of Diffusion and Heat Transfer. In: Modelling Organs, Tissues, Cells and Devices. Springer Berlin Heidelberg; 2017. p. 237–61. <a href="https://doi.org/10.1007/978-3-642-54801-7_7">doi:10.1007/978-3-642-54801-7_7</a> <a data-pagefind-ignore href="#cite-dokos2017Diffusion-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li>
+<li id="ref-stent2010Transport"><p>Vairo G, Cioffi M, Cottone R, Dubini G, Migliavacca F. Drug release from coronary eluting stents: A multidomain approach. Journal of Biomechanics. 2010 May;43(8):1580–9. <a href="https://doi.org/10.1016/j.jbiomech.2010.01.033">doi:10.1016/j.jbiomech.2010.01.033</a> <a data-pagefind-ignore href="#cite-stent2010Transport-1" aria-label="Return to citation 2, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">
-  <span class="prev"><a href="../cell/index.html">Uptake in a cell</a></span>
+  <span class="prev"><a href="../cell/index.html">Uptake at a spherical membrane</a></span>
   <span class="next"><a href="../opus/index.html">Electronic components</a></span>
 </nav>
 </article>

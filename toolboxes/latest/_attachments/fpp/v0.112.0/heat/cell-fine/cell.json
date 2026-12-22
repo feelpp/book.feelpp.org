@@ -1,0 +1,84 @@
+{
+  "Name": "Diffusion to a spherical absorbing surface",
+  "ShortName": "SphericalCell",
+  "Meshes": {
+    "heat": {
+      "Import": {
+        "filename": "$cfgdir/cell.geo"
+      }
+    }
+  },
+  "Materials": {
+    "medium": {
+      "markers": "fluid",
+      "k": "50",
+      "rho": "1",
+      "Cp": "1"
+    }
+  },
+  "InitialConditions": {
+    "heat": {
+      "temperature": {
+        "Expression": {
+          "initial": {
+            "expr": "100"
+          }
+        }
+      }
+    }
+  },
+  "BoundaryConditions": {
+    "heat": {
+      "convective_heat_flux": {
+        "uptake": {
+          "markers": "cell-membrane",
+          "h": "500",
+          "Text": "0"
+        }
+      },
+      "flux": {
+        "closed": {
+          "markers": ["exterior-walls", "symmetry"],
+          "expr": "0"
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "heat": {
+      "Exports": {
+        "fields": ["temperature"]
+      },
+      "Measures": {
+        "Points": {
+          "pointA": {
+            "coord": "{50.5,0,0}",
+            "fields": "temperature"
+          }
+        },
+        "Normal-Heat-Flux": {
+          "gradient": {
+            "markers": "cell-membrane"
+          }
+        },
+        "Statistics": {
+          "stockPmol": {
+            "markers": "fluid",
+            "type": "integrate",
+            "expr": "0.000006*heat_T:heat_T"
+          },
+          "uptakePmolPerS": {
+            "markers": "cell-membrane",
+            "type": "integrate",
+            "expr": "0.000006*500*heat_T:heat_T"
+          },
+          "surface": {
+            "markers": "cell-membrane",
+            "type": "mean",
+            "expr": "heat_T:heat_T"
+          }
+        }
+      }
+    }
+  }
+}

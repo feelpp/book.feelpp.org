@@ -1,0 +1,139 @@
+{
+  "Name": "Mass transfer from a stent to a fluid",
+  "ShortName": "Stent",
+  "Models": {
+    "heat": {
+      "setup": {
+        "convection": "{0,0,umax*(1-(x^2+y^2)/R^2)}:umax:R:x:y"
+      }
+    }
+  },
+  "Parameters": {
+    "umax": 0.5,
+    "D": 4.266e-10,
+    "R": 0.001,
+    "Mo": 4.92e-8,
+    "kr": 0.00005555,
+    "lStent": 0.006
+  },
+  "Meshes": {
+    "heat": {
+      "Import": {
+        "filename": "$cfgdir/arterial_3d.geo"
+      }
+    }
+  },
+  "Materials": {
+    "Fluid": {
+      "markers": "Fluid",
+      "rho": "1",
+      "Cp": "1",
+      "k": "D:D"
+    }
+  },
+  "BoundaryConditions": {
+    "heat": {
+      "temperature": {
+        "inflow": {
+          "expr": "0"
+        }
+      },
+      "flux": {
+        "stent": {
+          "expr": "kr*Mo*exp(-kr*t)/(2*Pi*R*lStent):kr:Mo:t:R:lStent"
+        },
+        "artery": {
+          "expr": "0"
+        },
+        "outflow": {
+          "expr": "0"
+        }
+      }
+    }
+  },
+  "InitialConditions": {
+    "heat": {
+      "temperature": {
+        "Expression": {
+          "initial": {
+            "markers": "Fluid",
+            "expr": "0"
+          }
+        }
+      }
+    }
+  },
+  "PostProcess": {
+    "heat": {
+      "Exports": {
+        "fields": [
+          "temperature"
+        ]
+      },
+      "Measures": {
+        "Normal-Heat-Flux": {
+          "inflow": {
+            "markers": "inflow",
+            "direction": "outward"
+          },
+          "outflow": {
+            "markers": "outflow",
+            "direction": "outward"
+          },
+          "artery": {
+            "markers": "artery",
+            "direction": "outward"
+          },
+          "stent": {
+            "markers": "stent",
+            "direction": "outward"
+          }
+        },
+        "Statistics": {
+          "inventory": {
+            "type": "integrate",
+            "expr": "heat_T:heat_T",
+            "markers": "Fluid"
+          },
+          "input": {
+            "type": "integrate",
+            "expr": "kr*Mo*exp(-kr*t)/(2*Pi*R*lStent):kr:Mo:t:R:lStent",
+            "markers": "stent"
+          },
+          "advection": {
+            "type": "integrate",
+            "expr": "umax*(1-(x^2+y^2)/R^2)*heat_T:umax:R:x:y:heat_T",
+            "markers": "outflow"
+          },
+          "flow": {
+            "type": "integrate",
+            "expr": "umax*(1-(x^2+y^2)/R^2):umax:R:x:y",
+            "markers": "outflow"
+          },
+          "extrema": {
+            "field": "temperature",
+            "type": [
+              "min",
+              "max"
+            ],
+            "markers": "Fluid"
+          }
+        },
+        "Points": {
+          "pointA": {
+            "coord": "{0,5e-4,9e-3}",
+            "fields": "temperature"
+          },
+          "nearWall": {
+            "coord": "{9.95e-4,0,9e-3}",
+            "fields": "temperature"
+          },
+          "onBand": {
+            "coord": "{1e-3,0,4e-3}",
+            "fields": "temperature"
+          }
+        }
+      }
+    }
+  }
+}

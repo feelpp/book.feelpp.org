@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Example : Electronic component cooling :: Feel++ Docs</title>
+    <title>Electronic component cooling :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/heat/opus/index.html">
     <link rel="prev" href="../stent/index.html">
     <link rel="next" href="../radiative_cavity/index.html">
-    <meta name="description" content="Compare cooling configurations for electronic components.">
+    <meta name="description" content="Compare chip temperatures at two air flow rates, distinguish the outlet averages and check the energy balance of the OPUS board.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -19,8 +19,6 @@
 <script>!function(l,p){if(l.protocol!==p&&l.host=="docs.antora.org"){l.protocol=p}else if(/\.gitlab\.io$/.test(l.host)){l.replace(p+"//docs.antora.org"+l.pathname.substr(l.pathname.indexOf("/",1))+l.search+l.hash)}}(location,"https:")</script>
 
 
-  <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2" charset="utf-8"></script>
-  <script src="https://cdn.jsdelivr.net/npm/d3@7" charset="utf-8"></script>
 
 <script type="text/x-mathjax-config">
 MathJax.Hub.Config({
@@ -91,13 +89,7 @@ MathJax.Hub.Config({
   }
 });
 </script>
-<!--<script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.3/MathJax.js?config=TeX-MML-AM_CHTML"></script>-->
-<!-- <script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-MML-AM_CHTML' async></script> -->
-<script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-AMS_CHTML'></script>
-<!--<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.6.0/MathJax.js?config=TeX-MML-AM_HTMLorMML"></script>-->
-
-<!--<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.9.0/katex.min.css" integrity="sha384-TEMocfGvRuD1rIAacqrknm5BQZ7W7uWitoih+jMNFXQIbNl16bO8OZmylH/Vi/Ei" crossorigin="anonymous">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.9.0/katex.min.js" integrity="sha384-jmxIlussZWB7qCuB+PgKG1uLjjxbVVIayPJwi6cG6Zb4YKq0JIw+OMnkkEC7kYCq" crossorigin="anonymous"></script>-->
+<script src="../../../../_/mathjax/MathJax.js?config=TeX-AMS_CHTML"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=UA-65761593-1"></script>
 <script>function gtag(){dataLayer.push(arguments)};window.dataLayer=window.dataLayer||[];gtag('js',new Date());gtag('config','UA-65761593-1')</script>
 <script>var uiRootPath = '../../../../_'</script>
@@ -586,7 +578,7 @@ MathJax.Hub.Config({
     <span class="nav-text">Diffusion</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../cell/index.html">Uptake in a cell</a>
+    <a class="nav-link" href="../cell/index.html">Uptake at a spherical membrane</a>
   </li>
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../stent/index.html">Drug delivery from a stent</a>
@@ -1178,1581 +1170,611 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Example : Electronic component cooling</h1>
+<h1 class="page">Electronic component cooling</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="../index.html" class="xref page">Heat Transfer gallery</a></p>
+<p><a href="../index.html" class="xref page">Heat Transfer gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../heat.html" class="xref page">Command</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
 </div>
 <div class="paragraph">
-<p>This test case has been proposed by <a href="mailto:Anabelle.Le-Hyaric@eads.net">Annabelle Le-Hyaric</a> and
-<a href="mailto:michel.fouquembergh@eads.net">Michel Fouquembergh</a> formerly at AIRBUS.</p>
-</div>
-<div class="paragraph">
-<p>We consider a 2D model representative of the neighboring of an electronic component submitted to a
-cooling air flow.  It is described by four geometrical domains in \(\mathbb{R}^2\) named
-\(\Omega_i,i=1,2,3,4\), see figure. We suppose the velocity \(\vec{v}\) is known
-in each domain --- for instance in \(\Omega_4\) it is the solution of previous Navier-Stokes
-computations.  --- The temperature \(T\) of the domain \(\Omega = \cup_{i=1}^4 \Omega_i\) is
-then solution of heat transfer equation :</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{equation}
-  \label{eq:1}
-  \rho C_i \Big( \frac{\partial T}{\partial t} + \vec{v} \cdot \nabla T \Big)
-      - \nabla \cdot \left( k_i \nabla T \right) = Q_i,\quad i=1,2,3,4
-\end{equation}\]
-</div>
-</div>
-<div class="paragraph">
-<p>where \(t\) is the time and in each sub-domain \(\Omega_i\), \(\rho C_i\) is
-the volumic thermal capacity, \(k_i\) is thermal conductivity and \(Q_i\)
-is a volumic heat dissipated.</p>
+<p><strong>Can the upper chip exceed 340 K while its mean stays below that value?</strong>
+In test 1a the first mesh vertex on the upper chip reaches more than 340 K at <strong>736 s</strong>.
+At 1,500 s the chip mean is still <strong>337.18 K</strong> and its hottest vertex is at <strong>340.91 K</strong>.
+Reducing the air flow by a factor of seven raises the mean to <strong>394.10 K</strong> at the same time.
+The 340 K value comes from the OPUS exercise. Apply it separately to the mean and to the peak.</p>
 </div>
 <div class="imageblock">
 <div class="content">
-<img src="../_images/opus/eads_geometry.png" alt="eads geometry">
+<a class="image" href="../_images/opus/overview.png"><img src="../_images/opus/overview.png" alt="The upper chip is warmer in both cases. At the lower air flow in test 3 a warmer region extends above it."></a>
 </div>
-</div>
-<div class="paragraph">
-<p>One should notice that the convection term in heat transfer equation
-may lead to spatial oscillations which can be overcome by
-Petrov-Galerkin type or continuous interior penalty stabilization
-techniques.</p>
-</div>
-<div class="paragraph">
-<p>Integrated circuits (ICs) (domains \(\Omega_1\) and \(\Omega_2\) ) are respectively soldered
-on PCB at \(\mathbf{x1}=(e_{Pcb}, h_1)\) and \(\mathbf{x_2}=(e_{Pcb}, h_2)\). They are
-considered as rectangles with width \(e_{IC}\) and height \(h_{IC}\). The printed circuit
-board (PCB) is a rectangle \(\Omega_3\) of width \(e_{PCB}\) and height \(h_{PCB}\). The
-air(Air) is flowing along the PCB in domain \(\Omega_4\). Speed in the air channel
-\(\Omega_4\) is supposed to have a parabolic profile function of \(x\) coordinate. Its
-expression is simplified as follows (notice that \(\vec{v}\) is normally solution of
-Navier-Stokes equations; the resulting temperature and velocity fields should be quite different
-from that simplified model), we have for all \(0 \leq y \leq h_{PCB}\)</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{equation}
-  \label{eq:2}
-  \begin{array}[c]{rl}
-    e_{Pcb} + e_{Ic} \leq x \leq e_{Pcb} + e_a, &amp; \displaystyle \vec{v} = \frac{3}{2 (e_a-e_{Ic})}\ D\ \Big( 1 - \Big( \frac{x - ( \frac{e_a+e_{Ic}}{2} + e_{Pcb})}{\frac{(e_a-e_{Ic})}{2}} \Big)^2 \Big)\ f(t)\ \vec{y}\\
-    e_{Pcb}  \leq x \leq e_{Pcb} + e_{Ic}, &amp; \vec{v} = 0
-  \end{array}
-\end{equation}\]
-</div>
-</div>
-<div class="paragraph">
-<p>where \(f\) is a function of time modelling the starting of the PCB ventilation, <em>i. e.</em></p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{equation}
-  \label{eq:13}
-  f(t) = 1-\exp(-\frac{t}{3}),
-\end{equation}\]
-</div>
-</div>
-<div class="paragraph">
-<p>\(D\) is the air flow rate, see table~\vref{tab:1} and \(\vec{y}=(0, 1)^T\) is the unit
-vector along the \(y\) axis. A quick verification shows that</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{equation}
-  \label{eq:18}
-  \int_{\Gamma_4 \cap \Omega_4} \vec{v} \cdot \vec{n} = \int_{\Gamma_4 \cap \Omega_4} v_y = D
-\end{equation}\]
-</div>
-</div>
-<div class="paragraph">
-<p>The medium velocity \(\vec{v}_i = \vec{0}, i=1,2,3\) in the solid domains
-\(\Omega_i, i=1,2,3\).</p>
-</div>
-<div class="paragraph">
-<p>ICs dissipate heat, we have respectively</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{equation}
-  \label{eq:12}
-  \begin{array}[c]{rl}
-    Q_1 &amp;= Q \big( 1 - \exp(-t) \big)\quad \text{ in } \Omega_1\\
-    Q_2 &amp;= Q \big( 1 - \exp(-t) \big)\quad \text{ in } \Omega_2\\
-  \end{array}
-\end{equation}\]
-</div>
-</div>
-<div class="paragraph">
-<p>where \(Q\) is defined in table~\vref{tab:1}.</p>
-</div>
-<div class="paragraph">
-<p>We shall denote \(\vec{n}_{|{\Omega_i}} = \vec{n}_i\) denotes the unit outward normal to
-\(\Omega_i\) and \(\vec{n}_{|{\Omega_j}} = \vec{n}_j\) denotes the unit outward normal to
-\(\Omega_j\).</p>
+<div class="title">Figure 1. At 1,500 s the same colour denotes the same temperature in both runs. Test 1a supplies seven times the flow of test 3. The maps stretch the width by a factor of nine. The dashed lines cross the two chip centres.</div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>1. Boundary conditions</h2>
+<h2 id="_inspect_the_cooling_channel"><a class="anchor" href="#_inspect_the_cooling_channel"></a>1. Inspect the cooling channel</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>We set</p>
+<p><a href="../_attachments/opus/history.json" class="xref attachment study-view">Compare chip cooling over time</a></p>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p>on \(\Gamma_3 \cap \Omega_3\), a zero flux (Neumann-like) condition</p>
-</li>
-</ul>
+<div class="paragraph">
+<p>The reader opens on tests 1a and 3. Each pair shows <strong>temperature</strong> on the left and <strong>prescribed air speed</strong> on the right.
+The window extends across the board, the upper chip and the duct, from 78 to 90 mm above the inlet.
+Look near the board contact at \(x=2\) mm and \(y=87\) mm for the hottest vertex in test 1a at 1,500 s.
+The two histories give area means over this window. The chip averages below use the whole component.
+Use <strong>First</strong> and <strong>Next</strong> to follow the two ramps. At 3 s the heat source has reached 95% of its final value while the air flow has reached 63%.
+Use <strong>Last</strong> to compare the late temperature gradients. Keep the 290–410 K and 0–5.25 m/s scales for comparisons.
+To resolve smaller variations in test 1a alone, set a custom temperature range of 300–345 K.</p>
 </div>
-<div class="stemblock">
-<div class="content">
-\[\begin{equation}
-  \label{eq:10}
-  -k_3\ \nabla T \cdot \vec{n}_3\ =\ 0;
-\end{equation}\]
+<div class="paragraph">
+<p>Select <strong>1G</strong> for the steady temperature, prescribed air speed or magnitude of the conductive flux.
+Each field archive preserves the physical aspect ratio.
+The full-domain EnSight archive contains the entire board and both chips, including every saved temperature.
+The display interpolates temperature along the cuts through the exported triangles and samples the prescribed speed at the displayed vertices.
+The transient views keep 160 states, every second from 0 to 10 s and every ten seconds thereafter.
+The archives keep all 1,501 states per full transient run. For an intermediate time, open the relevant full archive.</p>
 </div>
+<div class="paragraph">
+<p><a href="../_attachments/opus/history.json" class="xref attachment">Field and archive index (JSON)</a> · <a href="../_attachments/opus/cooling.csv" class="xref attachment">Temperature histories (CSV)</a> · <a href="../_attachments/opus/cuts.csv" class="xref attachment">Cross-sections (CSV)</a> · <a href="../_attachments/opus/balance.csv" class="xref attachment">Final measurements and heat budgets (CSV)</a></p>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p>on \(\Gamma_3 \cap \Omega_4\), a zero flux (Robin-like) condition</p>
-</li>
-</ul>
-</div>
-<div class="stemblock">
-<div class="content">
-\[  \begin{equation}
-    \label{eq:7}
-    (-k_4\ \nabla T + \rho C_4 T  \mathbf{v} ) \cdot \vec{n}_4\ =\ 0;
-  \end{equation}\]
-</div>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>on \(\Gamma_4, (0 \leq x \leq e_{Pcb}+e_a, y=0)\) the temperature is set (Dirichlet condition)</p>
-</li>
-</ul>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{equation}
-  \label{eq:11}
-  T\ = T_0;
-\end{equation}\]
-</div>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>between \(\Gamma_1\) and \(\Gamma_2\), periodic conditions</p>
-</li>
-</ul>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{equation}
-  \label{eq:9}
-  \begin{array}{rl}
-  T_{\big|\mathbf{x} = 0} &amp;= T_{\big|\mathbf{x} = e_{Pcb} + e_{a}} \\
-  -k_3\ \nabla T \cdot \vec{n}_{3_{\big|\mathbf{x} = 0}} &amp;= k_4\ \nabla T \cdot \vec{n}_4{_{\big|\mathbf{x} = e_{Pcb} + e_{a}}};
-\end{array}
-\end{equation}\]
-</div>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>at interfaces between the ICs and PCB, there is a thermal contact conductance:</p>
-</li>
-</ul>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{equation}
-\label{eq:5}
-\begin{array}{rl}
-  -k_1\ \nabla T \cdot \vec{n}_1 - k_3\ \nabla T \cdot \vec{n}_3 = r_{13}\big( T_{\partial \Omega_1} - T_{\partial \Omega_3} \big)\\
-  -k_2\ \nabla T \cdot \vec{n}_2 - k_3\ \nabla T \cdot \vec{n}_3 = r_{23}\big( T_{\partial \Omega_2} - T_{\partial \Omega_3} \big);\\
-\end{array}
-\end{equation}\]
-</div>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>on other internal boundaries, the coontinuity of the heat flux and temperature, on
-\(\Gamma_{ij} = \Omega_i \cap \Omega_j \neq \emptyset\)</p>
-</li>
-</ul>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{equation}
-\label{eq:6}
-\begin{array}{rl}
-  T_i &amp;= T_j \\
-  k_i\ \nabla T \cdot \vec{n}_i &amp;= -k_j\ \nabla T \cdot \vec{n}_j.
-\end{array}
-\end{equation}\]
+<div class="sect2">
+<h3 id="_why_the_two_peak_temperatures_cross_at_different_steps"><a class="anchor" href="#_why_the_two_peak_temperatures_cross_at_different_steps"></a>1.1. Why the two peak temperatures cross at different steps</h3>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelmeasuresstatisticsevaluation.hpp#L20-L42">Heat statistics routine</a> samples temperature at quadrature points for Statistics_IC2_max.
+A linear temperature on a triangle attains its maximum at a vertex. The interior samples can miss it.
+At 736 s in test 1a the hottest exported IC2 vertex is at 340.00085 K while the highest quadrature sample is at 339.99884 K.
+The sampled peak first exceeds 340 K at 737 s.
+Compare the columns 1a_IC2_nodal_max_K and 1a_IC2_quadrature_max_K in the temperature histories.
+Both times are first crossings among saved samples. The browser skips from 730 to 740 s.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_initial_condition"><a class="anchor" href="#_initial_condition"></a>2. Initial condition</h2>
+<h2 id="_run_test_1a"><a class="anchor" href="#_run_test_1a"></a>2. Run test 1a</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>At \(t=0s\), we set \(T = T_0\).</p>
-</div>
-<div class="sect2">
-<h3 id="_inputs"><a class="anchor" href="#_inputs"></a>2.1. Inputs</h3>
-<div class="paragraph">
-<p>The table displays the various fixed and variables parameters of this test-case.</p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Table of fixed and variable parameters</caption>
-<colgroup>
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Name</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Nominal Value</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Range</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Units</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-center valign-top" colspan="2"><p class="tableblock">Parameters</p></td>
-<td class="tableblock halign-left valign-top" colspan="3"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(t\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">time</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\([0, 1500\)]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(s\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(Q\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heat source</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(10^{6}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\([0, 10^{6}\)]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W \cdot m^{-3}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top" colspan="5"></td>
-</tr>
-<tr>
-<td class="tableblock halign-center valign-top" colspan="2"><p class="tableblock">IC Parameters</p></td>
-<td class="tableblock halign-left valign-top" colspan="3"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k_1 = k_2 =  k_{IC}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thermal conductivity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(2\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\([0. 2,150 \)]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W \cdot m^{-1} \cdot K^{-1}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(r_{13} = r_{23} = r\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thermal conductance</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(100\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\([10^{-1},10^{2} \)]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W \cdot m^{-2} \cdot K^{-1}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\rho C_{IC}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heat capacity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(1. 4 \cdot 10^{6}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(J \cdot m^{-3} \cdot K^{-1}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(e_{IC}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thickness</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(2\cdot 10^{-3}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(h_{IC} = L_{IC}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">height</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(2\cdot 10^{-2}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(h_{1}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">height</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(2\cdot 10^{-2}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(h_{2}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">height</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(7\cdot 10^{-2}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top" colspan="5"></td>
-</tr>
-<tr>
-<td class="tableblock halign-center valign-top" colspan="2"><p class="tableblock">PCB Parameters</p></td>
-<td class="tableblock halign-left valign-top" colspan="3"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k_3 =  k_{Pcb}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thermal conductivity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(0. 2\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W \cdot m^{-1} \cdot K^{-1}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\rho C_{3}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heat capacity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(2 \cdot 10^{6}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(J \cdot m^{-3} \cdot K^{-1}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(e_{Pcb}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thickness</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(2\cdot 10^{-3}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(h_{Pcb}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">height</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(13\cdot 10^{-2}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top" colspan="5"></td>
-</tr>
-<tr>
-<td class="tableblock halign-center valign-top" colspan="2"><p class="tableblock">Air Parameters</p></td>
-<td class="tableblock halign-left valign-top" colspan="3"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(T_0\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Inflow temperature</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(300\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(D\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Inflow rate</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(7\cdot 10^{-3}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\([5 \cdot 10^{-4} ,10^{-2}\)]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m^2 \cdot s^{-1}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k_4 \)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thermal conductivity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(3 \cdot 10^{-2}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W \cdot m^{-1} \cdot K^{-1}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\rho C_{4}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heat capacity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(1100\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(J \cdot m^{-3} \cdot K^{-1}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(e_{a}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thickness</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(4\cdot 10^{-3}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\([2. 5 \cdot 10^{-3} , 5 \cdot 10^{-2}\)]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="sect2">
-<h3 id="_outputs"><a class="anchor" href="#_outputs"></a>2.2. Outputs</h3>
-<div class="paragraph">
-<p>The outputs are <em>(i)</em> the mean temperature \(s_1(\mu)\) of the hottest IC</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{equation}
-  \label{eq:3}
-  s_1(\mu) = \frac{1}{e_{IC} h_{IC}} \int_{\Omega_2} T
-\end{equation}\]
-</div>
-</div>
-<div class="paragraph">
-<p>and <em>(ii)</em> mean temperature \(s_2(\mu)\) of the air at the outlet</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[  \begin{equation}
-    \label{eq:4}
-    s_2(\mu) = \frac{1}{e_{a}} \int_{\Omega_4 \cap \Gamma_3 } T
-  \end{equation}\]
-</div>
-</div>
-<div class="paragraph">
-<p>both depends on the solution of \eqref{eq:1} and are dependent on the parameter set \(\mu\).</p>
-</div>
-<div class="paragraph">
-<p>We need to monitor \(s_1(\mu)\) and \(s_2(\mu)\) because \(s_1(\mu)\) is the hottest part
-of the model and the IC can&#8217;t have a temperature above \(340K\). \(s_2(\mu)\) is the outlet
-of the air and in an industrial system we can have others components behind this outlet. So the
-temperature of the air doesn&#8217;t have to be high to not interfere the proper functioning of these.</p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_testcases"><a class="anchor" href="#_testcases"></a>2.3. Testcases</h3>
-<div class="paragraph">
-<p>We have some results from another simulation software for this problem with methods, but we use
-them for an exemple purpose because Feel++ toolboxes do not handle yet the periodic conditions and
-the discontinuities in the toolboxes.</p>
-</div>
-<div class="sect3">
-<h4 id="_test_1_a"><a class="anchor" href="#_test_1_a"></a>2.3.1. Test 1-a</h4>
-<div class="paragraph">
-<p>This test is the base of all the other tests, we bold the changes in the next tests. Only these
-parameters varies in these tests :</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>The flow rate of the system.</p>
-</li>
-<li>
-<p>The characteristic length of the mesh.</p>
-</li>
-<li>
-<p>The triangle family used.</p>
-</li>
-<li>
-<p>The temporal scheme (Backward Differentiation Formula or none).</p>
-</li>
-<li>
-<p>The stabilisation method (Galerkine Least Square or none).</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>The test 2 is not implemented because it is the only one that require the discontinuities on the
-ICs.</p>
-</div>
-<table class="tableblock frame-all grid-all" style="width: 50%;">
-<colgroup>
-<col style="width: 40%;">
-<col style="width: 60%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Flow rate</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(7 \cdot 10^{-3}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Characteristic length</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(5 \cdot 10^{-4}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Triangle family</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">P1</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Temporal scheme</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">BDF 1, \(\Delta t = 1s\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Stabilisation</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">GLS</p></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>As the periodicity helps to dissipate the heat in both directions of the PCB, the reference results
-are attended to be lower than the results obtained with Feel++ on these testcases.</p>
-</div>
-<div id="ploty_9ff46802-03d1-42f7-b753-3fe2c1a30d14"></div>
-<script>
-  d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
-    .then((d) => {
-      /* global d */
-const times = d.map(i => i['T'])
-
-const data = [{
-  name: 'IC2 reference results of test 1a',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Ref-test1a-s1']),
-  showlegend: true,
-  line: {color: '#FF99BB'}
-}, {
-  name: 'IC2 example results of test 1a',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Results-test1a-s1']),
-  showlegend: true,
-  line: {color: '#CC3333'}
-}, {
-  name: 'Output reference results of test 1a',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Ref-test1a-s2']),
-  showlegend: true,
-  line: {color: '#BB99FF'}
-}, {
-  name: 'Output example results of test 1a',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Results-test1a-s2']),
-  showlegend: true,
-  line: {color: '#3333CC'}
-}]
-
-const layout = {
-  title: 'Temperature'
-}
-
-      Plotly.newPlot('ploty_9ff46802-03d1-42f7-b753-3fe2c1a30d14', data, layout, { showLink: false, responsive: true })
-    })
-    .catch((err) => {
-      console.log('Unable to get data', err)
-    })
-</script>
-<div class="paragraph">
-<p>The Feel++ toolboxes are configured with two complementary files, the <em>.json</em> file configure the
-specific materials related to the toolbox for the geometry. The <em>.cfg</em> file configure the generic
-options, for instance the mesh file, the output directory or the solver. The <em>.json</em> file is common
-to all examples, except the stationary problem.</p>
-</div>
-<div class="listingblock">
-<div class="title">eads_normal.json</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">// -*- mode: javascript -*-
-{
-    "Name"      : "Eads",
-    "ShortName" : "Eads",
-
-    "Materials" : {
-        "Pcb" : {
-            "markers" : "Pcb",
-            "name"    : "Pcb",
-            "rho"     : "1.",
-            "k"       : "0.2",
-            "Cp"      : "2e6"
-        },
-        "IC1" : {
-            "markers" : "IC1",
-            "name"    : "IC1",
-            "rho"     : "1.",
-            "k"       : "2",
-            "Cp"      : "1.4e6"
-        },
-        "IC2" : {
-            "markers" : "IC2",
-            "name"    : "IC2",
-            "rho"     : "1.",
-            "k"       : "2",
-            "Cp"      : "1.4e6"
-        },
-        "Air" : {
-            "markers" : "Air",
-            "name"    : "Air",
-            "rho"     : "1.",
-            "k"       : "3e-2",
-            "Cp"      : "1100"
-        }
-    },
-
-    "BoundaryConditions" : {
-        "temperature" : {
-            "Dirichlet" : {
-                "Air/Input"           : { "expr" : "300" },
-                "Pcb/Input"           : { "expr" : "300" }
-            },
-            "Neumann" : {
-                "Air/Output"          : { "expr" : "0" },
-                "Pcb/Output"          : { "expr" : "0" },
-                "Air/Right"           : { "expr" : "0" },
-                "Pcb/Left"            : { "expr" : "0" }
-            },
-            "VolumicForces" : {
-                "IC1"                 : { "expr" : "1e6*(1-exp(-t)):t" },
-                "IC2"                 : { "expr" : "1e6*(1-exp(-t)):t" }
-            }
-        }
-    },
-
-    "InitialConditions" : {
-        "temperature" : {
-            "" : {
-                "" : { "expr" : "300" }
-            }
-        }
-    },
-
-    "PostProcess" : {
-        "Exports" : {
-            "fields" : [
-                "temperature",
-                "pid"
-            ]
-        }
-    }
-}</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">test1a.cfg</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-cfg hljs" data-lang="cfg">directory=toolboxes/heat/opus/test1a
-
-case.dimension=2
-
-[heat]
-filename=$cfgdir/eads_normal.json
-mesh.filename=$cfgdir/eads.geo
-gmsh.hsize=5e-4
-
-# /!\ Geometric dependant
-# velocity-convection={0,(2e-3+2e-3&lt;x)*(x&lt;2e-3+4e-3)*7e-3*(3/2/(4e-3-2e-3))*(1-((x-(4e-3+2e-3)/2-2e-3)/((4e-3-2e-3)/2))^2)}:x
-velocity-convection={0,(2e-3+2e-3&lt;x)*(x&lt;2e-3+4e-3)*7e-3*(3/2/(4e-3-2e-3))*(1-((x-(4e-3+2e-3)/2-2e-3)/((4e-3-2e-3)/2))^2)*(1-exp(-t/3))}:x:t
-
-# verbose=1
-# verbose_solvertimer=1
-# reuse-prec=1
-pc-type=lu
-
-do_export_all=1
-stabilization-gls=1
-
-[heat.bdf]
-order=1
-
-[ts]
-time-step=1
-time-final=1500
-# restart.at-last-save=true</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>This is the basis of the other configurations files. You can download files from
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/">Github</a> here :
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/test1a.cfg">test1a.cfg</a> and
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/eads_normal.cfg">eads_normal.cfg</a>, from Github .
-Moreover, as the toolboxes can use testcases directly from Github, you can execute this test by
-typing the following command :</p>
+<p><a id="_testcases"></a>
+<a id="_test_1_a"></a>
+The <a href="../../fpp-studies.html#heat-transfer" class="xref page">external catalog</a> supplies the
+<a href="../../_attachments/fpp/v0.112.0/heat/opus-test1a/case.cfg" class="xref attachment">CFG</a>,
+<a href="../../_attachments/fpp/v0.112.0/heat/opus-test1a/model.json" class="xref attachment">JSON</a> and
+<a href="../../_attachments/fpp/v0.112.0/heat/opus-test1a/eads.geo" class="xref attachment">GEO</a>.
+<a href="https://docs.feelpp.org/user/latest/install/start.html">Install fpp</a>, choose a fresh directory and check the command before running.</p>
 </div>
 <div id="command-line-test1a" class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test1a.cfg</code></pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}"</pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseconfigfileopt">
-<div class="title">Case config file option</div>
-<div class="content">
-<pre>--case.config-file test1a.cfg</pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp --release 0.112.0 run heat opus-test1a --dry-run
+fpp --release 0.112.0 run heat opus-test1a
+fpp --release 0.112.0 run heat opus-test3</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>All the tests follow the same command, and don&#8217;t forget to define the <em>FEELPP_GITHUB_TOKEN</em>,
-else GitHub can refuse the access.</p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_test_1_b"><a class="anchor" href="#_test_1_b"></a>2.3.2. Test 1-b</h4>
-<table class="tableblock frame-all grid-all" style="width: 50%;">
-<colgroup>
-<col style="width: 40%;">
-<col style="width: 60%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Flow rate</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(7 \cdot 10^{-3}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Characteristic length</strong></p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(1 \cdot 10^{-3}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Triangle family</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">P1</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Temporal scheme</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">BDF 1, \(\Delta t = 1s\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Stabilisation</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">GLS</p></td>
-</tr>
-</tbody>
-</table>
-<div id="ploty_697c2fee-6a42-46ad-891a-9ed982b93baf"></div>
-<script>
-  d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
-    .then((d) => {
-      /* global d */
-const times = d.map(i => i['T'])
-
-const data = [{
-  name: 'IC2 reference results of test 1b',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Ref-test1b-s1']),
-  showlegend: true,
-  line: {color: '#FF99BB'}
-}, {
-  name: 'IC2 example results of test 1b',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Results-test1b-s1']),
-  showlegend: true,
-  line: {color: '#CC3333'}
-}, {
-  name: 'Output reference results of test 1b',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Ref-test1b-s2']),
-  showlegend: true,
-  line: {color: '#BB99FF'}
-}, {
-  name: 'Output example results of test 1b',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Results-test1b-s2']),
-  showlegend: true,
-  line: {color: '#3333CC'}
-}]
-
-const layout = {
-  title: 'Temperature'
-}
-
-      Plotly.newPlot('ploty_697c2fee-6a42-46ad-891a-9ed982b93baf', data, layout, { showLink: false, responsive: true })
-    })
-    .catch((err) => {
-      console.log('Unable to get data', err)
-    })
-</script>
-<div class="paragraph">
-<p>Changes :</p>
+<p>With the three input files in one directory and the Heat executable installed, the corresponding native command is</p>
 </div>
 <div class="listingblock">
-<div class="title">test1b.cfg</div>
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-cfg hljs" data-lang="cfg">[heat]
-gmsh.hsize=1e-3</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">feelpp_toolbox_heat --config-file "$PWD/case.cfg"</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>You can download files from here :
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/test1b.cfg">test1b.cfg</a> and
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/eads_normal.cfg">eads_normal.cfg</a>.</p>
-</div>
-<div id="command-line-test1b" class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test1b.cfg</code></pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}"</pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseconfigfileopt">
-<div class="title">Case config file option</div>
-<div class="content">
-<pre>--case.config-file test1b.cfg</pre>
+<p>The recorded simulations ran on one MPI rank under Slurm with the Noble Apptainer image, Heat 0.112.0 and Gmsh 4.12.1.
+The launcher used --runtime apptainer --profile noble --slurm srun in a single-task allocation.
+Each archive includes a local catalog, the command, software versions and checksums in run.json.
+Open heat.exports/Export.case in ParaView and inspect heat.measures/values.csv for the unrounded measurements.
+The <a href="https://github.com/feelpp/toolbox/blob/d785ab1e7f8dadc8777b9d4c3064a27d5bebd69d/toolboxes/modules/heat/examples/opus/opus.cfg">earlier default CFG</a> duplicates test 1a. Its velocity option is inactive in the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/options.cpp#L398-L408">0.112 options</a>.
+The new JSON uses <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelphysics.cpp#L204-L241">per-material Heat models</a> for the air velocity and chip sources.</p>
 </div>
 </div>
 </div>
-<div class="sect3">
-<h4 id="_test_1_c"><a class="anchor" href="#_test_1_c"></a>2.3.3. Test 1-c</h4>
-<table class="tableblock frame-all grid-all" style="width: 50%;">
+<div class="sect1">
+<h2 id="_specify_the_board_sources_and_air_flow"><a class="anchor" href="#_specify_the_board_sources_and_air_flow"></a>3. Specify the board, sources and air flow</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_inputs"></a>
+Annabelle Le-Hyaric and Michel Fouquembergh proposed this OPUS benchmark.
+It places two heat sources along a printed circuit board <a class="citation" id="cite-prudhommeOpus2014-1" href="#ref-prudhommeOpus2014">[1]</a>.
+The lower chip warms air that then passes the upper one.
+The domain is 130 mm tall. Its 2D model reports powers per metre of out-of-plane depth.
+The table gives conductivity \(k\) in W/(m K) and volumetric heat capacity \(C=\rho C_p\) in J/(m³ K).
+In the JSON a unit density encodes the specified product in Cp.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 40%;">
-<col style="width: 60%;">
+<col style="width: 22.2222%;">
+<col style="width: 44.4444%;">
+<col style="width: 11.1111%;">
+<col style="width: 22.2223%;">
 </colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Material</th>
+<th class="tableblock halign-left valign-top">Coordinates in mm</th>
+<th class="tableblock halign-left valign-top">\(k\)</th>
+<th class="tableblock halign-left valign-top">\(C\)</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Flow rate</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(7 \cdot 10^{-3}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pcb</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Board, \(0&lt;x&lt;2\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2,000,000</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Characteristic length</strong></p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(2 \cdot 10^{-4}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">IC1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(2&lt;x&lt;4\), \(20&lt;y&lt;40\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,400,000</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Triangle family</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">P1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">IC2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(2&lt;x&lt;4\), \(70&lt;y&lt;90\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,400,000</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Temporal scheme</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">BDF 1, \(\Delta t = 1s\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Stabilisation</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">GLS</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Air</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Remainder up to \(x=6\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,100</p></td>
 </tr>
 </tbody>
 </table>
-<div id="ploty_fcc3ffc0-0de1-483a-b667-3a909faa3f5d"></div>
-<script>
-  d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
-    .then((d) => {
-      /* global d */
-const times = d.map(i => i['T'])
-
-const data = [{
-  name: 'IC2 reference results of test 1c',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Ref-test1c-s1']),
-  showlegend: true,
-  line: {color: '#FF99BB'}
-}, {
-  name: 'IC2 example results of test 1c',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Results-test1c-s1']),
-  showlegend: true,
-  line: {color: '#CC3333'}
-}, {
-  name: 'Output reference results of test 1c',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Ref-test1c-s2']),
-  showlegend: true,
-  line: {color: '#BB99FF'}
-}, {
-  name: 'Output example results of test 1c',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Results-test1c-s2']),
-  showlegend: true,
-  line: {color: '#3333CC'}
-}]
-
-const layout = {
-  title: 'Temperature'
-}
-
-      Plotly.newPlot('ploty_fcc3ffc0-0de1-483a-b667-3a909faa3f5d', data, layout, { showLink: false, responsive: true })
-    })
-    .catch((err) => {
-      console.log('Unable to get data', err)
-    })
-</script>
 <div class="paragraph">
-<p>Changes :</p>
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatassembly.hpp#L90-L140">assembled heat equation</a> has the form</p>
 </div>
-<div class="listingblock">
-<div class="title">test1c.cfg</div>
+<div class="stemblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-cfg hljs" data-lang="cfg">[heat]
-gmsh.hsize=2e-4</code></pre>
+\[C(\partial_t T+\mathbf u\cdot\nabla T)
+-\nabla\cdot(k\nabla T)=q.\]
 </div>
 </div>
 <div class="paragraph">
-<p>You can download files from here :
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/test1c.cfg">test1c.cfg</a> and
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/eads_normal.cfg">eads_normal.cfg</a>.</p>
+<p>Each chip has area 40 mm² and supplies \(q=10^6(1-e^{-t})\) W/m³, with time in seconds.
+The combined power rises towards 80 W/m. Set \(q=0\) in the board and air.
+In Models.heat, assign setup.heat-sources to the two chips and setup.convection to the air.
+The strip from 4 to 6 mm carries the entire imposed flow. Its width is \(w=0.002\) m.
+With \(\xi=(x-0.005)/0.001\) for \(x\) in metres, prescribe</p>
 </div>
-<div id="command-line-test1c" class="listingblock">
+<div class="stemblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test1c.cfg</code></pre>
+\[u_y=\frac{3D}{2w}(1-\xi^2)(1-e^{-t/3}).\]
 </div>
 </div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}"</pre>
+<div class="paragraph">
+<p>Set the velocity to zero outside this strip and \(u_x=0\) everywhere.
+The integral of \(u_y\) over the outlet approaches \(D\) in m²/s.
+The limiting speeds on the centreline are 5.25 m/s at \(D=0.007\) and 0.75 m/s at \(D=0.001\).
+The Heat toolbox prescribes this velocity. Resolving recirculation behind the chips would require a velocity solve.</p>
 </div>
+<div class="paragraph">
+<p><a id="_initial_condition"></a>
+<a id="_boundary_conditions"></a>
+=== Initial temperature and boundary conditions</p>
 </div>
-<div class="listingblock mpirun-caseconfigfileopt">
-<div class="title">Case config file option</div>
-<div class="content">
-<pre>--case.config-file test1c.cfg</pre>
-</div>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_test_1_d"><a class="anchor" href="#_test_1_d"></a>2.3.4. Test 1-d</h4>
-<table class="tableblock frame-all grid-all" style="width: 50%;">
+<table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 40%;">
-<col style="width: 60%;">
+<col style="width: 37.5%;">
+<col style="width: 62.5%;">
 </colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Region or marker</th>
+<th class="tableblock halign-left valign-top">Condition</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Flow rate</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(7 \cdot 10^{-3}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">All four regions</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Start transient runs at 300 K.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Characteristic length</strong></p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(1 \cdot 10^{-4}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pcb/Input, Air/Input</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prescribe 300 K at the bottom.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Triangle family</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">P1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pcb/Left, Air/Right</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Insulate the two outer sides.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Temporal scheme</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">BDF 1, \(\Delta t = 1s\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pcb/Output, Air/Output</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Set zero conductive flux. Air still carries heat out through the top.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Stabilisation</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">GLS</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">IC1/Pcb, IC2/Pcb, Air/Walls</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use the common temperature trace on the conforming interfaces. Conductive fluxes balance weakly.</p></td>
 </tr>
 </tbody>
 </table>
-<div id="ploty_254fd9c0-3be0-44a3-b561-b1c3570ed937"></div>
-<script>
-  d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
-    .then((d) => {
-      /* global d */
-const times = d.map(i => i['T'])
-
-const data = [{
-  name: 'IC2 reference results of test 1d',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Ref-test1d-s1']),
-  showlegend: true,
-  line: {color: '#FF99BB'}
-}, {
-  name: 'IC2 example results of test 1d',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Results-test1d-s1']),
-  showlegend: true,
-  line: {color: '#CC3333'}
-}, {
-  name: 'Output reference results of test 1d',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Ref-test1d-s2']),
-  showlegend: true,
-  line: {color: '#BB99FF'}
-}, {
-  name: 'Output example results of test 1d',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Results-test1d-s2']),
-  showlegend: true,
-  line: {color: '#3333CC'}
-}]
-
-const layout = {
-  title: 'Temperature'
-}
-
-      Plotly.newPlot('ploty_254fd9c0-3be0-44a3-b561-b1c3570ed937', data, layout, { showLink: false, responsive: true })
-    })
-    .catch((err) => {
-      console.log('Unable to get data', err)
-    })
-</script>
 <div class="paragraph">
-<p>Changes :</p>
+<p>The specified temperature appears in BoundaryConditions.heat.temperature.
+Omitted exterior fluxes take the natural zero value.
+An interface with finite contact conductance would need two temperature traces and a flux law for their jump.
+Here the continuous space gives perfect contact. Test 2 of the original specification requires that jump and is outside this set.</p>
 </div>
-<div class="listingblock">
-<div class="title">test1d.cfg</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_distinguish_the_three_temperature_measurements"><a class="anchor" href="#_distinguish_the_three_temperature_measurements"></a>4. Distinguish the three temperature measurements</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_outputs"></a>
+The OPUS output \(s_1\) averages temperature over IC2. The second output \(s_2\) averages temperature along the entire 4 mm Air/Output line.
+Each length element contributes equally to \(s_2\). For heat removal, weight each by its velocity instead.</p>
+</div>
+<div class="stemblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-cfg hljs" data-lang="cfg">[heat]
-gmsh.hsize=1e-4</code></pre>
+\[T_b=\frac{\int_{\rm out}u_yT\,dx}
+              {\int_{\rm out}u_y\,dx}.\]
 </div>
 </div>
 <div class="paragraph">
-<p>You can download files from here :
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/test1d.cfg">test1d.cfg</a> and
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/eads_normal.cfg">eads_normal.cfg</a>.</p>
+<p>The flow mean \(T_b\) is undefined at zero flow. The CSV leaves it blank at startup.
+At 1,500 s test 1a has \(s_2=312.501\) K and \(T_b=310.338\) K.
+The warmer, stagnant half of the outlet raises the line mean.
+In test 3 the order reverses, with <strong>366.680 K</strong> along the line and <strong>368.635 K</strong> weighted by flow.</p>
 </div>
-<div id="command-line-test1d" class="listingblock">
+<div class="imageblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test1d.cfg</code></pre>
+<a class="image" href="../_images/opus/cuts.svg"><img src="../_images/opus/cuts.svg" alt="Test 1a is cooler across the upper chip and at the outlet. At the top its temperature decreases from left to right while the temperature in test 3 increases."></a>
+</div>
+<div class="title">Figure 2. The first cut crosses the upper chip from 2 to 4 mm. The second crosses only air. The two outflow profiles slope in opposite directions.</div>
+</div>
+<div class="paragraph">
+<p>In ParaView, use <strong>Plot Over Line</strong> at \(y=0.08\) m from 0 to 0.006 m, or at \(y=0.13\) m from 0.002 to 0.006 m.
+The <a href="../_attachments/opus/cuts.csv" class="xref attachment">profiles</a> sample every 0.02 mm, also at \(y=0.03\) m through the lower chip.
+Refining the sampling interval adds no spatial resolution to the finite element solution.</p>
 </div>
 </div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
+</div>
+<div class="sect1">
+<h2 id="_compare_with_the_opus_data"><a class="anchor" href="#_compare_with_the_opus_data"></a>5. Compare with the OPUS data</h2>
+<div class="sectionbody">
+<div class="imageblock">
 <div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}"</pre>
+<a class="image" href="../_images/opus/comparison.svg"><img src="../_images/opus/comparison.svg" alt="The upper chip mean rises more slowly at low flow and both new time traces finish above their respective reference curves."></a>
 </div>
+<div class="title">Figure 3. The solid curves use the same flow rates as the corresponding reference columns. Both traces in each panel use the same 1,501 times.</div>
 </div>
-<div class="listingblock mpirun-caseconfigfileopt">
-<div class="title">Case config file option</div>
+<div class="paragraph">
+<p>The <a href="https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download">OPUS comparison table</a> provides numerical curves from another code.
+Use Ref-test1a-s1 and Ref-test3-s1 for the chip and the s2 columns for the line mean.
+At 1,500 s the new chip means exceed their comparison values by 14.43 K in test 1a and 18.21 K in test 3.</p>
+</div>
+<div class="imageblock">
 <div class="content">
-<pre>--case.config-file test1d.cfg</pre>
+<a class="image" href="../_images/opus/outlet.svg"><img src="../_images/opus/outlet.svg" alt="The outlet line mean finishes 2.08 K above its reference in test 1a and 5.90 K below in test 3."></a>
+</div>
+<div class="title">Figure 4. The outlet comparison uses the unweighted line mean on the full 4 mm outlet. At 1,500 s the difference from the reference changes sign with the flow rate.</div>
+</div>
+<div class="paragraph">
+<p>In test 1a the outlet line mean exceeds the comparison value by 2.08 K. In test 3 it falls short by 5.90 K.
+Substituting the flow mean in test 1a would appear to improve the agreement, but would compare different outputs.
+The <a href="https://github.com/feelpp/toolbox/blob/d785ab1e7f8dadc8777b9d4c3064a27d5bebd69d/toolboxes/modules/heat/pages/opus/index.adoc">original specification</a> describes periodic sides, which can transfer heat between opposite edges.
+The present runs insulate those edges. The table alone cannot isolate the effect of this change or establish an error bound.
+The <a href="../_attachments/opus/cooling.csv" class="xref attachment">download</a> retains startup, every ten seconds and the samples around the 340 K crossings.</p>
+</div>
+<div class="paragraph">
+<p>Related channel studies distinguish conduction along the substrate from transport in the air <a class="citation" id="cite-alves2011-1" href="#ref-alves2011">[2]</a> and examine how interface bonding affects heating in arrays of sources <a class="citation" id="cite-varma2025-1" href="#ref-varma2025">[3]</a>.
+Their configurations differ from this two-chip section.
+The <a href="https://docs.feelpp.org/mor/latest/opusheat/index.html">reduced-order OPUS model</a> also has its own <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/mor/apps/opusheat/opusheat-heat.json">inputs</a>.</p>
 </div>
 </div>
 </div>
-<div class="sect3">
-<h4 id="_test_1_e"><a class="anchor" href="#_test_1_e"></a>2.3.5. Test 1-e</h4>
-<table class="tableblock frame-all grid-all" style="width: 50%;">
+<div class="sect1">
+<h2 id="_separate_mesh_time_and_stabilization_effects"><a class="anchor" href="#_separate_mesh_time_and_stabilization_effects"></a>6. Separate mesh, time and stabilization effects</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Each transient case uses 1 s steps. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heat/main_ht.cpp#L14-L35">Heat driver</a> saves the initial state before advancing.
+The nominal element size appears in both eads.geo and Meshes.heat.Import.hsize so that the geometry cannot silently retain the finest setting.
+The linear solver uses GMRES with LU preconditioning. A small algebraic residual alone gives no estimate of the discretization error.</p>
+</div>
+<div class="paragraph">
+<p>Use the case names below after fpp --release 0.112.0 run heat.
+The links open the corresponding configuration files.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. Measurements in K at 1,500 s, except for steady test 1g. The peak column reports the highest temperature at an exported IC2 vertex at that instant.</caption>
 <colgroup>
-<col style="width: 40%;">
-<col style="width: 60%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Flow rate</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(7 \cdot 10^{-3}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Characteristic length</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(5 \cdot 10^{-4}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Triangle family</strong></p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">P2</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Temporal scheme</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">BDF 1, \(\Delta t = 1s\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Stabilisation</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">GLS</p></td>
-</tr>
-</tbody>
-</table>
-<div id="ploty_de36aa8a-0ca6-4797-80b7-ec456bd86c87"></div>
-<script>
-  d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
-    .then((d) => {
-      /* global d */
-const times = d.map(i => i['T'])
-
-const data = [{
-  name: 'IC2 reference results of test 1e',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Ref-test1e-s1']),
-  showlegend: true,
-  line: {color: '#FF99BB'}
-}, {
-  name: 'IC2 example results of test 1e',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Results-test1e-s1']),
-  showlegend: true,
-  line: {color: '#CC3333'}
-}, {
-  name: 'Output reference results of test 1e',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Ref-test1e-s2']),
-  showlegend: true,
-  line: {color: '#BB99FF'}
-}, {
-  name: 'Output example results of test 1e',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Results-test1e-s2']),
-  showlegend: true,
-  line: {color: '#3333CC'}
-}]
-
-const layout = {
-  title: 'Temperature'
-}
-
-      Plotly.newPlot('ploty_de36aa8a-0ca6-4797-80b7-ec456bd86c87', data, layout, { showLink: false, responsive: true })
-    })
-    .catch((err) => {
-      console.log('Unable to get data', err)
-    })
-</script>
-<div class="paragraph">
-<p>Changes :</p>
-</div>
-<div class="listingblock">
-<div class="title">test1e.cfg</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-cfg hljs" data-lang="cfg">case.discretization=P2</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>You can download files from here :
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/test1e.cfg">test1e.cfg</a> and
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/eads_normal.cfg">eads_normal.cfg</a>.</p>
-</div>
-<div id="command-line-test1e" class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test1e.cfg</code></pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}"</pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseconfigfileopt">
-<div class="title">Case config file option</div>
-<div class="content">
-<pre>--case.config-file test1e.cfg</pre>
-</div>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_test_1_f"><a class="anchor" href="#_test_1_f"></a>2.3.6. Test 1-f</h4>
-<table class="tableblock frame-all grid-all" style="width: 50%;">
-<colgroup>
-<col style="width: 40%;">
-<col style="width: 60%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Flow rate</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(7 \cdot 10^{-3}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Characteristic length</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(5 \cdot 10^{-4}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Triangle family</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">P1</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Temporal scheme</strong></p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">BDF 2, \(\Delta t = 1s\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Stabilisation</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">GLS</p></td>
-</tr>
-</tbody>
-</table>
-<div id="ploty_e91c6a6e-8b17-4ef9-817c-d389d72bff75"></div>
-<script>
-  d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
-    .then((d) => {
-      /* global d */
-const times = d.map(i => i['T'])
-
-const data = [{
-  name: 'IC2 reference results of test 1f',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Ref-test1f-s1']),
-  showlegend: true,
-  line: {color: '#FF99BB'}
-}, {
-  name: 'IC2 example results of test 1f',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Results-test1f-s1']),
-  showlegend: true,
-  line: {color: '#CC3333'}
-}, {
-  name: 'Output reference results of test 1f',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Ref-test1f-s2']),
-  showlegend: true,
-  line: {color: '#BB99FF'}
-}, {
-  name: 'Output example results of test 1f',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Results-test1f-s2']),
-  showlegend: true,
-  line: {color: '#3333CC'}
-}]
-
-const layout = {
-  title: 'Temperature'
-}
-
-      Plotly.newPlot('ploty_e91c6a6e-8b17-4ef9-817c-d389d72bff75', data, layout, { showLink: false, responsive: true })
-    })
-    .catch((err) => {
-      console.log('Unable to get data', err)
-    })
-</script>
-<div class="paragraph">
-<p>Changes :</p>
-</div>
-<div class="listingblock">
-<div class="title">test1f.cfg</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-cfg hljs" data-lang="cfg">[heat.bdf]
-order=2</code></pre>
-</div>
-</div>
-<div id="command-line-test1f" class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test1f.cfg</code></pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}"</pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseconfigfileopt">
-<div class="title">Case config file option</div>
-<div class="content">
-<pre>--case.config-file test1f.cfg</pre>
-</div>
-</div>
-<div class="paragraph">
-<p>You can download files from here :
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/test1f.cfg">test1f.cfg</a> and
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/eads_normal.cfg">eads_normal.cfg</a>.</p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_test_1_g"><a class="anchor" href="#_test_1_g"></a>2.3.7. Test 1-g</h4>
-<table class="tableblock frame-all grid-all" style="width: 50%;">
-<colgroup>
-<col style="width: 40%;">
-<col style="width: 60%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Flow rate</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(7 \cdot 10^{-3}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Characteristic length</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(5 \cdot 10^{-4}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Triangle family</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">P1</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Temporal scheme</strong></p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">Stationary problem</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Stabilisation</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">GLS</p></td>
-</tr>
-</tbody>
-</table>
-<table class="tableblock frame-all grid-all" style="width: 70%;">
-<colgroup>
-<col style="width: 75%;">
 <col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6668%;">
 </colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Case</th>
+<th class="tableblock halign-left valign-top">Change</th>
+<th class="tableblock halign-left valign-top">IC2 mean</th>
+<th class="tableblock halign-left valign-top">IC2 peak</th>
+<th class="tableblock halign-left valign-top">Outlet line</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">IC2    reference results of test 1g</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">322.483 °K</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heat/opus-test1b/case.cfg" class="xref attachment">opus-test1b</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1 mm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">332.215</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">337.212</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">312.729</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Output reference results of test 1g</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">310.436 °K</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heat/opus-test1a/case.cfg" class="xref attachment">opus-test1a</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.5 mm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">337.178</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">340.906</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">312.501</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">IC2    example   results of test 1g</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">338.382 °K</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heat/opus-test1c/case.cfg" class="xref attachment">opus-test1c</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.2 mm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">338.471</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">341.922</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">312.495</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Output example   results of test 1g</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">312.522 °K</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heat/opus-test1d/case.cfg" class="xref attachment">opus-test1d</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.1 mm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">338.606</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">342.059</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">312.491</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heat/opus-test1e/case.cfg" class="xref attachment">opus-test1e</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1a with P2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">338.556</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">341.999</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">312.488</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heat/opus-test1f/case.cfg" class="xref attachment">opus-test1f</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1a with BDF2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">337.179</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">340.907</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">312.502</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heat/opus-test1g/case.cfg" class="xref attachment">opus-test1g</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1a at steady state</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">337.232</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">340.969</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">312.704</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heat/opus-test3/case.cfg" class="xref attachment">opus-test3</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1a at lower flow</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">394.096</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">399.486</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">366.680</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../../_attachments/fpp/v0.112.0/heat/opus-test4/case.cfg" class="xref attachment">opus-test4</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3 without GLS</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">394.143</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">399.579</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">366.686</p></td>
 </tr>
 </tbody>
 </table>
 <div class="paragraph">
-<p>The <em>.json</em> file also differs in this case :</p>
+<p><a id="_test_1_b"></a>
+<a id="command-line-test1b"></a>
+<a id="_test_1_c"></a>
+<a id="command-line-test1c"></a>
+<a id="_test_1_d"></a>
+<a id="command-line-test1d"></a>
+Use opus-test1a, opus-test1b, opus-test1c and opus-test1d for the mesh comparison.
+All use continuous P1 temperature, first-order backward differentiation (BDF1) and Galerkin least-squares stabilization (GLS) <a class="citation" id="cite-hughes1989-1" href="#ref-hughes1989">[4]</a>.
+Run 1d also enables ts.save with ts.save.freq=50 for recovery. This setting leaves the 1 s export interval unchanged. The downloadable archive omits restart checkpoints.
+With 1,602 triangles in test 1b, no vertex on IC2 exceeds 340 K.
+With 7,994 triangles in 1a the peak does exceed the threshold.
+Using just the coarser of these two meshes would change the conclusion.</p>
 </div>
-<div class="listingblock">
-<div class="title">eads_stationary.json</div>
+<div class="paragraph">
+<p>Test 1c uses 46,836 triangles at 0.2 mm. Test 1d uses 180,652 at 0.1 mm.
+Halving the nominal spacing between these runs increases the final mean by 0.135 K and the vertex peak by 0.138 K.
+The first crossing moves from 578 to 565 s. That is a 13 s shift even on these two finer meshes.
+The crossing is more sensitive to mesh size than the final mean. Use these differences as a sensitivity check.</p>
+</div>
+<div class="paragraph">
+<p><a id="_test_1_e"></a>
+<a id="command-line-test1e"></a>
+<a id="_test_1_f"></a>
+<a id="command-line-test1f"></a>
+Test 1e changes only the temperature space to P2.
+Its mean at 1,500 s is 338.556 K, 1.378 K higher than in 1a.
+For that run, use the native quadrature in Statistics_IC2_mean and the native flux integrals.
+The EnSight export retains vertex temperatures on linear triangles. Reintegrating this display field discards the quadratic variation along the edges.
+In test 1e this changes the final chip average by −0.00769 K and the reconstructed peak power defect reaches 1.15 W/m.
+The native defect stays below 0.000068 W/m. A vertex peak may miss the P2 maximum.
+Test 1f changes only the time scheme to BDF2. The initial temperature fills the BDF history at startup.
+At 3 s its chip mean differs from 1a by 0.190 K. At 1,500 s the difference is 0.00041 K.
+A common 1 s step tests scheme sensitivity. A temporal convergence study would need several step sizes.</p>
+</div>
+<div class="paragraph">
+<p><a id="_test_3"></a>
+<a id="command-line-test3"></a>
+<a id="_test_4"></a>
+<a id="command-line-test4"></a>
+Test 3 reduces the nominal flow from 0.007 to 0.001 m²/s.
+The IC2 vertex peak first exceeds 340 K at 180 s. Its mean crosses that threshold 13 s later.
+Test 4 turns GLS off at that lower flow.
+The final IC2 mean changes from 394.096 to 394.143 K, a difference of 0.047 K.
+This comparison holds at one spacing.
+At the nominal spacing \(h=0.5\) mm, the air cell Péclet number \(C_{\rm air} u_{\max} h/(2k_{\rm air})\) falls from 48.1 to 6.88 when the flow drops.
+These estimates use the limiting centreline velocity. The local velocity and the actual element diameters vary across the mesh.
+At high flow test 1a reaches a minimum of 298.98 K beside the lower chip at 296 s even though the inlet and initial state are at 300 K.
+This undershoot is a numerical artefact. The lowest saved temperatures are 299.986 K in 1c and 300 K in 1d.</p>
+</div>
+<div class="paragraph">
+<p><a id="_test_1_g"></a>
+<a id="command-line-test1g"></a>
+Test 1g sets ts.steady=true and replaces both ramps by one.
+Its upper chip mean is 337.232 K, 0.054 K above test 1a at 1,500 s.
+The steady heat input and the final transient input agree, but heat still accumulates in the transient solution.
+The <a href="https://github.com/feelpp/toolbox/blob/d785ab1e7f8dadc8777b9d4c3064a27d5bebd69d/toolboxes/modules/heat/pages/opus/index.adoc">earlier comparison</a> quotes 322.483 K on IC2 and 310.436 K at the outlet for the other code.
+The transient CSV has no steady-state column.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_account_for_the_80_wm"><a class="anchor" href="#_account_for_the_80_wm"></a>7. Account for the 80 W/m</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Measure stored energy per metre relative to 300 K and take the normal pointing out of the domain.</p>
+</div>
+<div class="stemblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json5 hljs" data-lang="json5">{
-    "BoundaryConditions" : {
-        "temperature" : {
-            "VolumicForces" : {
-                "IC1"                 : { "expr" : "1e6" },
-                "IC2"                 : { "expr" : "1e6" } // "1e6*(1-exp(-t)):t"
-            }
-        }
-    }
-}</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">test1g.cfg</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-cfg hljs" data-lang="cfg"># [ts]
-# time-step=1
-# time-final=1500</code></pre>
+\[\begin{aligned}
+E &amp;= \int_\Omega C(T-300)\,dA,\\
+P_a &amp;= C_{\rm air}\int_{\rm out} u_y(T-300)\,dx,\\
+P_i &amp;= \int_{\rm in} -k\nabla T\cdot\mathbf n\,dx.
+\end{aligned}\]
 </div>
 </div>
 <div class="paragraph">
-<p>You can download files from here :
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/test1g.cfg">test1g.cfg</a> and
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/eads_normal.cfg">eads_stationary.cfg</a>.</p>
+<p>The defect is \(\delta_t E+P_a+P_i-P_q\), with \(P_q\) the integrated chip source.
+Positive thermal loss points outward. At the bottom the outward conductive flux is \(k\,\partial_y T\).
+If you use the <a href="../manual.html#heat-direction" class="xref page">inward-positive convention</a> instead, change its sign.
+Use the same BDF difference as the solver, or zero storage for test 1g.</p>
 </div>
-<div id="command-line-test1g" class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test1g.cfg</code></pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}"</pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseconfigfileopt">
-<div class="title">Case config file option</div>
-<div class="content">
-<pre>--case.config-file test1g.cfg</pre>
-</div>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_test_3"><a class="anchor" href="#_test_3"></a>2.3.8. Test 3</h4>
-<table class="tableblock frame-all grid-all" style="width: 50%;">
+<table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 40%;">
-<col style="width: 60%;">
+<col style="width: 11.1111%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2223%;">
 </colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Run</th>
+<th class="tableblock halign-left valign-top">Storage</th>
+<th class="tableblock halign-left valign-top">Air out</th>
+<th class="tableblock halign-left valign-top">Inlet loss</th>
+<th class="tableblock halign-left valign-top">Defect</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Flow rate</strong></p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(1 \cdot 10^{-3}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1a</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.29662</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">79.60392</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.09919</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−0.00027</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Characteristic length</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(5 \cdot 10^{-4}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.24481</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">75.49820</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.25732</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+0.00033</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Triangle family</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">P1</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Temporal scheme</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">BDF 1, \(\Delta t = 1s\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Stabilisation</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">GLS</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1g</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">79.89999</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.09973</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−0.00028</p></td>
 </tr>
 </tbody>
 </table>
-<div id="ploty_8c4c8d2e-3f70-427c-acfd-9a1475038ac3"></div>
-<script>
-  d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
-    .then((d) => {
-      /* global d */
-const times = d.map(i => i['T'])
-
-const data = [{
-  name: 'IC2 reference results of test 3',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Ref-test3-s1']),
-  showlegend: true,
-  line: {color: '#FF99BB'}
-}, {
-  name: 'IC2 example results of test 3',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Results-test3-s1']),
-  showlegend: true,
-  line: {color: '#CC3333'}
-}, {
-  name: 'Output reference results of test 3',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Ref-test3-s2']),
-  showlegend: true,
-  line: {color: '#BB99FF'}
-}, {
-  name: 'Output example results of test 3',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Results-test3-s2']),
-  showlegend: true,
-  line: {color: '#3333CC'}
-}]
-
-const layout = {
-  title: 'Temperature'
-}
-
-      Plotly.newPlot('ploty_8c4c8d2e-3f70-427c-acfd-9a1475038ac3', data, layout, { showLink: false, responsive: true })
-    })
-    .catch((err) => {
-      console.log('Unable to get data', err)
-    })
-</script>
 <div class="paragraph">
-<p>Changes :</p>
-</div>
-<div class="listingblock">
-<div class="title">test3.cfg</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-cfg hljs" data-lang="cfg">[heat]
-velocity-convection={0,(2e-3+2e-3&lt;x)*(x&lt;2e-3+4e-3)*1e-3*(3/2/(4e-3-2e-3))*(1-((x-(4e-3+2e-3)/2-2e-3)/((4e-3-2e-3)/2))^2)*(1-exp(-t/3))}:x:t</code></pre>
-</div>
+<p>All rates are in W/m at 1,500 s or at steady state.
+The <a href="../_attachments/opus/balance.csv" class="xref attachment">heat budgets</a> give more digits and the first recorded IC2 crossings of 340 K for the vertex peak, quadrature maximum and mean. A blank time denotes either a steady run or a threshold that was never exceeded.
+In test 3 storage still takes up 5.3% of the input.
+Using the unweighted line mean in the enthalpy term of test 1a would give about 96 W/m, more than the entire heat input.</p>
 </div>
 <div class="paragraph">
-<p>You can download files from here :
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/test3.cfg">test3.cfg</a> and
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/eads_normal.cfg">eads_normal.cfg</a>.</p>
+<p>For an independent check, run checks/replay_opus.py as described in each archive.
+It integrates each material separately, checks shared temperatures on both sides of each contact and reconstructs the inlet flux from the adjacent gradients.
+On an outlet edge the parabola times a linear trace is cubic, so two Gauss points integrate it exactly.
+For test 1a the exported single-precision temperatures recover the native IC2 means within 0.000003 K at all 1,501 times.
+The peak absolute power defect from these fields is below 0.00082 W/m.</p>
 </div>
-<div id="command-line-test3" class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test3.cfg</code></pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}"</pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseconfigfileopt">
-<div class="title">Case config file option</div>
-<div class="content">
-<pre>--case.config-file test3.cfg</pre>
+<div class="sect2">
+<h3 id="_how_much_energy_enters_during_startup"><a class="anchor" href="#_how_much_energy_enters_during_startup"></a>7.1. How much energy enters during startup?</h3>
+<div class="paragraph">
+<p>Integrating the two heat sources analytically gives \(80(t-1+e^{-t})\) J/m.
+At 1,500 s this is 119,920 J/m to the nearest joule.
+Trapezoidal integration of the source samples one second apart falls short by 6.56 J/m.
+For test 1a the final stored energy plus the trapezoidal integral of the two losses falls short by 6.65 J/m.
+This second calculation uses continuous time quadrature on discrete samples. The stepwise defect above uses the solver&#8217;s BDF difference. Their small values do not settle the mesh sensitivity of the peak temperature.</p>
 </div>
 </div>
 </div>
-<div class="sect3">
-<h4 id="_test_4"><a class="anchor" href="#_test_4"></a>2.3.9. Test 4</h4>
-<table class="tableblock frame-all grid-all" style="width: 50%;">
+</div>
+<div class="sect1">
+<h2 id="_download_the_runs"><a class="anchor" href="#_download_the_runs"></a>8. Download the runs</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Each EnSight ZIP includes the original inputs, measurements and scripts for replay.
+The recipe records the solver, command and file checksums.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 40%;">
-<col style="width: 60%;">
+<col style="width: 25%;">
+<col style="width: 75%;">
 </colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Run</th>
+<th class="tableblock halign-left valign-top">Feel++ 0.112.0 downloads</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Flow rate</strong></p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(1 \cdot 10^{-3}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Test 1a</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ab456d7da8d8e283a140a/download">EnSight ZIP (21.4 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab44dd7da8d8e283a1402/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab44bd7da8d8e283a13ff/download">Viewer ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab44ed7da8d8e283a1405/download">PNG</a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Characteristic length</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">\(5 \cdot 10^{-4}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Test 1b</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ab464d7da8d8e283a1426/download">EnSight ZIP (5.9 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab45fd7da8d8e283a141f/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab45dd7da8d8e283a141a/download">Viewer ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab460d7da8d8e283a1423/download">PNG</a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Triangle family</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">P1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Test 1c</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ab488d7da8d8e283a1437/download">EnSight ZIP (108.1 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab46dd7da8d8e283a1431/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab46bd7da8d8e283a142e/download">Viewer ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab46ed7da8d8e283a1434/download">PNG</a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Temporal scheme</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">BDF 1, \(\Delta t = 1s\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Test 1d</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ab4ecd7da8d8e283a1446/download">EnSight ZIP (397.1 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab49bd7da8d8e283a1440/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab499d7da8d8e283a143d/download">Viewer ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab49cd7da8d8e283a1443/download">PNG</a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Stabilisation</strong></p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">None</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Test 1e</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ab528d7da8d8e283a1455/download">EnSight ZIP (21.1 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab521d7da8d8e283a144f/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab520d7da8d8e283a144c/download">Viewer ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab522d7da8d8e283a1452/download">PNG</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Test 1f</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ab536d7da8d8e283a1464/download">EnSight ZIP (21.4 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab52fd7da8d8e283a145e/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab52ed7da8d8e283a145b/download">Viewer ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab531d7da8d8e283a1461/download">PNG</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Test 1g</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ab53fd7da8d8e283a1473/download">EnSight ZIP (126 KiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab53cd7da8d8e283a146a/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab53ed7da8d8e283a1470/download">VTK.js</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab53dd7da8d8e283a146d/download">PNG</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Test 3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ab54ad7da8d8e283a1482/download">EnSight ZIP (22.0 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab543d7da8d8e283a147c/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab542d7da8d8e283a1479/download">Viewer ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab544d7da8d8e283a147f/download">PNG</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Test 4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2ab558d7da8d8e283a1491/download">EnSight ZIP (22.0 MiB)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab552d7da8d8e283a148b/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab551d7da8d8e283a1488/download">Viewer ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2ab553d7da8d8e283a148e/download">PNG</a></p></td>
 </tr>
 </tbody>
 </table>
-<div id="ploty_6390eaf8-e682-40a7-a64c-9038e628b74a"></div>
-<script>
-  d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
-    .then((d) => {
-      /* global d */
-const times = d.map(i => i['T'])
-
-const data = [{
-  name: 'IC2 reference results of test 4',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Ref-test4-s1']),
-  showlegend: true,
-  line: {color: '#FF99BB'}
-}, {
-  name: 'IC2 example results of test 4',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Results-test4-s1']),
-  showlegend: true,
-  line: {color: '#CC3333'}
-}, {
-  name: 'Output reference results of test 4',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Ref-test4-s2']),
-  showlegend: true,
-  line: {color: '#BB99FF'}
-}, {
-  name: 'Output example results of test 4',
-  type: 'scatter',
-  x: times,
-  y: d.map(i => i['Results-test4-s2']),
-  showlegend: true,
-  line: {color: '#3333CC'}
-}]
-
-const layout = {
-  title: 'Temperature'
-}
-
-      Plotly.newPlot('ploty_6390eaf8-e682-40a7-a64c-9038e628b74a', data, layout, { showLink: false, responsive: true })
-    })
-    .catch((err) => {
-      console.log('Unable to get data', err)
-    })
-</script>
 <div class="paragraph">
-<p>Changes :</p>
-</div>
-<div class="listingblock">
-<div class="title">test4.cfg</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-cfg hljs" data-lang="cfg">[heat]
-velocity-convection={0,(2e-3+2e-3&lt;x)*(x&lt;2e-3+4e-3)*1e-3*(3/2/(4e-3-2e-3))*(1-((x-(4e-3+2e-3)/2-2e-3)/((4e-3-2e-3)/2))^2)*(1-exp(-t/3))}:x:t
-stabilization-gls=0</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>You can download files from here :
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/test4.cfg">test4.cfg</a> and
-<a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/opus/eads_normal.cfg">eads_normal.cfg</a>.</p>
-</div>
-<div id="command-line-test4" class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test4.cfg</code></pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}"</pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseconfigfileopt">
-<div class="title">Case config file option</div>
-<div class="content">
-<pre>--case.config-file test4.cfg</pre>
+<p><a href="../index.html" class="xref page">Return to the Heat Transfer gallery</a></p>
 </div>
 </div>
 </div>
-</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>9. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-prudhommeOpus2014"><p>Prud’homme C. Reduced Basis methods: an introduction. 2014 Apr 8. <a href="https://uq.math.cnrs.fr/media/lecture-rbobm-beamer.pdf">Source</a> <a data-pagefind-ignore href="#cite-prudhommeOpus2014-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li>
+<li id="ref-alves2011"><p>Alves TA, Altemani CAC. Conjugate Cooling of a Discrete Heater in Laminar Channel Flow. Journal of the Brazilian Society of Mechanical Sciences and Engineering. 2011 Sep;33(3):278–86. <a href="https://doi.org/10.1590/s1678-58782011000300003">doi:10.1590/s1678-58782011000300003</a> <a data-pagefind-ignore href="#cite-alves2011-1" aria-label="Return to citation 2, occurrence 1">↩ 1</a></p></li>
+<li id="ref-varma2025"><p>Varma YA, Nelson NR, Venkateshan SP. Effect of Interface Bonding on Optimizing the Heat Transfer in Substrate Board With an Array of Heat Sources. Heat Transfer. 2025 Mar;54(2):1574–88. <a href="https://doi.org/10.1002/htj.23243">doi:10.1002/htj.23243</a> <a data-pagefind-ignore href="#cite-varma2025-1" aria-label="Return to citation 3, occurrence 1">↩ 1</a></p></li>
+<li id="ref-hughes1989"><p>Hughes TJR, Franca LP, Hulbert GM. A new finite element formulation for computational fluid dynamics: VIII. The galerkin/least-squares method for advective-diffusive equations. Computer Methods in Applied Mechanics and Engineering. 1989 May;73(2):173–89. <a href="https://doi.org/10.1016/0045-7825%2889%2990111-4">doi:10.1016/0045-7825(89)90111-4</a> <a data-pagefind-ignore href="#cite-hughes1989-1" aria-label="Return to citation 4, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">

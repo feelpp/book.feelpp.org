@@ -89,13 +89,7 @@ MathJax.Hub.Config({
   }
 });
 </script>
-<!--<script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.3/MathJax.js?config=TeX-MML-AM_CHTML"></script>-->
-<!-- <script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-MML-AM_CHTML' async></script> -->
-<script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-AMS_CHTML'></script>
-<!--<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.6.0/MathJax.js?config=TeX-MML-AM_HTMLorMML"></script>-->
-
-<!--<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.9.0/katex.min.css" integrity="sha384-TEMocfGvRuD1rIAacqrknm5BQZ7W7uWitoih+jMNFXQIbNl16bO8OZmylH/Vi/Ei" crossorigin="anonymous">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.9.0/katex.min.js" integrity="sha384-jmxIlussZWB7qCuB+PgKG1uLjjxbVVIayPJwi6cG6Zb4YKq0JIw+OMnkkEC7kYCq" crossorigin="anonymous"></script>-->
+<script src="../../_/mathjax/MathJax.js?config=TeX-AMS_CHTML"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=UA-65761593-1"></script>
 <script>function gtag(){dataLayer.push(arguments)};window.dataLayer=window.dataLayer||[];gtag('js',new Date());gtag('config','UA-65761593-1')</script>
 <script>var uiRootPath = '../../_'</script>
@@ -584,7 +578,7 @@ MathJax.Hub.Config({
     <span class="nav-text">Diffusion</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="heat/cell/index.html">Uptake in a cell</a>
+    <a class="nav-link" href="heat/cell/index.html">Uptake at a spherical membrane</a>
   </li>
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="heat/stent/index.html">Drug delivery from a stent</a>
@@ -1199,12 +1193,12 @@ Look for the time series under <code>np_1/fluid.measures/</code>.</p>
 <h2 id="_check_the_installation"><a class="anchor" href="#_check_the_installation"></a>1. Check the installation</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Run <code>fpp list --help</code> and look for <code>--online</code>.
-If the command is missing, install the revision with support for the external catalog.</p>
+<p>Run <code>fpp --help</code> and look for <code>--release</code>.
+The following revision supports both releases and their external catalogs. It requires Python 3.11 or later.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">uv tool install --reinstall 'https://github.com/feelpp/feelpp/archive/7d76534fcdcc2b65064869c40a7a37f8875cbc92.zip#subdirectory=ops/cli'
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">uv tool install --python 3.12 --reinstall 'https://github.com/feelpp/feelpp/archive/af4946ab6cace2c9ace6b8c04b9d6ec2159aaa72.zip#subdirectory=ops/cli'
 fpp info
 fpp list --online</code></pre>
 </div>
@@ -1331,7 +1325,10 @@ Use separate output directories and compare Joule power with the heat removed th
 <div class="sectionbody">
 <div class="paragraph">
 <p><a id="_heat_transfer"></a>
-The <a href="heat/motor/index.html" class="xref page">motor cooling study</a> uses a 3D mesh with 3.64 million tetrahedra.
+These runs use Feel++ 0.112.0. If you have more than one release, select it explicitly with <code>fpp --release 0.112.0 run heat</code> followed by the study name.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="heat/motor/index.html" class="xref page">motor cooling study</a> uses a 3D mesh with 3.64 million tetrahedra.
 The external catalog provides the CFG and JSON. Heat downloads the 190 MiB mesh from Girder and partitions it at startup.</p>
 </div>
 <div class="listingblock">
@@ -1381,6 +1378,55 @@ Halve the mesh size or the time step separately.</p>
 fpp run heat plate-film
 fpp run heat plate-film-fine
 fpp run heat plate-film-half-step</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <a href="heat/3Dbuilding/index.html" class="xref page">building with five heaters</a> uses steady conduction in 3D.
+Compare the discrete input powers with the integrated loss on each mesh.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run heat five-heaters-coarse
+fpp run heat five-heaters</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <a href="heat/cell/index.html" class="xref page">spherical membrane</a> uses Heat to solve a concentration equation.
+First refine the mesh at 50 µs, then halve the step on the same fine mesh.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run heat cell-coarse
+fpp run heat cell-fine
+fpp run heat cell-fine-half-step</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <a href="heat/stent/index.html" class="xref page">stent</a> releases a solute into a prescribed flow.
+Compare two near-wall meshes at identical times.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run heat stent-layer
+fpp run heat stent-layer-fine</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <a href="heat/opus/index.html" class="xref page">OPUS electronics study</a> uses the same Heat driver.
+Start with 1A, then compare the mesh refinements, polynomial order, time integration and steady solution.
+Cases 3 and 4 compare stabilization at the lower flow rate.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run heat opus-test1a
+fpp run heat opus-test1b
+fpp run heat opus-test1c
+fpp run heat opus-test1d
+fpp run heat opus-test1e
+fpp run heat opus-test1f
+fpp run heat opus-test1g
+fpp run heat opus-test3
+fpp run heat opus-test4</code></pre>
 </div>
 </div>
 </div>
