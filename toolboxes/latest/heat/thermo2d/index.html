@@ -1184,9 +1184,28 @@ MathJax.Hub.Config({
 </div>
 <div class="paragraph">
 <p><strong>When does the plate lose heat fastest through its right edge?</strong>
-The largest sampled outward conductive heat rate occurs at 0.650 s.
-At that instant the probe in the left material has warmed by only 0.049 K.
-It continues warming through the end of the record.</p>
+On the 40 mm mesh, the largest sampled outward conductive rate occurs at <strong>0.650 s</strong>. The film law gives its highest rate at startup.
+At 0.650 s the probe in the left material has warmed by only 0.049 K.
+It continues warming through the end of the record. Refining the mesh changes the first few gradient samples enough to shift the largest one to the first step.</p>
+</div>
+<div class="paragraph">
+<p><a href="../_attachments/thermo2d/history.json" class="xref attachment study-view">Play the plate on two meshes</a></p>
+</div>
+<div class="paragraph">
+<p>The viewer opens at 0.650 s. Move the time slider to see the warm band cross the plate.
+Temperature uses the same 290 to 310 K scale in both runs.
+The second field is sensible energy density \(\rho C_p(T-293)/1000\) in kJ/m³.
+It changes abruptly across the material interface because the volumetric heat capacities differ.
+Negative values indicate temperatures below the 293 K reference.
+At 0.025 s the field minimum is 291.507 K on the 40 mm mesh and 292.998 K on the 20 mm mesh.
+The shared scale includes both minima.
+The two histories give area means over the whole plate.</p>
+</div>
+<div class="paragraph">
+<p>Use <strong>Compare with</strong> to inspect both meshes at 202 common times.
+The 20 mm view keeps the initial state, the first step at 0.025 s, every 0.050 s through 9.950 s and the final state at 9.975 s.
+To see an intermediate time such as 0.075 s, open the 40 mm view alone or download the full archive.
+Each archive contains all 400 temperature fields and measurements.</p>
 </div>
 </div>
 </div>
@@ -1195,7 +1214,28 @@ It continues warming through the end of the record.</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p><a href="https://docs.feelpp.org/user/latest/install/start.html">Install fpp</a> and start in a fresh directory.
-The first command previews the driver, inputs and destination. The second runs the case.</p>
+The <a href="../../fpp-studies.html#heat-transfer" class="xref page">external catalog</a> provides the
+<a href="../../_attachments/fpp/v0.112.0/heat/plate-film/thermo2d.cfg" class="xref attachment">CFG</a>,
+<a href="../../_attachments/fpp/v0.112.0/heat/plate-film/thermo2d.json" class="xref attachment">JSON</a> and
+<a href="../../_attachments/fpp/v0.112.0/heat/plate-film/thermo2d.geo" class="xref attachment">GEO</a> for the 40 mm plate.
+It adds the film integral and records temperature at each step.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run heat plate-film --dry-run
+fpp run heat plate-film
+fpp run heat plate-film-fine</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Look for <code>heat.measures/values.csv</code> and <code>heat.exports/Export.case</code> beneath the run directory.
+Use the <a href="../_attachments/thermo2d/plate-film.csv" class="xref attachment">40 mm table</a> and <a href="../_attachments/thermo2d/plate-film-fine.csv" class="xref attachment">20 mm table</a> to compare probe A and both outward wall rates.</p>
+</div>
+<div class="sect2">
+<h3 id="_cross_check_against_the_packaged_case"><a class="anchor" href="#_cross_check_against_the_packaged_case"></a>1.1. Cross-check against the packaged case</h3>
+<div class="paragraph">
+<p>The packaged command below gives the same probe and wall-gradient history as the 40 mm run.
+Across all 400 common times, the differences stay below \(3\times10^{-13}\) K and \(2\times10^{-10}\) W/m respectively.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -1215,16 +1255,14 @@ Open heat.exports/Export.case to inspect it.
 The <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bba06/download">run record</a> identifies the packages, command and SHA-256 digests.</p>
 </div>
 <div class="paragraph">
-<p><a href="../_attachments/thermo2d/heat-thermo2d.json" class="xref attachment study-view">Two-material plate data index (JSON)</a></p>
+<p><a href="../_attachments/thermo2d/heat-thermo2d.json" class="xref attachment">Reference data index (JSON)</a> · <a href="../_attachments/thermo2d/heat-thermo2d.csv" class="xref attachment">Reference measurements (CSV)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bba09/download">Final reference surface (VTK.js)</a></p>
 </div>
 <div class="paragraph">
-<p><a href="../_attachments/thermo2d/heat-thermo2d.csv" class="xref attachment">Measurements (CSV)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bba09/download">Download the surface (VTK.js)</a></p>
+<p>The packaged reference contains a single temperature field at <strong>9.975 s</strong>.
+Use it to cross-check the last frame in the 40 mm recording above.
+In that recording, set a custom 293 to 299 K range to inspect the warm band around probe A.
+Return to the common scale before comparing meshes.</p>
 </div>
-<div class="paragraph">
-<p>Select <strong>Probe A</strong> or a wall rate. Moving the cursor changes the measurement alone.
-The only temperature field is the last one at <strong>9.975 s</strong>. The linear colour scale spans 293 to 303 K.
-Choose <strong>Custom</strong> and enter 293 and 299 K to inspect the plume around A. Hotter regions share the top colour.
-Return to <strong>Full field</strong> before comparing temperatures across the plate.</p>
 </div>
 </div>
 </div>
@@ -1243,7 +1281,10 @@ The probe ptA at \((-0.6,0.6)\) m lies inside this band.</p>
 </div>
 <div class="stemblock">
 <div class="content">
-\[\rho C_p(\partial_t T+\mathbf u\cdot\nabla T)-\nabla\cdot(K\nabla T)=0.\]
+\[\begin{aligned}
+D_t T &amp;= \partial_t T+\mathbf u\cdot\nabla T,\\
+\rho C_p D_t T &amp;= \nabla\cdot(K\nabla T).
+\end{aligned}\]
 </div>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -1350,7 +1391,7 @@ The archive uses the default output direction. For the <a href="../manual.html#h
 <div class="paragraph">
 <p>The time means use trapezoidal integration over 399 intervals divided by 9.975 s.
 The integrated conductive loss through this edge is <strong>4559.640 J/m</strong> over the recorded interval.
-The requested end time is 10 s. The CSV, EnSight frame and scene all end at 9.975 s.
+The requested end time is 10 s. With 0.025 s steps the last CSV row, EnSight frame and viewer time all fall at 9.975 s.
 No value has been extrapolated to 10 s.</p>
 </div>
 </div>
@@ -1371,31 +1412,156 @@ The difference from the CSV is 0.002504 W/m. The scene stores single-precision c
 The 32 circular wall nodes satisfy the prescribed 296.7905 K within \(3.2\times10^{-6}\) K.</p>
 </div>
 <div class="paragraph">
-<p>Integrating the boundary law \(h(T-287)\) by edge endpoint averages gives <strong>486.184 W/m</strong>.
-This exceeds the recorded gradient integral by <strong>59.512 W/m</strong>.
-The finite element formulation imposes this condition weakly.
-To assess the discrepancy, refine the mesh near the right edge and compare the two integrals at matching times.
-These checks alone cannot establish global energy conservation.</p>
+<p>The physical boundary <code>MarkerRobin</code> is line 8 of the GEO.
+It runs from top to bottom at \(x=1.4\) m on the outside of <code>Omega2</code>.
+Its outward unit normal is \((1,0)\) across the full height. The strip conductivity is \(100I\).
+Both integrals below cover exactly these edges.</p>
 </div>
 <div class="paragraph">
-<p>Ern and Vohralík reconstruct a locally conservative flux to estimate errors in transient heat conduction <a class="citation" id="cite-ernVohralik2010-1" href="#ref-ernVohralik2010">[1]</a>.
-That would provide a third check here. The archived export contains one temperature field.
-Its element gradients can reproduce the last measurement, but a reconstruction over time would also need the temperature history on the mesh.</p>
+<p>Integrating the boundary law \(h(T-287)\) by edge endpoint averages gives <strong>486.184 W/m</strong>.
+This exceeds the recorded gradient integral by <strong>59.512 W/m</strong>.
+The finite element formulation imposes this condition weakly.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/thermo2d-robin.svg"><img src="../_images/thermo2d-robin.svg" alt="The gradient flux falls below 100 W/m² near y = 0.6 m while the film flux stays above 210 W/m²."></a>
+</div>
+<div class="title">Figure 2. Each step spans one boundary edge at 9.975 s. The two traces differ most near the moving band.</div>
+</div>
+<div class="paragraph">
+<p>In the <a href="../_attachments/thermo2d/thermo2d-robin.csv" class="xref attachment">50-edge table</a>, multiply each flux density by its own edge length.
+The interval from \(y=0.4\) to \(0.8\) m covers only 20% of the wall but contributes 30.305 W/m of the 59.509 W/m difference <strong>between the two scene integrals</strong>.
+It contains the band of prescribed velocity. These data locate the discrepancy. They cannot isolate its cause.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_reproduce_the_comparison"><a class="anchor" href="#_reproduce_the_comparison"></a>5. Reproduce the comparison</h2>
+<h2 id="_separate_startup_mesh_size_and_time_step"><a class="anchor" href="#_separate_startup_mesh_size_and_time_step"></a>5. Separate startup, mesh size and time step</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>At zero time the strip is uniform near the right edge. Its normal derivative vanishes.
+The film already sees an 18 K difference across 2 m of wall, so the two rates start 600.012 W/m apart.
+The curves below come from the same boundary marker and outward normal throughout.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/plate-film.svg"><img src="../_images/plate-film.svg" alt="The gradient rate starts near zero and reaches 537.909 W/m at 0.650 s. The film rate starts at 600.012 W/m and falls."></a>
+</div>
+<div class="title">Figure 3. The first 0.8 s and the full history on the 40 mm mesh.</div>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/plate-film-fine.svg"><img src="../_images/plate-film-fine.svg" alt="The first three gradient samples after startup alternate between 658.912, 369.390 and 592.189 W/m while the film rate changes smoothly."></a>
+</div>
+<div class="title">Figure 4. The 20 mm mesh resolves a stronger initial gradient response at the same time step.</div>
+</div>
+<div class="paragraph">
+<p>The initial condition does not satisfy the Robin law pointwise. At the first step, the 20 mm gradient reaches 658.912 W/m, above the 597.532 W/m film rate.
+A maximum over the whole record therefore depends on the startup and the resolution.</p>
+</div>
+<div class="paragraph">
+<p>At the common time <strong>9.975 s</strong>, the rates below are outward in W/m. The difference is film minus gradient.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Mesh and step</th>
+<th class="tableblock halign-left valign-top">Gradient</th>
+<th class="tableblock halign-left valign-top">Film</th>
+<th class="tableblock halign-left valign-top">Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">40 mm, 0.025 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">426.672</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">486.184</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">59.512</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">20 mm, 0.025 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">449.408</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">481.447</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">32.040</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">40 mm, 0.0125 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">426.674</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">486.185</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">59.510</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Refining from 6,986 to 27,486 triangles reduces the gap by 46%. Halving the time step on the original mesh changes the gap by only 0.002 W/m at this instant.
+At 0.025 s, however, the same time-step change moves the gradient from 401.740 to 341.762 W/m.</p>
+</div>
+<div class="paragraph">
+<p>Use <code>fpp run heat plate-film-half-step</code> for the separate time-step check. Its 801 states reach 10 s.
+Compare its 799th state, at 9.975 s, with the last one from each 0.025 s run.
+The two recordings in the viewer both use 0.025 s.</p>
+</div>
+<div class="paragraph">
+<p>These comparisons cover one boundary of an advective problem. They cannot establish global energy conservation.
+Ern and Vohralík reconstruct a locally conservative flux to estimate errors in transient heat conduction <a class="citation" id="cite-ernVohralik2010-1" href="#ref-ernVohralik2010">[1]</a>.
+A comparable reconstruction would require accounting for the prescribed transport and the material interface here.
+The time-resolved archives supply temperatures for such a check.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_reproduce_the_comparison"><a class="anchor" href="#_reproduce_the_comparison"></a>6. Reproduce the comparison</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Open <code>heat.measures/values.csv</code> in the archive. Plot <code>Points_ptA_field_temperature</code> against <code>time</code> and integrate <code>Normal_Heat_Flux_onRobin</code> by trapezoids over the recorded interval.
 For the field check, interpolate the vertex temperatures inside the triangle containing A. On the right edge, multiply each adjacent triangle&#8217;s outward flux density by the edge length before summing.
-The <a href="../_attachments/thermo2d/heat-thermo2d.csv" class="xref attachment">viewer table</a> retains both signed wall columns and the probe in their original units.</p>
+The <a href="../_attachments/thermo2d/heat-thermo2d.csv" class="xref attachment">reference table</a> retains both signed wall columns and the probe in their original units.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_references"><a class="anchor" href="#_references"></a>6. References</h2>
+<h2 id="_download_the_time_series"><a class="anchor" href="#_download_the_time_series"></a>7. Download the time series</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The EnSight archives contain the full fields, inputs, measurements and scripts.
+Use the JSON recipes to check the run settings and SHA-256 digests.
+The smaller viewer files pair temperature and sensible energy density at the same saved times.</p>
+</div>
+<div class="paragraph">
+<p><a href="../_attachments/thermo2d/history.json" class="xref attachment">Viewer index (JSON)</a></p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Mesh</th>
+<th class="tableblock halign-left valign-top">Downloads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">40 mm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2a3d652db54981c18bc175/download">EnSight ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a3d662db54981c18bc178/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a3d652db54981c18bc172/download">Viewer ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a3d652db54981c18bc16f/download">PNG</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">20 mm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2a3d672db54981c18bc184/download">EnSight ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a3d672db54981c18bc187/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a3d662db54981c18bc181/download">Viewer ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a3d662db54981c18bc17e/download">PNG</a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>8. References</h2>
 <div class="sectionbody">
 <ol class="references"><li id="ref-ernVohralik2010"><p>Ern A, Vohralík M. A Posteriori Error Estimation Based on Potential and Flux Reconstruction for the Heat Equation. SIAM Journal on Numerical Analysis. 2010 Jan;48(1):198–223. <a href="https://doi.org/10.1137/090759008">doi:10.1137/090759008</a> <a data-pagefind-ignore href="#cite-ernVohralik2010-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li></ol>
 </div>

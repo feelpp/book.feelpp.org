@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Example Toolboxes 2D building :: Feel++ Docs</title>
+    <title>Heating two rooms through a plaster partition :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/heat/2Dbuilding/index.html">
     <link rel="prev" href="../ISO_10211_2007/index.html">
     <link rel="next" href="../3Dbuilding/index.html">
-    <meta name="description" content="Follow heat transfer between two rooms separated by a wall.">
+    <meta name="description" content="Compare room temperatures, heater input and wall losses in a transient conduction model.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -18,7 +18,6 @@
 <link rel="icon" href="../../../../_/img/favicon.ico" type="image/x-icon">
 <script>!function(l,p){if(l.protocol!==p&&l.host=="docs.antora.org"){l.protocol=p}else if(/\.gitlab\.io$/.test(l.host)){l.replace(p+"//docs.antora.org"+l.pathname.substr(l.pathname.indexOf("/",1))+l.search+l.hash)}}(location,"https:")</script>
 
-    <script type="text/javascript" src="../../../../_/js/vendor/visu-vtk.js"></script>
 
 
 <script type="text/x-mathjax-config">
@@ -1177,631 +1176,396 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Example Toolboxes 2D building</h1>
+<h1 class="page">Heating two rooms through a plaster partition</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="../index.html" class="xref page">Heat Transfer gallery</a></p>
+<p><a href="../index.html" class="xref page">Heat Transfer gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../heat.html" class="xref page">Command</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
 </div>
 <div class="paragraph">
-<p>In this example, we will build a thermal model of the building. The strategy is to complicate the simple 2D model by adding physical parameters and using equivalent approximation terms and numerical methods of finite element. The Toolboxe <code>heat</code> will be used to solve the problem.</p>
+<p><strong>Will two identical heaters warm two rooms at the same rate?</strong>
+The heaters have the same surface temperature. The rooms differ in area, heat capacity and exposed boundary length.
+At 49,800 s, the smaller room on the right is <strong>1.805 K warmer</strong> on average on the 10 mm mesh.
+Its heater draws 3.119 W/m, close to the 3.111 W/m in the larger room.</p>
 </div>
 <div class="paragraph">
-<p>The construction of the model requires a well-posed problem, that is to say, if from a theoretical point of view the equations have many unique solutions. For this, we need to make the weak formulations of the equations we will use. This is a part that remains important, because if the problem is poorly posed, then we may have no solution or several. This gives false numerical schemes and the simulations made may be wrong.</p>
+<p><a id="_geometry"></a></p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/theory-rooms.svg"><img src="../_images/theory-rooms.svg" alt="A 5 cm plaster partition separates a 2 m wide room from a 0.95 m wide room. Both heaters are 310 K."></a>
+</div>
+<div class="title">Figure 1. The model is a 3 m by 1 m section. Each red rectangle is a hole with a prescribed temperature on its perimeter.</div>
+</div>
+<div class="paragraph">
+<p><a href="../_attachments/2Dbuilding/history.json" class="xref attachment study-view">Play the heating history on two meshes</a></p>
+</div>
+<div class="paragraph">
+<p>The viewer opens at 1,800 s. The temperature view uses a fixed scale from 280 to 310 K.
+The second view shows sensible energy density.
+Each material uses its own \(\rho C_p(T-280)/1000\) in kJ/m³.
+The plaster stores much more energy per kelvin than the air.
+Try a custom range of 0 to 30 kJ/m³ to see the air alone. This saturates much of the plaster.</p>
+</div>
+<div class="paragraph">
+<p>The viewer traces area means over the <strong>whole section</strong>. Use the room histories below to distinguish left from right.
+Use <strong>Compare with</strong> to inspect both meshes at 58 common times.
+The 10 mm view keeps the initial state, the first step at 300 s, every 900 s through 49,500 s and the final state at 49,800 s.
+To see an intermediate time such as 600 s, open the 20 mm view alone or download the full archive.
+Each archive contains all 167 temperature fields and measurements.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_running_the_case"><a class="anchor" href="#_running_the_case"></a>1. Running the case</h2>
+<h2 id="_run_the_two_room_model"><a class="anchor" href="#_run_the_two_room_model"></a>1. Run the two-room model</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The command line to run this case is</p>
+<p><a id="_data_files"></a></p>
+</div>
+<div class="paragraph">
+<p>The <a href="../../fpp-studies.html#heat-transfer" class="xref page">external catalog</a> provides the
+<a href="../../_attachments/fpp/v0.112.0/heat/two-room/two-room.cfg" class="xref attachment">CFG</a>,
+<a href="../../_attachments/fpp/v0.112.0/heat/two-room/two-room.geo" class="xref attachment">GEO</a> and
+<a href="../../_attachments/fpp/v0.112.0/heat/two-room/two-room.json" class="xref attachment">JSON</a> together.
+These files adapt the <a href="../case-catalog.html#study-2dbuilding-thermo2d" class="xref page">earlier building inputs</a> to the 0.112 Heat driver.
+Despite the old file name <code>thermo2d.cfg</code>, the <a href="../thermo2d/index.html" class="xref page">two-material plate</a> is a separate example.</p>
+</div>
+<div class="paragraph">
+<p><a id="_running_the_case"></a></p>
 </div>
 <div id="command-line" class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 8 feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/2Dbuilding}"</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run heat two-room --dry-run
+fpp run heat two-room
+fpp run heat two-room-coarse</code></pre>
 </div>
 </div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
+<div class="paragraph">
+<p>Use a fresh directory. Look under <code>feelppdb/toolboxes/heat/two-room</code> for <code>heat.measures/values.csv</code> and the EnSight output.
+The coarse case doubles both the nominal size and the size at the heater corners.
+The <a href="../_attachments/2Dbuilding/two-room.csv" class="xref attachment">10 mm table</a> and <a href="../_attachments/2Dbuilding/two-room-coarse.csv" class="xref attachment">20 mm table</a> contain each room mean, heater and envelope rates, and the energy calculation.</p>
+</div>
+<div class="imageblock">
 <div class="content">
-<pre>--case "github:{repo:toolbox,path:examples/modules/heat/examples/2Dbuilding}"</pre>
+<a class="image" href="../_images/two-room.svg"><img src="../_images/two-room.svg" alt="At 13 hours and 50 minutes the right room is about 1.8 K warmer. Heating falls toward the increasing wall loss."></a>
 </div>
+<div class="title">Figure 2. The two rooms warm at different rates. The second panel compares total heater input with positive heat loss through the envelope.</div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_data_files"><a class="anchor" href="#_data_files"></a>2. Data files</h2>
+<h2 id="_interpret_the_air_model"><a class="anchor" href="#_interpret_the_air_model"></a>2. Interpret the air model</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The case data files are available in Github <a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/2Dbuilding/">here</a></p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p><a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/2Dbuilding/thermo2d.cfg">CFG file</a> - [<a href="https://github.com/feelpp/toolbox/edit/master/examples/modules/heat/examples/2Dbuilding/thermo2d.cfg">Edit the file</a>]</p>
-</li>
-<li>
-<p><a href="https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples/2Dbuilding/thermo2d.json">JSON file</a> - [<a href="https://github.com/feelpp/toolbox/edit/master/examples/modules/heat/examples/2Dbuilding/thermo2d.json">Edit the file</a>]</p>
-</li>
-</ul>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_2d_thermal_model"><a class="anchor" href="#_2d_thermal_model"></a>3. 2D thermal model</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The 2D thermal model of two parts separated by plaster is considered. It is an object of \(\mathbb {R} ^ 2\), it is subdivided into different domains \(\Omega_i, i = 1,2,3\) (see the image). The sources of heat \(heater_i, i = 1,2\) are the two radiators each of which is located downstairs in each room. The heat \(T\) released in the subdomains is calculated thanks to the equation of heat transfer.</p>
+<p><a id="_2d_thermal_model"></a></p>
 </div>
 <div class="paragraph">
-<p>We use model multi-physique of heat tranfert with \(k_i (y)\) which is the thermal conductivity which depends the coordinate from the stem height:[y], and we have \(0 \leq y \leq H\).</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[k_i(y) = k_i^{ground} + \frac{y}{H} \left( k_i^{roof} - k_i^{ground}\right)\]
-</div>
-</div>
-<div class="paragraph">
-<p>We notice that in this first model, taking the parameter \(k_i (y)\) increasing linear, varied according to the height, we can simulate the effect that the cold air is at the bottom and the warm air diffuses towards the ceiling. This is the effect of natural convection. This is an improvement of the model with \(k\) constant.</p>
+<p>The Heat toolbox solves transient conduction in all three regions.
+The rooms exchange heat by conduction through the plaster with continuous temperature and normal heat flux.
+There is no prescribed air velocity or buoyancy equation.
+For a model that resolves circulation, see <a href="../../heatfluid/naturalconvection/index.html" class="xref page">natural convection in a cavity</a>.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Géometry of \(\Omega = \cup^3_{i=1} \Omega_i\) with \(\partial \Omega = \Gamma_{D} \cup \Gamma_R\)</caption>
 <colgroup>
-<col style="width: 100%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><span class="image"><img src="../_images/2Dbuilding/geo_model1.png" alt="geo model1"></span></p>
-</div></div></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>The conditions at the edges:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Condition of Dirichlet</p>
-</li>
-</ul>
-</div>
-<div class="stemblock">
-<div class="content">
-\[T = heater_i \quad \text{in} \quad \Gamma_{Di}\]
-</div>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Condition of Robin</p>
-</li>
-</ul>
-</div>
-<div class="stemblock">
-<div class="content">
-\[- k_i(y) \nabla T \cdot n  = h_i (T -T_{ext}) \quad \text{in} \quad \Gamma_{Ri} \\\]
-</div>
-</div>
-<div class="paragraph">
-<p>Conditions at the interface \(\Gamma_{ij} = \Omega_i \cap \Omega_j\)</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[T_i = T_j
-\\
-k_i \nabla T \cdot n_i = - k_j \nabla T \cdot n_j\]
-</div>
-</div>
-<div class="paragraph">
-<p>Initial condition to \(t = 0s\)</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[T = T_0\]
-</div>
-</div>
-<div class="sect2">
-<h3 id="_input"><a class="anchor" href="#_input"></a>3.1. Input</h3>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 2. Parameter table</caption>
-<colgroup>
-<col style="width: 20%;">
-<col style="width: 20%;">
+<col style="width: 40%;">
 <col style="width: 20%;">
 <col style="width: 20%;">
 <col style="width: 20%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Notation</th>
-<th class="tableblock halign-left valign-top">Description</th>
-<th class="tableblock halign-left valign-top">Value</th>
-<th class="tableblock halign-left valign-top">Unit</th>
-<th class="tableblock halign-left valign-top">Note</th>
+<th class="tableblock halign-left valign-top">Region</th>
+<th class="tableblock halign-left valign-top">Area (m²)</th>
+<th class="tableblock halign-left valign-top">Density (kg/m³)</th>
+<th class="tableblock halign-left valign-top">Specific heat (J/(kg K))</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top" colspan="5"><p class="tableblock"><strong>Paramètres globale</strong></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(t\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">times</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">s</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(T\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">temperature</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(T_{ext}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">outside temperature</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">280</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(T_0\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">initial temperature</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">280</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(H\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">height</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(1,2,3\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top" colspan="5"><p class="tableblock"><strong>Air</strong></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k_1(y)\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thermal conductivity</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W.m^{-3}.K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k_1^{ground}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">k_1(0)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(1.,1.5.,2.\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W.m^{-3}.K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k_1^{roof}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">k_1(H)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(4.,5.,6.\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W.m^{-3}.K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\rho_1\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">mass volumique</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>air</code> on the left</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.97</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\( kg/(m^3) \)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(C_1\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thermal capacity</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1004</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\( J/(kg*K) \)</p></td>
-<td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(h_1\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heat transfer coefficient</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1.0/(0.06+0.01/0.5 + 0.3/0.8 + 0.20/0.032 +0.016/0.313 +0.14)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\( W.m^{−2}.K^{−1}  \)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(heater_1\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heat source</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">310</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top" colspan="5"><p class="tableblock"><strong>Air2</strong></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k_2(y)\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thermal conductivity</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W.m^{-3}.K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k_2^{ground}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">k_2(0)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(1.,1.5.,2.\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W.m^{-3}.K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k_2^{roof}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">k_2(H)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(4.,5.,6.\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W.m^{-3}.K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\rho_2\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">mass volumique</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>air2</code> on the right</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.92</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\( kg/(m^3) \)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(C_2\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thermal capacity</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1004</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\( J/(kg*K) \)</p></td>
-<td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(h_2\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heat transfer coefficient</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1.0/(0.06+0.01/0.5 + 0.3/0.8 + 0.20/0.032 +0.016/0.313 +0.14)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\( W.m^{−2}.K^{−1}  \)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(heater_2\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heat source</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">300</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top" colspan="5"><p class="tableblock"><strong>Plâtre</strong></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k_3(y)\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thermal conductivity</p></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W.m^{-3}.K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k_3^{ground}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">k_3(0)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(0.25\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W.m^{-3}.K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k_3^{roof}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">k_3(H)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(0.25\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W.m^{-3}.K^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\rho_3\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">mass volumique</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>internal-walls</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.05</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">150</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\( kg/(m^3) \)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(C_3\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thermal capacity</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1000</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\( J/(kg*K) \)</p></td>
-<td class="tableblock halign-left valign-top"></td>
 </tr>
 </tbody>
-<tfoot>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(h_3\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heat transfer coefficient</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1.0/(0.06+0.01/0.5 + 0.3/0.8 + 0.20/0.032 +0.016/0.313 +0.14)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\( W.m^{−2}.K^{−1} \)</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-</tfoot>
 </table>
+<div class="paragraph">
+<p>Each heater removes 0.03 m² of air. The partition occupies \(2\leq x\leq 2.05\) m.
+Its conductivity is 0.25 W/(m K).
+For either room, the effective conductivity in W/(m K) varies with height as</p>
 </div>
-<div class="sect2">
-<h3 id="_numerical_experiences"><a class="anchor" href="#_numerical_experiences"></a>3.2. Numerical experiences</h3>
-<div class="sect3">
-<h4 id="_geometry"><a class="anchor" href="#_geometry"></a>3.2.1. Geometry</h4>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 3. Geometry with GMSH</caption>
-<colgroup>
-<col style="width: 100%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><span class="image"><img src="../_images/2Dbuilding/geo1_model1.png" alt="geo1 model1"></span></p>
-</div></div></td>
-</tr>
-</tbody>
-</table>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 4. Mesh with GMSH</caption>
-<colgroup>
-<col style="width: 100%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><span class="image"><img src="../_images/2Dbuilding/mesh_model1.png" alt="mesh model1"></span></p>
-</div></div></td>
-</tr>
-</tbody>
-</table>
-<div class="listingblock">
-<div class="title">Parameter to vary</div>
+<div class="stemblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-cpp hljs" data-lang="cpp">h=0.1;
-hHeater=h/5.;
-
-W=2; //height
-w=1; //width
-ep1=0.1; //plaster width</code></pre>
+\[\begin{aligned}
+k(y)&amp;=k_0+(k_1-k_0)(y/H)^6,\\
+k_0&amp;=0.001,\quad k_1=2.9.
+\end{aligned}\]
 </div>
 </div>
+<div class="paragraph">
+<p>The JSON evaluates the sixth power of the numerical coordinate in metres because \(H=1\) m.
+At mid-height the conductivity is only 0.0463 W/(m K). A linear interpolation would give 1.4505 W/(m K).
+If the height changes, rescale the coordinate in the expression.</p>
 </div>
+<div class="paragraph">
+<p><a id="_references"></a></p>
+</div>
+<div class="paragraph">
+<p>Van Schijndel derives an equivalent conductivity for a test box in Section 3.2 <a class="citation" id="cite-vanSchijndel2012-1" href="#ref-vanSchijndel2012">[1]</a>.
+Equation (6) on page 3 gives a <strong>constant</strong> equivalent conductivity of 2.9 W/(m K) for one opaque 3D test box with zero air exchange.
+That example motivates an effective conductivity. The sixth-power profile and the two-room geometry are separate modelling assumptions here.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_implementation"><a class="anchor" href="#_implementation"></a>4. Implementation</h2>
+<h2 id="_set_the_boundary_and_time_data"><a class="anchor" href="#_set_the_boundary_and_time_data"></a>3. Set the boundary and time data</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Note on the definition of the function \(k_i(y)\) in the <code>.cfg</code> file</p>
+<p><a id="_input"></a></p>
 </div>
-<div class="listingblock">
+<div class="paragraph">
+<p>Start the three regions at 280 K.
+Under <code>BoundaryConditions.heat.temperature</code>, impose 310 K on <code>heater1</code> and <code>heater2</code>.
+The two heater perimeters are each 0.8 m. Their power is an output.
+Under <code>convective_heat_flux</code>, apply the same external temperature of 280 K on both <code>exterior-walls</code> and <code>exterior-walls-iw</code>.
+The latter includes the two short ends of the partition. Together the markers cover the full 8 m perimeter.</p>
+</div>
+<div class="paragraph">
+<p>The series resistance of two surface films and four layers sets the exchange coefficient.
+In W/(m² K) it is</p>
+</div>
+<div class="stemblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">directory=applications/ibat/heat-transfert/toolbox
-case.dimension=2</code></pre>
+\[\begin{aligned}
+R&amp;=0.06+0.14\\
+ &amp;\quad +0.01/0.5+0.3/0.8\\
+ &amp;\quad +0.20/0.032\\
+ &amp;\quad +0.016/0.313,\\
+h&amp;=1/R\simeq 0.14501.
+\end{aligned}\]
 </div>
 </div>
 <div class="paragraph">
-<p>mesh.filename=$cfgdir/thermo2d.geo
-gmsh.hsize=0.01#0.05</p>
+<p><a id="_implementation"></a></p>
 </div>
 <div class="paragraph">
-<p>filename=$cfgdir/thermo2d.json</p>
-</div>
-<div class="paragraph">
-<p>initial-solution.temperature=280</p>
-</div>
-<div class="paragraph">
-<p>#do_export_all=true
-#verbose=1
-#verbose_solvertimer=1
-reuse-prec=1
-pc-type=gamg</p>
-</div>
-<div class="paragraph bdf">
-<p>order=2</p>
-</div>
-<div class="paragraph">
-<p>time-step=300
-time-final=5e4
-restart.at-last-save=true</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
-    "Name": "Thermo dynamics",
-    "ShortName":"ThermoDyn",
-    //"Model":"Thermic",
-    "Parameters":
-    {
-         "kground":"0.001",
-         "kroof":"2.9"
-    },
-    "Materials":
-    {
-        "air":
-        {
-	    "markers":"air",
-            //"k":"2.9",//[0.0262 W/(m*K) ]
-            "rho":"1",
-            "mu":"2.65e-2",
-            "k":"kground+ (y^6)*(kroof-kground):y:kroof:kground",
-            "Cp":"1004"
-        },
-        "air2":
-        {
-	    "markers":"air2",
-            //"k":"2.9",//0.0262[ W/(m*K) ]
-            "rho":"1",
-            "mu":"2.65e-2",
-            "k":"kground+ (y^6)*(kroof-kground):y:kroof:kground",
-            "Cp":"1004"
-        },
-        "internal-walls":
-        {
-	    "markers":"internal-walls",
-            "k":"0.25",//[ W/(m*K) ]
-            //"k11":"0.0262"//[ W/(m*K) ]
-            "Cp":"1000", //[ J/(kg*K) ]
-            "rho":"150" //[ kg/(m^3) ]
-        }
-    },
-    "BoundaryConditions":
-    {
-        "temperature":
-        {
-            "Dirichlet":
-            {
-                "heater1": { "expr":"310"/*"330"*/ },
-                "heater2": { "expr":"310"/*"320"*/ }
-            },
-            "Robin":
-            {
-                "exterior-walls":
-                {
-                    "expr1":"1.0/(0.06+0.01/0.5 + 0.3/0.8 + 0.20/0.032 +0.016/0.313 +0.14)",// h coeff
-		    "expr2":"280"// temperature exterior
-                },
-		"exterior-walls-iw":
-		{
-		    "expr1":"1.0/(0.06+0.01/0.5 + 0.3/0.8 + 0.20/0.032 +0.016/0.313 +0.14)",// h coeff
-		    "expr2":"280"// temperature exterior
-		}
-            }
-        }
-    },
-    "PostProcess":
-    {
-	"Exports":
-	{
-        "fields":["temperature","pid"]
-	}
-    }</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>}</p>
-</div>
-<div class="listingblock">
-<div class="title">Command line to execute</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">mpirun -np 16 feelpp_toolbox_heat_2d --config-file thermo2d.cfg</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">Command line to execute using the <code>case</code> with link to folder which represents a remote data in a github repository.</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">mpirun -np 8 feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/2Dbuilding}"</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>You can also use some options to change the variables like <code>time-final</code>, taille du maillage <code>hsize</code>, &#8230;&#8203;</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">mpirun -np 8 feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/2Dbuilding}" --ts.time-final 3000</code></pre>
-</div>
+<p>Use continuous P1 temperature with a nominal mesh size of 10 mm and 2 mm at heater corners.
+The CFG requests BDF2 at a 300 s step. The prescribed heater temperature is constant.
+The 50,000 s bound ends the run. There is no heater cutoff in the model.
+The solver log ends at 49,800 s after 166 steps. The initial condition and every step appear in both the CSV and the EnSight export.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_result"><a class="anchor" href="#_result"></a>5. Result</h2>
+<h2 id="_check_the_heat_budget"><a class="anchor" href="#_check_the_heat_budget"></a>4. Check the heat budget</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Choose k following an equivalent value \(k_{eq} = 2.9\) (see <a href="#1">[1]</a>) then generate the value of \(k^{ground}\) and \(k^{roof}\) follow a normal distribution</p>
+<p><a id="_result"></a></p>
 </div>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 5. Illustration</caption>
-<colgroup>
-<col style="width: 100%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><span class="image"><img src="../_images/2Dbuilding/norm_model1.png" alt="600" width="600"></span></p>
-</div></div></td>
-</tr>
-</tbody>
-</table>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 6. \(k^{ground} = 2.356 , k^{roof} = 3.443 , tmax=1000, dt = 0.01\)</caption>
-<colgroup>
-<col style="width: 100%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><span class="image"><img src="../_images/2Dbuilding/result3_model1.png" alt="600" width="600"></span></p>
-</div></div></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>Utilise la fonction \(k(y)\) non linéaire</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[k_i(y) = k_i^{ground} + \left( k_i^{roof} - k_i^{ground} \right) y^4\]
-</div>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 50%;">
-<col style="width: 50%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k^{ground} = 0. , k^{roof} = 2.9 , tmax=1000, dt = 0.01\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k^{ground} = 0. , k^{roof} = 2.9 , tmax=150000, dt = 500\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/2Dbuilding/0_29_4_1000.png" alt="600" width="600"></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/2Dbuilding/01_29_4_15000.png" alt="600" width="600"></span></p></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>Uses the function \(k(y)\) nonlinear with powerful 6</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[k_i(y) = k_i^{ground} + \left( k_i^{roof} - k_i^{ground} \right) y^6\]
-</div>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 50%;">
-<col style="width: 50%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k^{ground} = 0. , k^{roof} = 2.9 , tmax=1000\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k^{ground} = 0. , k^{roof} = 2.9 , tmax=1000, dt=300\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/2Dbuilding/01_29_6_1000.png" alt="600" width="600"></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../_images/2Dbuilding/01_29_6_300_150000.png" alt="600" width="600"></span></p></td>
-</tr>
-</tbody>
-</table>
-<div id="vtkjs_2e49daa8-d68e-4d59-a494-c2d0d5a18796" style="height: 500px; width: 100%;"></div>
-<script>
-feelppVtkJs.createSceneImporter("vtkjs_2e49daa8-d68e-4d59-a494-c2d0d5a18796", {
-  fileURL: "https://girder.math.unistra.fr/api/v1/file/5aff018eb0e9574027048056/download",
-  objects: {
-  "fields": [
-    {
-      "scene": "Export.case",
-      "name": "temperature"
-    }
-  ]
-}
-})
-</script>
-</div>
-</div>
-<div class="sect1 reference">
-<h2 id="_references"><a class="anchor" href="#_references"></a>6. References</h2>
-<div class="sectionbody">
-<div class="ulist">
-<ul>
+<div class="olist arabic">
+<ol class="arabic">
 <li>
-<p>[[1]] A.W.M (Jos)  van  Schijndel, <em>Building  Energy  Simulation  using  Finite  Element  Methods</em></p>
+<p>In ParaView, colour both rooms by temperature on the same 280 to 310 K scale. Inspect a horizontal cut at \(y=0.75\) m across both contacts.</p>
 </li>
-</ul>
+<li>
+<p>Plot <code>Statistics_left_mean</code>, <code>Statistics_right_mean</code> and <code>Statistics_partition_mean</code> against <code>time</code>.</p>
+</li>
+<li>
+<p>Read the inward rates <code>Normal_Heat_Flux_heater1</code> and <code>Normal_Heat_Flux_heater2</code>. The normal of the heated domain points <strong>into</strong> each hole.</p>
+</li>
+<li>
+<p>Compare <code>Normal_Heat_Flux_envelope</code> with <code>Statistics_film_integrate</code>. The film contributes \(h(280-T)\) per unit area, negative when the building loses heat.</p>
+</li>
+</ol>
 </div>
+<div class="paragraph">
+<p>For each region let \(\bar T_i\) be its area mean.
+Per metre of depth, the stored energy above the initial temperature in J/m is</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[E=\sum_i\rho_i C_{p,i} A_i(\bar T_i-280).\]
+</div>
+</div>
+<div class="paragraph">
+<p>Once three measured states are available, use the BDF2 rate \((3E_n-4E_{n-1}+E_{n-2})/(2\Delta t)\).
+Subtract the two inward heater rates and the inward film rate. A closed budget would give zero.
+The table leaves the first two storage and residual entries empty.</p>
+</div>
+<div class="paragraph">
+<p>At 49,800 s, the 10 mm run has stored <strong>66.409 kJ/m</strong>. The following quantities are in W/m.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 66.6666%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Quantity</th>
+<th class="tableblock halign-left valign-top">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BDF2 storage rate</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.3162</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Total heater input</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6.2306</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Inward film rate</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−6.2085</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Residual with film</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.2941</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Inward envelope rate from gradients</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−6.2957</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Residual with gradients</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.3812</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>The measured rates do not close the budget.</strong>
+The heater powers use raw temperature gradients on prescribed-temperature boundaries.
+The film term uses the weak boundary law, while the alternative envelope term uses the gradient on the same perimeter.
+Neither combination gives a discrete reaction balance.
+The close agreement of the heating and loss curves alone cannot demonstrate steady state.</p>
+</div>
+<div class="paragraph">
+<p><a id="_numerical_experiences"></a></p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_compare_at_common_physical_times"><a class="anchor" href="#_compare_at_common_physical_times"></a>5. Compare at common physical times</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The 20 mm mesh has 31,984 triangles and 4 mm corners. The 10 mm mesh has 125,802 triangles and 2 mm corners.
+The first two rows use a 300 s time step and end at 49,800 s.
+The separate 150 s controls end at 49,950 s. The table compares all runs at <strong>49,800 s</strong>.
+The residual uses the inward film rate.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Mesh and step</th>
+<th class="tableblock halign-left valign-top">Left (K)</th>
+<th class="tableblock halign-left valign-top">Right (K)</th>
+<th class="tableblock halign-left valign-top">Residual (W/m)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">20 mm, 300 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">287.9673</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">289.7729</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.4794</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10 mm, 300 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">287.9548</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">289.7603</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.2941</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">20 mm, 150 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">287.9681</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">289.7739</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.4793</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10 mm, 150 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">287.9556</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">289.7613</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.2941</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>At 300 s per step, refining the mesh changes either mean by less than 0.013 K and reduces the residual by 39%.
+Halving the step changes this final common residual by less than 0.00002 W/m on either mesh.
+Time resolution matters more during startup. On the 20 mm mesh at 1,800 s, halving the step changes the left mean from 282.8402 to 282.9102 K.
+The residual at that time changes from 0.5795 to 0.5782 W/m.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run heat two-room-coarse-half-step
+fpp run heat two-room-half-step</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Use separate directories for the controls.
+To reproduce the means from the EnSight fields, integrate each linear triangle by multiplying its area by the average of its three vertex temperatures.
+Divide the sum for each region by its own area. On the two 300 s runs this agrees with the exported means within \(3\times10^{-6}\) K across all 334 fields.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_download_the_time_series"><a class="anchor" href="#_download_the_time_series"></a>6. Download the time series</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The EnSight archives contain the full fields, inputs, measurements and scripts.
+Use the JSON recipes to check the run settings and SHA-256 digests.
+The smaller viewer files pair temperature and sensible energy density at the same saved times.</p>
+</div>
+<div class="paragraph">
+<p><a href="../_attachments/2Dbuilding/history.json" class="xref attachment">Viewer index (JSON)</a></p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Mesh</th>
+<th class="tableblock halign-left valign-top">Downloads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10 mm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2a3d682db54981c18bc194/download">EnSight ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a3d692db54981c18bc197/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a3d682db54981c18bc191/download">Viewer ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a3d672db54981c18bc18e/download">PNG</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">20 mm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://girder.math.unistra.fr/api/v1/file/6b2a3d6a2db54981c18bc1a3/download">EnSight ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a3d6a2db54981c18bc1a6/download">Recipe</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a3d692db54981c18bc1a0/download">Viewer ZIP</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b2a3d692db54981c18bc19d/download">PNG</a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_references_2"><a class="anchor" href="#_references_2"></a>7. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-vanSchijndel2012"><p>van Schijndel AWM. BES with FEM: Building Energy Simulation using Finite Element Methods. In: Proceedings of the 2012 COMSOL Conference in Milan. 2012. <a href="https://arxiv.org/abs/1606.01243">Source</a> <a data-pagefind-ignore href="#cite-vanSchijndel2012-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">
