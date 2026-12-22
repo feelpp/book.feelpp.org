@@ -21,7 +21,7 @@ import check_scenes as check
 
 SITE = Path("build/site")
 START = SITE / "user/latest/install/start.html"
-CATALOG = check.ROOT.parent / "containers/release.json"
+CATALOG = check.ROOT.parents[1] / "docs/user/modules/ROOT/partials/solver-release.json"
 MANUAL_STUDIES = {"electric-quarter-turn": "quarterturn", "heat-thermo2d": "thermo2d"}
 COUPLED_STUDIES = {"thermoelectric-test": "joule-heating", "heatfluid-cavity": "naturalconvection"}
 # The steady Joule study has a separate regional balance, not a sampled curve.
@@ -127,7 +127,8 @@ class Scenes(unittest.TestCase):
     def test_published_examples(self) -> None:
         """Keep the rendered command and downloads together in the correct case."""
         guide = START.read_text()
-        self.assertIn(f"/archive/{self.manifest['launcher']}.zip#subdirectory=ops/cli", guide)
+        self.assertIn(self.catalog["launcher"]["package"], guide)
+        self.assertIn("https://pypi.org/project/feelpp-cli/0.1.0/", guide)
         beam = self.results["solid-cantilever"]
         start = SceneLinks(guide)
         self.assertEqual(start.studies, ["../../../toolboxes/latest/csm/_attachments/cantilever/solid-cantilever.json"])
@@ -241,10 +242,14 @@ class Scenes(unittest.TestCase):
         if not builds:
             self.skipTest("Build the Antora site first")
         for site in builds:
-            with self.subTest(edition=site):
-                self.check_study_indexes(site / START.relative_to(SITE))
+            for edition in ("latest", "0.112"):
+                start = site / f"user/{edition}/install/start.html"
+                if edition != "latest" and not start.is_file():
+                    continue
+                with self.subTest(site=site, edition=edition):
+                    self.check_study_indexes(start, edition)
 
-    def check_study_indexes(self, start: Path) -> None:
+    def check_study_indexes(self, start: Path, edition: str) -> None:
         """Check field identities across the installation guide, Toolbox and result catalog."""
         studies = {
             "csm/cantilever": ["cantilever-2d", "solid-cantilever"],
@@ -260,7 +265,7 @@ class Scenes(unittest.TestCase):
         checked = set()
         for path, keys in studies.items():
             with self.subTest(path=path):
-                target = f"../../../toolboxes/latest/{path}/index.html"
+                target = f"../../../toolboxes/{edition}/{path}/index.html"
                 anchor = "#solid-3d" if path == "csm/cantilever" else ""
                 self.assertIn(target + anchor, guide.downloads)
                 page = start.parent / target

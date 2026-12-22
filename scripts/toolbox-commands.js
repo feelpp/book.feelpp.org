@@ -18,10 +18,10 @@ const commands = [
 ]
 module.exports.commands = commands
 
-function modelEntry ({ id, module, label, section, executables = [id] }) {
+function modelEntry (version, { id, module, label, section, executables = [id] }) {
   const model = 'manual.adoc' + (section ? '#' + section : '')
-  const links = executables.map(name => `xref:toolboxes:${module}:${id}.adoc[\`feelpp_toolbox_${name}\`]`)
-  return `xref:toolboxes:${module}:${model}[${label}]:: ${links.join(' or ')}`
+  const links = executables.map(name => `xref:${version}@toolboxes:${module}:${id}.adoc[\`feelpp_toolbox_${name}\`]`)
+  return `xref:${version}@toolboxes:${module}:${model}[${label}]:: ${links.join(' or ')}`
 }
 
 function redirect (alias, target, id) {
@@ -43,31 +43,39 @@ function redirect (alias, target, id) {
 module.exports.register = function () {
   const routes = []
   this.once('contentClassified', ({ contentCatalog }) => {
-    const version = contentCatalog.getComponent('user').latest.version
-    const add = (family, relative, text) => contentCatalog.addFile({
-      path: `modules/using/${family}s/${relative}`,
-      src: { component: 'user', version, module: 'using', family, relative },
-      contents: Buffer.from(text)
-    })
+    for (const { version } of contentCatalog.getComponent('user').versions) {
+      // Older archived manuals predate the versioned solver registry and
+      // keep their original command pages.
+      if (!contentCatalog.getById({
+        component: 'user', version, module: 'ROOT', family: 'partial',
+        relative: 'solver-release.json'
+      })) continue
+      if (!contentCatalog.getComponentVersion('toolboxes', version)) continue
+      const add = (family, relative, text) => contentCatalog.addFile({
+        path: `modules/using/${family}s/${relative}`,
+        src: { component: 'user', version, module: 'using', family, relative },
+        contents: Buffer.from(text)
+      })
 
-    add('partial', 'toolbox-commands.adoc', commands.map(modelEntry).join('\n\n'))
-    add('partial', 'toolbox-navigation.adoc', commands.map(({ module, id, label }) =>
-      `*** xref:toolboxes:${module}:${id}.adoc[${label}]`).join('\n'))
+      add('partial', 'toolbox-commands.adoc', commands.map(command => modelEntry(version, command)).join('\n\n'))
+      add('partial', 'toolbox-navigation.adoc', commands.map(({ module, id, label }) =>
+        `*** xref:${version}@toolboxes:${module}:${id}.adoc[${label}]`).join('\n'))
 
-    // Old editions link to the current user guide. Resolve their links before
-    // registering aliases so rebuilding the site does not rewrite the archives.
-    for (const { id, module, label } of commands) {
-      const target = contentCatalog.resolvePage(`toolboxes:${module}:${id}.adoc`)
-      if (!target?.out) throw new Error(`Missing Toolboxes command reference for ${id}`)
-      const page = add('page', `toolboxes/${id}.adoc`, `= ${label}\n:page-noindex:\n`)
-      routes.push({ id, page, target })
+      // Only editions that publish the matching Toolboxes component get
+      // generated aliases; legacy command pages keep their original content.
+      for (const { id, module, label } of commands) {
+        const target = contentCatalog.resolvePage(`${version}@toolboxes:${module}:${id}.adoc`)
+        if (!target?.out) throw new Error(`Missing Toolboxes command reference for ${version} ${id}`)
+        const page = add('page', `toolboxes/${id}.adoc`, `= ${label}\n:page-noindex:\n`)
+        routes.push({ id, page, target, version })
+      }
     }
   })
 
   this.once('pagesComposed', ({ contentCatalog }) => {
     for (const route of routes) {
       contentCatalog.removeFile(route.page)
-      route.alias = contentCatalog.registerPageAlias(`user:using:${route.page.src.relative}`, route.target)
+      route.alias = contentCatalog.registerPageAlias(`${route.version}@user:using:${route.page.src.relative}`, route.target)
     }
   })
 

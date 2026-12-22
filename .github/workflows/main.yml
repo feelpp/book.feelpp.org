@@ -1,6 +1,8 @@
 name: Build and Deploy
 on:
   push:
+    branches: ['**']
+    tags: ['**', '!v0.112'] # Build the documentation tag alongside latest from develop.
   repository_dispatch:
     types:
       - toolbox-update-trigger
@@ -41,7 +43,11 @@ jobs:
         FEELPP_GITHUB_TOKEN: ${{ secrets.DOCS_GITHUB_KEY }}
         GITHUB_OAUTH: ${{ secrets.DOCS_GITHUB_KEY }}
     - name: Verify the Pagefind index
-      run: npm run check:search
+      run: |
+        if git show-ref --verify --quiet refs/tags/v0.112; then
+          export FEELPP_REQUIRE_EDITION=0.112
+        fi
+        npm run check:search
     - name: Check the Solid reference figure offline
       run: |
         python3 -IS scripts/figures/cantilever.py --check

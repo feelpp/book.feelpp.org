@@ -4,7 +4,7 @@ const { test } = require('node:test')
 const assert = require('node:assert/strict')
 const { EventEmitter } = require('node:events')
 const manuals = require('./manuals')
-const catalog = require('./release.json')
+const catalog = require('../../docs/user/modules/ROOT/partials/solver-release.json')
 
 function generator () {
   const events = new EventEmitter()
@@ -53,6 +53,7 @@ test('supply installation details to the current user guide and retain its other
   const attrs = current.asciidoc.attributes
   assert.equal(attrs.y, 'yes')
   assert.equal(attrs['fpp-package'], catalog.profiles.noble.package)
+  assert.equal(attrs['fpp-launcher-package'], 'feelpp-cli==0.1.0')
   assert.equal(attrs['fpp-solid-directory'], catalog.examples['solid cantilever'].directory)
   assert.equal(attrs['fpp-solid-parent'], 'toolboxes/solid')
   assert.equal(attrs['fpp-solid-noble-options'], '--solid.pc-type=lu')
@@ -62,6 +63,24 @@ test('supply installation details to the current user guide and retain its other
     const transport = profile.sif_tag ? 'oras://' : 'docker://'
     assert.equal(attrs['fpp-' + name + '-uri'], transport + catalog.registry + ':' + (profile.sif_tag || profile.docker))
   }
+})
+
+test('use the recorded solver registry for all manuals in a frozen edition', () => {
+  const file = {
+    path: 'modules/ROOT/partials/solver-release.json',
+    contents: Buffer.from(JSON.stringify(catalog))
+  }
+  const user = { name: 'user', version: '0.112', files: [file] }
+  const manuals112 = ['dev', 'mor', 'toolboxes'].map(name => ({ name, version: '0.112' }))
+  generator().emit('contentAggregated', { contentAggregate: [user, ...manuals112] })
+  for (const manual of [user, ...manuals112]) {
+    assert.equal(manual.asciidoc.attributes['feelpp-git-tag'], catalog.commit)
+    assert.equal(manual.asciidoc.attributes['feelpp-command-ref'], catalog.command_ref)
+    assert.equal(manual.asciidoc.attributes['feelpp-release'], catalog.release)
+  }
+  assert.equal(user.asciidoc.attributes['fpp-launcher-package'], catalog.launcher.package)
+  assert.equal(manuals.notebookSourceRef('v0.112'), catalog.commit)
+  assert.throws(() => manuals.notebookSourceRef('v9.9'), /does not match/)
 })
 
 test('pin only archived toolbox, FMU and mesh exporter command includes', () => {

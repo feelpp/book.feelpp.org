@@ -91,8 +91,10 @@ The search check also compares the downloads with pages marked `:page-jupyter:` 
 The `latest` manuals follow the Feel++ sources on `develop`.
 Both playbooks use `scripts/containers/manuals.js` to supply the same AsciiDoc attributes.
 Use `{feelpp-version}` for the solver version and `{feelpp-release}` for the software tag.
-Both come from the launcher catalog in `scripts/containers/release.json`.
-Use `{feelpp-git-tag}` in source links and includes, including the Toolbox command references.
+Both come from the launcher catalog in `docs/user/modules/ROOT/partials/solver-release.json`.
+Use `{feelpp-git-tag}` for solver source links and code excerpts.
+Use `{feelpp-command-ref}` for the reviewed CLI documentation: the solver tag predates corrections to the container examples.
+The `v0.112` documentation tag records both commits in its release registry.
 Keep Antora component versions such as `latest` and the archived book tags separate.
 
 To reproduce the Feel++ excerpts, choose a reviewed commit that contains the updated command examples.
@@ -107,7 +109,7 @@ npm run check:search
 unset FEELPP_SOURCE_REF
 ----
 
-The notebook collector uses the same revision.
+The notebook collector uses the selected revision for latest and the recorded solver commit for tagged manuals.
 This setting only selects sources that use the shared attribute.
 Before tagging a book edition, also record the revisions of the other content repositories and the UI bundle.
 Keep the launcher pin separate from the solver tag.
@@ -151,7 +153,8 @@ With the intended version installed, export a snapshot and review the diff befor
 
 [source,sh]
 ----
-fpp catalog > /tmp/feelpp-release.json && cp /tmp/feelpp-release.json scripts/containers/release.json
+fpp --release 0.112.0 catalog > /tmp/feelpp-release.json
+# Review the catalog, then update the registry while retaining the launcher and command_ref metadata.
 ----
 
 `scripts/containers/manuals.js` supplies the current user manual with AsciiDoc attributes from the snapshot.

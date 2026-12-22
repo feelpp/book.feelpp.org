@@ -201,8 +201,8 @@ class Installation(unittest.TestCase):
             ("uv tool install", "uv pip install"),
             ("pipx install", "pipx run"),
             ("python -m pip install", "python -m pip download"),
-            ("#subdirectory=ops/cli", "#subdirectory=ops"),
-            ("fpp list", "fpp-list"),
+            ("feelpp-cli==0.1.0", "feelpp-cli==0.1.1"),
+            ("fpp --release 0.112.0 list", "fpp-list"),
         ]:
             with self.subTest(replacement=after):
                 self.assertIn(before, original)
