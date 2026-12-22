@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Heat transfer in a BMW motor :: Feel++ Docs</title>
+    <title>Heating and cooling a BMW motor :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/heat/motor/index.html">
-    <link rel="prev" href="../opus/index.html">
-    <link rel="next" href="../radiative_cavity/index.html">
-    <meta name="description" content="Inspect the motor geometry and mesh. Two files required to run the thermal model are missing.">
+    <link rel="prev" href="../thermo2d/index.html">
+    <link rel="next" href="../ISO_10211_2007/index.html">
+    <meta name="description" content="Follow a heat pulse from the winding to the magnets, check energy conservation and compare MPI timings on a 3D motor.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -559,6 +559,9 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../thermo2d/index.html">Thermo2D plate</a>
   </li>
+  <li class="nav-item is-current-page" data-depth="3">
+    <a class="nav-link" href="index.html">BMW motor</a>
+  </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="2">
@@ -594,9 +597,6 @@ MathJax.Hub.Config({
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../opus/index.html">Electronic components</a>
-  </li>
-  <li class="nav-item is-current-page" data-depth="3">
-    <a class="nav-link" href="index.html">BMW motor</a>
   </li>
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../radiative_cavity/index.html">Radiative cavities</a>
@@ -1142,7 +1142,7 @@ MathJax.Hub.Config({
   <ul>
     <li><a href="../../index.html">Toolboxes Manual</a></li>
     <li><a href="../index.html">Heat Transfer</a></li>
-    <li>Cooling and radiation</li>
+    <li>Field studies</li>
     <li><a href="index.html">BMW motor</a></li>
   </ul>
 </nav>
@@ -1176,96 +1176,503 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Heat transfer in a BMW motor</h1>
+<h1 class="page">Heating and cooling a BMW motor</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="../index.html" class="xref page">Heat Transfer gallery</a> · <a href="../case-catalog.html#study-motor-thermo-motor" class="xref page">Motor inputs</a></p>
-</div>
-<div id="command-line" class="admonitionblock warning">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-warning" title="Warning"></i>
-</td>
-<td class="content">
-The <a href="https://github.com/feelpp/toolbox/blob/9d31707637dab91949cfb8b078cec587e496cb24/toolboxes/modules/heat/examples/motor/thermo-motor.cfg">motor CFG</a> requires <code>thermo-motor1.json</code> and <code>TT/motor-2018-2_p30.json</code>.
-Both files are missing. The available <a href="https://github.com/feelpp/toolbox/blob/9d31707637dab91949cfb8b078cec587e496cb24/toolboxes/modules/heat/examples/motor/thermo-motor.json">model description</a> has a different name and cannot supply the missing mesh.
-</td>
-</tr>
-</table>
+<p><a href="../index.html" class="xref page">Heat Transfer gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../heat.html" class="xref page">Command</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
 </div>
 <div class="paragraph">
-<p>The study examines heat transfer through the motor components and heat loss by natural convection at the housing.
-It was contributed by SZE University in Győr, Hungary, with thanks to Zoltan Horvath and Lotfi Abdelhakim.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_geometry"><a class="anchor" href="#_geometry"></a>1. Geometry</h2>
-<div class="sectionbody">
-<div class="imageblock">
-<div class="content">
-<img src="../_images/motor/setup.png" alt="Motor test setup" width="313">
-</div>
-<div class="title">Figure 1. Temperature test setup for the prototype</div>
-</div>
-<div class="paragraph">
-<p>The model uses a section of the motor. See the <a href="#fig-2">assembled geometry</a> and the <a href="#fig-3">individual parts</a>.
-The windings are represented by a solid region and the end windings by a torus.</p>
+<p><strong>What keeps heating up after the winding power is cut?</strong>
+At 1,853 s the winding reaches <strong>425.75 K</strong> and the hottest magnet is at <strong>322.61 K</strong>.
+By the next sample the peak in the winding has fallen by 9.39 K, while the peak in the magnets has risen by 0.87 K.
+The power is off. Heat still travels between parts of the motor.
+The hottest recorded magnet temperature is <strong>333.28 K at 2,909 s</strong>, over 17 minutes after the switch.</p>
 </div>
 <div id="fig-2" class="imageblock">
 <div class="content">
-<img src="../_images/motor/cad-view.png" alt="Front cover and motor housing">
+<a class="image" href="../_images/motor/heat-motor.png"><img src="../_images/motor/heat-motor.png" alt="The winding slots and end turns are hot while the outer housing remains cool."></a>
 </div>
-<div class="title">Figure 2. Motor geometry</div>
-</div>
-<div id="fig-3" class="imageblock">
-<div class="content">
-<img src="../_images/motor/cad-exploded-view.png" alt="Housing and covers surrounding the stator and rotor">
-</div>
-<div class="title">Figure 3. Exploded view</div>
+<div class="title">Figure 1. The same colour represents the same temperature in both cuts. The transverse view looks along the shaft. In the axial view, the shaft extends to the right.</div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_mesh"><a class="anchor" href="#_mesh"></a>2. Mesh</h2>
+<h2 id="_follow_the_pulse_through_the_motor"><a class="anchor" href="#_follow_the_pulse_through_the_motor"></a>1. Follow the pulse through the motor</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The tetrahedral mesh resolves the air gap between the stator and the rotor.</p>
+<p><a href="../_attachments/motor/heat-motor.json" class="xref attachment study-view">Motor sections and histories (JSON)</a></p>
 </div>
-<div id="fig-4" class="imageblock">
-<div class="content">
-<img src="../_images/motor/mesh1.png" alt="Overview of the tetrahedral mesh">
+<div class="paragraph">
+<p>Select <strong>Transverse</strong> to inspect the winding slots in the \(x,z\) plane or <strong>Axial</strong> for the shaft and bearings in the \(x,y\) plane.
+The first view opens at the last powered sample. Changing cuts preserves the selected time.
+Advance to <strong>1,885 s</strong> and compare the temperature with its rate of change.
+A negative rate means local cooling. A hot region can be cooling while a colder region warms up.</p>
 </div>
-<div class="title">Figure 4. Motor mesh</div>
+<div class="paragraph">
+<p>Each section cuts the actual tetrahedra. Linear interpolation along their edges gives the temperature on the cut.
+The second field is the mean heating rate over the preceding 32 s.
+The 116 pairs start at 317 s because the initial field at 285 s has no preceding interval.
+Use <strong>Plot</strong> to switch between the two area means over the selected section.
+The default colour limits stay fixed at 290–430 K and −0.4 to 0.4 K/s for comparison.
+On the transverse cut at 1,853 s, heating rates occupy only 4% of the full scale.
+Choose <strong>Each frame</strong> on the rate legend to distinguish values between 0.021 and 0.053 K/s.
+Return to <strong>Full run</strong> before comparing frames. At 1,885 s, rates on the same cut range from −0.293 to 0.034 K/s.
+For slow cooling near the end, choose <strong>Custom</strong> and apply limits of −0.01 and 0.01 K/s.</p>
 </div>
-<div id="fig-5" class="imageblock">
-<div class="content">
-<img src="../_images/motor/mesh2.png" alt="Cut through the motor mesh">
-</div>
-<div class="title">Figure 5. Section through the air gap</div>
-</div>
-<div id="fig-6" class="imageblock">
-<div class="content">
-<img src="../_images/motor/internal-airgap-section.png" alt="Detail of the mesh in the air gap">
-</div>
-<div class="title">Figure 6. Internal air gap</div>
+<div class="paragraph">
+<p><a href="../_attachments/motor/transverse.csv" class="xref attachment">Transverse means (CSV)</a> · <a href="../_attachments/motor/axial.csv" class="xref attachment">Axial means (CSV)</a> · <a href="../_attachments/motor/balance.csv" class="xref attachment">Volume and wall measurements (CSV)</a></p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_temperature_probes"><a class="anchor" href="#_temperature_probes"></a>3. Temperature probes</h2>
+<h2 id="_inspect_the_full_3d_results"><a class="anchor" href="#_inspect_the_full_3d_results"></a>2. Inspect the full 3D results</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The available JSON lists temperature probes under <code>PostProcess.Measures.Points</code>, starting with <code>Sensor01</code>.
-Once the mesh and model are available, check that each sensor lies inside the intended component before comparing temperatures.</p>
+<p>The <a href="https://girder.math.unistra.fr/api/v1/file/6b2a0f5c2db54981c18bc06a/download">reproduction archive (ZIP, 320 MiB)</a> includes the initial state, all 116 subsequent temperature fields, the measurements and the inputs.
+Open <code>fields/Export.case</code> in ParaView. Select the last powered field at 1,853 s and slice at \(y=76.1\) mm to compare with the transverse view above.
+For time histories at individual locations, use <code>fields/values.csv</code> and the <a href="../_attachments/motor/sensors.csv" class="xref attachment">probe coordinates</a>.</p>
 </div>
+<div class="paragraph">
+<p>The <a href="https://girder.math.unistra.fr/api/v1/file/6b2a0f602db54981c18bc076/download">run record (JSON)</a> gives the versions, the MPI settings and SHA-256 checksums.
+The <a href="https://girder.math.unistra.fr/#collection/5a293e32b0e9571d65b9ec50/folder/6b2a0f572db54981c18bc067">study folder</a> also holds both section archives and the static figure.
+To check the fields without running the solver, unpack the ZIP and use Python with NumPy and Matplotlib as described in <code>README.md</code>.
+From the extracted directory, run</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">curl -fL https://girder.math.unistra.fr/api/v1/file/5b2a3040b0e9570499f6717f/download -o motor-2018-2.msh
+python3 run_checks.py --mesh motor-2018-2.msh</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The script checks the mesh checksum, recovers all probes, integrates the heat budget and writes both sections and their figures to <code>regenerated/</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="command-line"><a class="anchor" href="#command-line"></a>3. Run with Feel++ 0.112.0</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Follow the <a href="../../fpp-studies.html#_heat_transfer" class="xref page">external catalog instructions</a> in a fresh directory.
+Preview the command before running this 3D case. The Heat driver downloads the <a href="https://girder.math.unistra.fr/api/v1/file/5b2a3040b0e9570499f6717f/download">Gmsh mesh</a> (190 MiB) and partitions it at startup.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run heat motor --dry-run
+fpp run heat motor</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The default output is under <code>feelppdb/toolboxes/heat/motor/np_1/</code>.
+For an MPI run, place <a href="../../_attachments/fpp/v0.112.0/heat/motor/motor.cfg" class="xref attachment">motor.cfg</a> and <a href="../../_attachments/fpp/v0.112.0/heat/motor/motor.json" class="xref attachment">motor.json</a> together in a fresh directory.
+The equivalent native command inside a 16-task Slurm allocation with PMIx is</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+srun --mpi=pmix --cpu-bind=cores --kill-on-bad-exit=1 -n 16 \
+  feelpp_toolbox_heat --config-file "$PWD/motor.cfg" \
+  --directory "$PWD/run"</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The recorded run used <code>fpp</code> to resolve and verify the external inputs and prepare the native command.
+Slurm launched a single MPI solve with <code>srun</code>. Launching <code>fpp</code> on every rank would stage the case repeatedly.
+Look for <code>run/np_16/heat.measures/values.csv</code> and open <code>run/np_16/heat.exports/Export.case</code> in ParaView.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/toolbox/blob/9d31707637dab91949cfb8b078cec587e496cb24/toolboxes/modules/heat/examples/motor/thermo-motor.cfg">original CFG</a> pointed to a separate model and a fixed partition into 30 parts.
+The new inputs adapt the <a href="https://github.com/feelpp/toolbox/blob/9d31707637dab91949cfb8b078cec587e496cb24/toolboxes/modules/heat/examples/motor/thermo-motor.json">available model</a> to the 0.112 heat source and boundary keys and use the unpartitioned mesh.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="fig-3"><a class="anchor" href="#fig-3"></a>4. Where heat enters and leaves</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The motor starts at 293 K at solver time \(t=285\) s.
+The air gaps conduct heat. The rotor stays fixed and the model prescribes winding losses directly.
+In each region the <a href="../theory.html" class="xref page">heat equation</a> reduces to</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\rho C_p\,\partial_t T - \nabla\cdot(K\nabla T)=Q.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Here \(T\) is temperature, \(\rho\) density, \(C_p\) specific heat, \(K\) conductivity and \(Q\) volumetric heat input.
+Only <code>tekercs</code> receives power. Until 1,854 s the winding input in watts increases with time in seconds according to</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[P(t)=195+0.05379\,t.\]
+</div>
+</div>
+<div class="paragraph">
+<p>At 1,854 s the power drops to zero and remains off.
+Use absolute solver time in the expression. At 285 s the input is already 210.33 W.
+The winding volume is 111,440.012885 mm³. Its source is \(1000 P(t)/111440.013\) in mW/mm³.
+All interfaces share a continuous temperature and conserve normal heat flux in the weak form.
+There is no contact resistance.</p>
+</div>
+<div class="paragraph">
+<p>The five exterior markers <code>disq-moyen</code>, <code>disq-chaud</code>, <code>disq-froid</code>, <code>cyl-chaud</code> and <code>cyl-froid</code> all use the same <code>convective_heat_flux</code> condition.
+With \(\mathbf n\) pointing out of the motor,</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+q_{\rm out}&amp;=-\mathbf n\cdot K\nabla T\\
+            &amp;=h(T-293).
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>The film coefficient is 4.35 W/(m² K) and the ambient temperature is 293 K.
+Thus \(q_{\rm in}=-q_{\rm out}\) in the <a href="../manual.html" class="xref page">manual&#8217;s sign convention</a>.
+The marker names do not prescribe hot and cold temperatures.</p>
+</div>
+<div class="sect2">
+<h3 id="_read_the_material_data"><a class="anchor" href="#_read_the_material_data"></a>4.1. Read the material data</h3>
+<div class="paragraph">
+<p>The following values are in SI units. The input numbers are consistent with millimetres, tonnes, seconds and milliwatts.
+To recover this table, multiply JSON <code>rho</code> by \(10^{12}\) and <code>Cp</code> by \(10^{-6}\).
+Conductivity in mW/(mm K) has the same numerical value as in W/(m K).
+The film coefficient in the JSON is 0.00435 mW/(mm² K).</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 42.8571%;">
+<col style="width: 14.2857%;">
+<col style="width: 14.2857%;">
+<col style="width: 28.5715%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Volume markers</th>
+<th class="tableblock halign-left valign-top">Density (kg/m³)</th>
+<th class="tableblock halign-left valign-top">Specific heat (J/(kg K))</th>
+<th class="tableblock halign-left valign-top">Conductivity (W/(m K))</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>tekercs</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8,940</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">386</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">393</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>airgap1</code>, <code>airgap2</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.225</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,005</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0257</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>magnete</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">7,500</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">502</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8.95</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>couvert1</code>, <code>couvert2</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2,750</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">890</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">160</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>rotor</code>, <code>axis</code>, <code>magnet-sup</code>, <code>bearing1</code>, <code>bearing2</code>, <code>bearing3</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">7,850</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">529.7</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">35</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>stator</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">7,700</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">625</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">57.015, 3.54, 57.015</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>isolant</code>, <code>entre-couvert</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,176</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,415</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0961, 0.9522, 0.0961</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Triples give the diagonal of \(K\) in \(x,y,z\) order. The shaft runs along \(y\).
+The laminated stator conducts heat more readily across the shaft than along it.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="fig-4"><a class="anchor" href="#fig-4"></a>5. Inspect the mesh and probes</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="https://girder.math.unistra.fr/api/v1/file/5b2a3040b0e9570499f6717f/download">mesh</a> has 614,628 vertices and 3,635,346 tetrahedra in 15 regions.
+All cell volumes are positive. Counting tetrahedron faces gives 21,996 exterior triangles, exactly the five marked surfaces.
+Use the <a href="../_attachments/motor/mesh.csv" class="xref attachment">region volumes, heat capacities and wall areas (CSV)</a> to check these counts.</p>
+</div>
+<div id="fig-5" class="paragraph">
+<p>The <a href="../_attachments/motor/sensors.csv" class="xref attachment">29 probe positions (CSV)</a> use the same millimetre coordinates as the mesh.
+Eleven probes touch one material. The other eighteen lie on interfaces.
+For example, <code>Sensor13</code> lies on the interface between <code>airgap1</code> and <code>magnete</code>.
+It samples a shared temperature. The two one-sided gradients can differ.
+A point on the magnet boundary and the hottest point anywhere in the magnet answer different questions.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="fig-6"><a class="anchor" href="#fig-6"></a>6. Read the recorded temperatures</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heat/main_ht.cpp">Heat driver</a> uses continuous P1 temperature on linear tetrahedra.
+The CFG selects BDF2 with a 32 s step, conjugate gradients, algebraic multigrid (GAMG) and a relative solver tolerance of \(10^{-10}\).
+The 117 fields cover 285 through 3,997 s. A further step would exceed the 4,000 s bound.
+All 116 linear solves on 16 MPI ranks reached the requested relative tolerance in 64 to 69 iterations.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/motor/thermal-history.png"><img src="../_images/motor/thermal-history.png" alt="Winding temperature falls sharply after switch-off. The magnets and outer wall respond later."></a>
+</div>
+<div class="title">Figure 2. Nodal maxima in three dimensions, applied power, exterior heat loss and stored energy. The shaded interval begins at the prescribed switch.</div>
+</div>
+<div class="paragraph">
+<p>The table covers the full heating and cooling record.
+For each temperature, take the largest nodal value in the indicated material at each time.
+The time mean integrates adjacent samples by trapezoids over the 3,712 s window. Peak times have a resolution of one saved step.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2223%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Quantity</th>
+<th class="tableblock halign-left valign-top">Peak at time</th>
+<th class="tableblock halign-left valign-top">Time mean</th>
+<th class="tableblock halign-left valign-top">Final value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Winding (K)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">425.75 at 1,853 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">360.25</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">328.98</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Insulation (K)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">425.75 at 1,853 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">360.66</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">329.42</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Magnets (K)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">333.28 at 2,909 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">320.00</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">331.16</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Heat lost to ambient (W)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">22.76 at 3,229 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">15.61</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">22.34</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stored energy (kJ)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">384.60 at 1,917 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">286.10</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">339.32</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>At the last sample, the housing is still losing 22.34 W and the motor stores 339.32 kJ above its starting state.
+The total heat released to the surroundings over the recorded interval is 57.95 kJ by trapezoidal integration.</p>
+</div>
+<div class="paragraph">
+<p>The peaks use mesh nodes because a linear tetrahedral field takes its extrema at vertices.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelmeasuresstatisticsevaluation.hpp#L26-L27">Statistics evaluator</a> instead samples quadrature points.
+For example, at 1,853 s it reports 322.48 K for the magnet, against 322.61 K at the hottest node.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="balance"><a class="anchor" href="#balance"></a>7. Check the energy balance</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Sum the fifteen <code>Joules_…</code> integrals to obtain the energy \(E\) relative to 293 K.
+The <code>OutwardWatts</code> integral uses the exterior film law. For step \(n\) check</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+D_t E_n&amp;=\frac{3E_n-4E_{n-1}+E_{n-2}}{2\Delta t}\\
+       &amp;=P_n-P_{\rm out,n}.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>For \(P_n\), use the <code>WindingWatts</code> integral in the <code>input_W</code> column of the balance CSV.
+Rounding the winding volume in the source term makes this integral differ from \(P(t_n)\) by up to 0.31 µW.
+Use two copies of the initial state for the first step.
+The independent check integrates P1 temperature using the vertex average on each tetrahedron and each boundary triangle.
+It also locates the 29 probes by barycentric coordinates, after matching duplicate partition nodes.
+The largest absolute balance defect is below \(1.95\times10^{-8}\) W across all steps.
+Rereading all single-precision EnSight fields gives differences below 0.0027 J in energy, \(5.4\times10^{-7}\) W in heat loss and \(1.53\times10^{-5}\) K in probe temperatures.
+These checks use the measured film loss and source. They test consistency on this grid.</p>
+</div>
+<div class="sect2">
+<h3 id="_what_the_residual_misses"><a class="anchor" href="#_what_the_residual_misses"></a>7.1. What the residual misses</h3>
+<div class="paragraph">
+<p>Integrating the prescribed ramp analytically from 285 to 1,854 s gives <strong>396.217 kJ</strong>.
+Applying the trapezoidal rule to the 32 s samples gives <strong>400.637 kJ</strong>, 1.12% too high.
+The last nonzero sample is at 1,853 s. Linear interpolation to zero at 1,885 s spreads the drop over 32 s even though the power switches off after one second.</p>
+</div>
+<div class="paragraph">
+<p>The BDF2 history also matters. At 1,885 s the energy derivative in the discrete equation is −17.91 W, yet stored energy rises by 2.57 kJ over that step.
+The highest sampled energy occurs at 1,917 s. The two-step formula still carries the preceding heating trend.
+This timing is a numerical effect. It cannot establish a physical delay in the loss of total energy.</p>
+</div>
+<div class="paragraph">
+<p>For a separate check, add the final 339.322 kJ of stored energy to the 57.950 kJ of exterior loss integrated by trapezoids.
+The sum is 397.272 kJ, <strong>1.055 kJ above the prescribed input</strong> (0.266%).
+This comparison includes errors from time integration and sampling the losses. The 1.12% above concerns only the sampling of the prescribed source.</p>
+</div>
+<div class="paragraph">
+<p>To estimate time-step sensitivity, split the run at 1,854 s and restart the time history there. Resolve the last powered interval and halve the step in each segment.
+Check the winding peak and its time, then refine the insulation and air-gap mesh at fixed time step.
+The present comparison uses one mesh and one time step.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_compare_mpi_costs_on_one_node"><a class="anchor" href="#_compare_mpi_costs_on_one_node"></a>8. Compare MPI costs on one node</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The strong scaling test keeps all 3,635,346 tetrahedra and the same solver settings.
+Each run uses one 128-core node on Gaya, one thread per MPI rank and core binding.
+The 16-rank sample comes from the full trajectory. The four short runs stop at 445 s.</p>
+</div>
+<div class="paragraph">
+<p>Initialization runs from staging the CFG to writing the initial temperature field. It includes downloading and partitioning the mesh.
+The five time intervals between the first six temperature exports include the solve, measurement and output costs.
+Their mean is \(\tau_p\) on \(p\) ranks. Speedup is \(S_p=\tau_8/\tau_p\) and efficiency is \(8S_p/p\).</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/motor/motor-scaling.png"><img src="../_images/motor/motor-scaling.png" alt="Startup time and mean step time both reach their lowest value at 32 ranks."></a>
+</div>
+<div class="title">Figure 3. The bars show startup separately. The vertical lines span the shortest and longest observed step. The dashed curve assumes perfect speedup relative to eight ranks.</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 11.1111%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2223%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Ranks</th>
+<th class="tableblock halign-left valign-top">Initialization (s)</th>
+<th class="tableblock halign-left valign-top">Mean per step (s)</th>
+<th class="tableblock halign-left valign-top">Speedup</th>
+<th class="tableblock halign-left valign-top">Efficiency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">122.47</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8.976</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.00</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">100%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">16</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">103.94</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5.367</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.67</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">83.6%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">32</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">95.60</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.214</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.13</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">53.3%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">64</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">96.86</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6.067</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.48</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">18.5%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">128</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">111.58</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">9.230</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.97</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6.1%</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>32 ranks gave the fastest steps</strong> in this test. Using all 128 cores took slightly longer per step than using eight.
+Each point comes from a single run. The 128-rank job ran on a different node, and shared storage and network traffic can affect both timings.
+These measurements include file I/O, so they cannot isolate the cost of MPI communication.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="../_attachments/motor/scaling.csv" class="xref attachment">per-step timings and solution differences (CSV)</a> compare the same 29 probes and nine material statistics with the eight-rank baseline.
+The largest absolute temperature difference is below \(2.04\times10^{-6}\) K across those six states.
+The archive includes the five sets of timing samples in <code>timings/</code>.
+Use <code>benchmark.py</code> with <code>feelpp-results</code> to recompute the table, or run <code>python3 plot_scaling.py</code> with NumPy and Matplotlib to redraw the figure from the supplied CSV.</p>
+</div>
+<div class="paragraph">
+<p>The jobs requested 32 GiB through 32 ranks, 64 GiB at 64 ranks and 128 GiB at 128 ranks.
+The largest sampled sums of proportional set size (PSS) were 31.51 and 41.91 GiB in the last two runs. Usage may peak between samples.
+Slurm allocated the requested cores without an exclusive node reservation. Multiplying allocated cores by elapsed time gives <strong>12.81 core-hours</strong> across the five jobs, including the full trajectory.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_compare_with_motor_studies"><a class="anchor" href="#_compare_with_motor_studies"></a>9. Compare with motor studies</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Széchenyi István University in Győr contributed this case, with thanks to Zoltán Horváth and Abdelhakim Lotfi.
+The related Feel++ study compares a three-dimensional thermal model of a permanent-magnet machine with measurements <a class="citation" id="cite-lotfiMotor2019-1" href="#ref-lotfiMotor2019">[1]</a>.
+The present geometry includes equivalent winding and insulation regions. The archive has no experimental sensor series for a matched error estimate.</p>
+</div>
+<div class="paragraph">
+<p>A coupled model can transfer losses from an electromagnetic calculation on another mesh <a class="citation" id="cite-lotfiCoupling2021-1" href="#ref-lotfiCoupling2021">[2]</a>.
+For a different traction motor, Fiala and colleagues describe how air motion near the end windings and liquid cooling affect heat exchange <a class="citation" id="cite-fiala2025-1" href="#ref-fiala2025">[3]</a>.
+Here the prescribed pulse and uniform film coefficient isolate thermal storage and conduction.
+Comparing absolute peaks between machines would require matched losses, operating conditions, cooling and probe locations.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>10. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-lotfiMotor2019"><p>Abdelhakim L. Numerical solver for analyzing the thermal behaviour of permanent magnet synchronous machines. In: AIP Conference Proceedings. AIP Publishing; 2019. <a href="https://doi.org/10.1063/1.5114557">doi:10.1063/1.5114557</a> <a data-pagefind-ignore href="#cite-lotfiMotor2019-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li>
+<li id="ref-lotfiCoupling2021"><p>Lotfi A, Marcsa D, Horváth Z, Prudhomme C, Chabannes V. Numerical Simulation of Coupled Electromagnetic and Thermal Problems in Permanent Magnet Synchronous Machines. In: Numerical Mathematics and Advanced Applications ENUMATH 2019. Springer International Publishing; 2021. p. 693–701. <a href="https://doi.org/10.1007/978-3-030-55874-1_68">doi:10.1007/978-3-030-55874-1_68</a> <a data-pagefind-ignore href="#cite-lotfiCoupling2021-1" aria-label="Return to citation 2, occurrence 1">↩ 1</a></p></li>
+<li id="ref-fiala2025"><p>Fiala V, Pechanek R. Surrogate-based heat transfer modeling for important parts in a fully enclosed traction motor. Electrical Engineering. 2025;107(7):9649–62. <a href="https://doi.org/10.1007/s00202-025-02993-0">doi:10.1007/s00202-025-02993-0</a> <a data-pagefind-ignore href="#cite-fiala2025-1" aria-label="Return to citation 3, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">
-  <span class="prev"><a href="../opus/index.html">Electronic components</a></span>
-  <span class="next"><a href="../radiative_cavity/index.html">Radiative cavities</a></span>
+  <span class="prev"><a href="../thermo2d/index.html">Thermo2D plate</a></span>
+  <span class="next"><a href="../ISO_10211_2007/index.html">Thermal bridges</a></span>
 </nav>
 </article>
   </div>

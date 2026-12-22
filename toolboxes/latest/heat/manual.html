@@ -559,6 +559,9 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="thermo2d/index.html">Thermo2D plate</a>
   </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="motor/index.html">BMW motor</a>
+  </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="2">
@@ -594,9 +597,6 @@ MathJax.Hub.Config({
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="opus/index.html">Electronic components</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="motor/index.html">BMW motor</a>
   </li>
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="radiative_cavity/index.html">Radiative cavities</a>
@@ -1321,6 +1321,19 @@ An equilibrated flux reconstruction over time <a class="citation" id="cite-ernVo
 <p>For a refinement study, save each run separately. First reduce <code>hsize</code> from 0.04 to 0.02 and 0.01 m at fixed time step.
 Then halve the time step twice on a fixed mesh. Compare both integrals at common times, including 0.65 and 9.975 s. Record the actual edge lengths and probe errors against the finest run.
 These are suggested checks. The table above describes one run.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_check_a_heat_pulse_in_3d"><a class="anchor" href="#_check_a_heat_pulse_in_3d"></a>1.3. Check a heat pulse in 3D</h3>
+<div class="paragraph">
+<p>The <a href="motor/index.html" class="xref page">BMW motor</a> separates the winding from fourteen passive regions in <code>Models.heat</code>.
+Only <code>tekercs</code> receives a volumetric load. Its expression uses the solver time <code>t</code> in seconds, including the initial offset of 285 s.
+Partition the original mesh at launch with <code>Meshes.heat.Import.partition</code> set to <code>true</code>.</p>
+</div>
+<div class="paragraph">
+<p>In <code>PostProcess.heat.Measures.Statistics</code>, integrate the source over the winding and the outward Robin loss over the five exterior markers.
+Sum the fifteen stored energies before taking the <a href="motor/index.html#balance" class="xref page">BDF2 difference</a>.
+The model uses millimetres and milliwatts. Each integral includes the conversion to watts or joules.</p>
 </div>
 </div>
 </div>
