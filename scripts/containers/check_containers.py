@@ -21,7 +21,9 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
-CATALOG = json.loads((HERE / "release.json").read_text())
+CATALOG = json.loads(
+    (HERE.parents[1] / "docs/user/modules/ROOT/partials/solver-release.json").read_text()
+)
 REGISTRY = CATALOG["registry"]
 PROFILES = list(CATALOG["profiles"].values())
 OCI = {REGISTRY + ":" + p["docker"] for p in PROFILES}
@@ -164,7 +166,10 @@ def editions(site: Path) -> dict[str, str]:
         url, release = item["url"], item["filters"]["release"]
         if release not in (["archive"], ["current"]) or url in pages:
             raise ValueError("Invalid edition metadata for " + url)
-        pages[url] = release[0]
+        pages[url] = "current" if url.split("/")[1:3] in [
+            [component, CATALOG["release"][1:].rsplit(".", 1)[0]]
+            for component in ("user", "dev", "mor", "toolboxes")
+        ] else release[0]
     if not pages or len(pages) != count:
         raise ValueError("Empty or incomplete Pagefind index")
     return pages
@@ -272,9 +277,9 @@ def _check_commands(blocks: dict[str, list[str]], section: str, *expected: str) 
         raise ValueError(f"Check the commands in #{section}. Expected {expected}, found {lines}")
 
 
-def _check_platforms(site: Path) -> None:
-    platforms = _instructions(site, "user/latest/install/get")
-    containers = _instructions(site, "user/latest/install/containers")
+def _check_platforms(site: Path, edition: str = "latest") -> None:
+    platforms = _instructions(site, f"user/{edition}/install/get")
+    containers = _instructions(site, f"user/{edition}/install/containers")
     versions = set()
     for name, profile in CATALOG["profiles"].items():
         image = REGISTRY + ":" + profile["docker"]
@@ -320,7 +325,7 @@ def _check_output(blocks: dict[str, list[str]]) -> None:
     image = REGISTRY + "@" + profile["digest"]
     folder = Path("/work/feelppdb") / example["directory"]
     expected = {
-        "list-output": ["fpp run " + key for key in CATALOG["examples"]],
+        "list-output": CATALOG["launcher"]["commands"],
         "info-output": [
             f"Feel++ {CATALOG['release']} | local checks",
             "solid cantilever",
@@ -360,9 +365,9 @@ def _check_first_run(blocks: dict[str, list[str]]) -> None:
     solver = f"{example['program']} --config-file {example['config']} --directory"
     output = f'out="$PWD/feelppdb/{example["directory"]}"'
     reserve = 'mkdir -p "$(dirname "$out")" && mkdir "$out" &&'
-    run = "fpp run solid cantilever"
+    run = f"fpp --release {CATALOG['release'][1:]} run solid cantilever"
     _check_commands(blocks, "first-run", run)
-    _check_commands(blocks, "runtime-info", "fpp info")
+    _check_commands(blocks, "runtime-info", f"fpp --release {CATALOG['release'][1:]} info")
     _check_commands(blocks, "preview-run", run + " --dry-run")
     _check_commands(blocks, "custom-run", run + " --verbose --output ./another-run")
     _check_commands(blocks, "slurm-native", run + " --runtime native --slurm --dry-run")
@@ -401,7 +406,7 @@ def _check_first_run(blocks: dict[str, list[str]]) -> None:
 
 def check_examples(site: Path) -> None:
     """Check the rendered tutorial, cluster and Quickstart commands without running them."""
-    run = "fpp run solid cantilever"
+    run = f"fpp --release {CATALOG['release'][1:]} run solid cantilever"
     tutorial = _instructions(site, "dev/latest/tutorial/01-OutputDirectories")
     _check_commands(tutorial, "preview-directory", f"{run} --dry-run")
     _check_commands(tutorial, "preview-custom-directory", f"{run} --output ./another-run --dry-run")
@@ -440,7 +445,7 @@ def check_examples(site: Path) -> None:
     )
 
 
-def check_installation(site: Path) -> None:
+def check_installation(site: Path, edition: str = "latest") -> None:
     """Validate the rendered commands in each installation section.
 
     Parameters
@@ -454,27 +459,20 @@ def check_installation(site: Path) -> None:
         A section is absent or its commands differ from the release catalog.
 
     """
-    _check_platforms(site)
-    start = _instructions(site, "user/latest/install/start")
+    _check_platforms(site, edition)
+    start = _instructions(site, f"user/{edition}/install/start")
     _check_first_run(start)
     _check_output(start)
-    setup = start.get("install-launcher", [])
-    source = re.search(
-        r"https://github\.com/feelpp/feelpp/archive/[0-9a-f]{40}\.zip#subdirectory=ops/cli",
-        "\n".join(setup),
-    )
-    if not source:
-        raise ValueError("Pin the launcher source archive in #install-launcher")
-    archive = source.group()
-    _check_commands(start, "install-launcher", f"uv tool install {archive}", "fpp list")
-    _check_commands(start, "install-launcher-pipx", f"pipx install {archive}", "fpp list")
+    package = CATALOG["launcher"]["package"]
+    _check_commands(start, "install-launcher", f"uv tool install {package}", f"fpp --release {CATALOG['release'][1:]} list")
+    _check_commands(start, "install-launcher-pipx", f"pipx install {package}", f"fpp --release {CATALOG['release'][1:]} list")
     _check_commands(
         start,
         "install-launcher-pip",
         'python3 -m venv "$HOME/.venvs/feelpp-cli"',
         '. "$HOME/.venvs/feelpp-cli/bin/activate"',
-        f"python -m pip install {archive}",
-        "fpp list",
+        f"python -m pip install {package}",
+        f"fpp --release {CATALOG['release'][1:]} list",
     )
 
 
@@ -489,6 +487,8 @@ def main() -> int:
     args = parser.parse_args()
     try:
         check_installation(args.site)
+        if (args.site / "user/0.112/install/start.html").is_file():
+            check_installation(args.site, "0.112")
         check_examples(args.site)
         report = audit(args.site)
     except (OSError, ValueError, KeyError) as error:

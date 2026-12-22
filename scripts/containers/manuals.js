@@ -1,8 +1,9 @@
 'use strict'
 
 const { posix } = require('node:path')
-const release = require('./release.json')
+const release = require('../../docs/user/modules/ROOT/partials/solver-release.json')
 const developmentRef = 'develop'
+const releasePartial = 'modules/ROOT/partials/solver-release.json'
 
 // The standalone notebook collector also reads this setting.
 function sourceRef (ref = process.env.FEELPP_SOURCE_REF ?? developmentRef) {
@@ -12,6 +13,15 @@ function sourceRef (ref = process.env.FEELPP_SOURCE_REF ?? developmentRef) {
   return ref
 }
 module.exports.sourceRef = sourceRef
+
+// The collector runs from the selected content ref, including its registry.
+module.exports.notebookSourceRef = function (origin = process.env.ANTORA_ORIGIN_REFNAME) {
+  if (/^v\d+\.\d+$/.test(origin || '')) {
+    if (!release.release.startsWith(origin + '.')) throw new Error('Solver registry does not match ' + origin)
+    return release.commit
+  }
+  return sourceRef()
+}
 
 // This commit contains the exact CLI text previously published in the archives.
 // Keep it independent of the catalog for the current manual.
@@ -23,14 +33,16 @@ function archivedManual (name, version) {
     (['user', 'toolboxes'].includes(name) && ['0.109', '0.110'].includes(version))
 }
 
-function installAttributes () {
+function installAttributes (release) {
   const example = release.examples['solid cantilever']
   const attrs = {
     'fpp-solid-config': example.config,
     'fpp-solid-program': example.program,
     'fpp-solid-noble-options': example.native_options.noble.join(' '),
     'fpp-solid-parent': posix.dirname(example.directory),
-    'fpp-solid-directory': example.directory
+    'fpp-solid-directory': example.directory,
+    'fpp-launcher-package': release.launcher.package,
+    'fpp-launcher-ref': release.launcher.source
   }
   for (const [name, profile] of Object.entries(release.profiles)) {
     const prefix = 'fpp-' + name + '-'
@@ -54,17 +66,28 @@ function installAttributes () {
 
 module.exports.register = function () {
   this.once('contentAggregated', ({ contentAggregate }) => {
-    const sources = {
-      'feelpp-release': release.release,
-      'feelpp-version': release.release.slice(1),
-      'feelpp-git-tag': sourceRef()
+    // The user manual stores the registry in its versioned content so an
+    // archived edition always uses its recorded solver and container profiles.
+    const snapshots = new Map()
+    for (const manual of contentAggregate) {
+      if (manual.name !== 'user' || manual.version === 'latest') continue
+      const file = manual.files?.find(file => file.path === releasePartial)
+      if (file) {
+        const snapshot = JSON.parse(file.contents.toString())
+        if (!snapshot.release.startsWith('v' + manual.version + '.')) {
+          throw new Error('Solver registry does not match edition ' + manual.version)
+        }
+        snapshots.set(manual.version, snapshot)
+      }
     }
     for (const manual of contentAggregate) {
       const { name, version } = manual
       const archived = archivedManual(name, version)
       const current = (version === 'latest' && ['user', 'dev', 'mor', 'toolboxes'].includes(name)) ||
         (!version && ['home', 'math'].includes(name))
-      if (!current && !archived) continue
+      const snapshot = snapshots.get(version)
+      const frozen = snapshot && ['user', 'dev', 'mor', 'toolboxes'].includes(name)
+      if (!current && !archived && !frozen) continue
       const config = (manual.asciidoc ||= {})
       const attrs = (config.attributes ||= {})
       // Preserve the old playbook default for non-CLI includes in the archives.
@@ -72,8 +95,18 @@ module.exports.register = function () {
         attrs['feelpp-git-tag'] = developmentRef
         continue
       }
-      Object.assign(attrs, sources)
-      if (name === 'user') Object.assign(attrs, installAttributes())
+      const selected = snapshot || release
+      const solverRef = frozen ? selected.commit : name === 'toolboxes' && !process.env.FEELPP_SOURCE_REF
+        ? attrs['feelpp-git-tag'] || sourceRef()
+        : sourceRef()
+      Object.assign(attrs, {
+        'feelpp-release': selected.release,
+        'feelpp-version': selected.release.slice(1),
+        'feelpp-git-tag': solverRef,
+        'feelpp-toolbox-source': selected.commit,
+        'feelpp-command-ref': frozen ? selected.command_ref : process.env.FEELPP_SOURCE_REF || selected.command_ref
+      })
+      if (name === 'user') Object.assign(attrs, installAttributes(selected))
     }
   })
 

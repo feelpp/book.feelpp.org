@@ -37,7 +37,8 @@ for (const page of pages.filter(page => page.url.startsWith('/feelpp/'))) {
   assert.deepEqual(page.filters.release, ['archive'], `Retired component in current search: ${page.url}`)
 }
 const read = path => readFileSync(join(site, path), 'utf8')
-const release = JSON.parse(readFileSync(new URL('./containers/release.json', import.meta.url))).release
+const solver = JSON.parse(readFileSync(new URL('../docs/user/modules/ROOT/partials/solver-release.json', import.meta.url)))
+const release = solver.release
 const ref = sourceRef()
 const indexed = url => {
   const page = pages.find(page => page.url === url)
@@ -119,7 +120,8 @@ assert(!readdirSync(site, { recursive: true }).some(name => /(^|[/\\])references
 // Check what readers can actually find. A missing remote include can leave an empty code block.
 for (const url of ['/dev/latest/tutorial/index.html', '/user/latest/using/toolboxes/index.html']) {
   const content = indexed(url)
-  assert(content.includes(`Feel++ ${release.slice(1)}`) && content.includes(ref), `Wrong release or source on ${url}`)
+  const expectedRef = url.startsWith('/user/') ? solver.commit : ref
+  assert(content.includes(`Feel++ ${release.slice(1)}`) && content.includes(expectedRef), `Wrong release or source on ${url}`)
 }
 const compile = indexed('/user/latest/install/compile.html')
 assert(compile.includes(`git clone --branch ${release} `) && compile.includes(`git checkout ${ref}`), 'Wrong source checkout')
@@ -189,4 +191,40 @@ for (const [page, root] of [['home/index.html', '..'], ['user/latest/cpp/laplaci
   assert.match(html, /id="search-query"/, `Missing search box on ${page}`)
 }
 checkNotebooks(site)
+
+const frozen = '/toolboxes/0.112/'
+const hasEdition = pages.some(page => page.url === frozen + 'index.html')
+const hasUserEdition = pages.some(page => page.url === '/user/0.112/install/start.html')
+if (process.env.FEELPP_REQUIRE_EDITION === '0.112') {
+  assert(hasEdition && hasUserEdition, 'Missing the published 0.112 edition')
+}
+if (hasEdition) {
+  const study = frozen + 'cfpdes/cahn-hilliard/index.html'
+  assert.match(indexed(study), /Acta Metallurgica/)
+  assert.deepEqual(pages.find(page => page.url === study).filters.version, ['0.112'])
+  assert.deepEqual(pages.find(page => page.url === study).filters.release, ['archive'])
+  const bibliography = read(frozen + 'cited-by.html')
+  assert(bibliography.includes('cfpdes/cahn-hilliard/index.html#cite-cahnHilliard1958-2'))
+  assert(!bibliography.includes('/latest/cfpdes/cahn-hilliard/index.html#cite-'))
+}
+if (hasUserEdition) {
+  assert(hasEdition, 'Frozen user guide must have the corresponding Toolboxes')
+  const start = '/user/0.112/install/start.html'
+  assert.match(indexed(start), /feelpp-cli==0\.1\.0/)
+  assert(links(start).has('/toolboxes/0.112/csm/cantilever/index.html#solid-3d'))
+  assert(read(start).includes('/toolboxes/0.112/csm/_attachments/cantilever/solid-cantilever.json'))
+  assert.match(indexed('/dev/0.112/tutorial/index.html'), /11fc3d2e60dc1b39369b4b59e6a83fb9b5c3ae28/)
+  const notebook = read('/user/0.112/python/_attachments/pyfeelpptoolboxes/index.ipynb')
+  assert(notebook.includes('/feelpp/feelpp/blob/11fc3d2e60dc1b39369b4b59e6a83fb9b5c3ae28/'))
+  const guide = links('/user/0.112/using/toolboxes/index.html')
+  for (const { id, module } of commands) {
+    const command = `/toolboxes/0.112/${module}/${id}.html`
+    const bookmark = `/user/0.112/using/toolboxes/${id}.html`
+    assert(guide.has(command), 'Wrong frozen command link: ' + command)
+    const fallback = read(bookmark).match(/<a [^>]*href="([^"]+)"/)?.[1]
+    assert(fallback && new URL(fallback, `https://docs.feelpp.org${bookmark}`).pathname === command)
+    assert(!pages.some(page => page.url === bookmark))
+    assert(indexed(command).length)
+  }
+}
 console.log(`Verified Pagefind search for ${english.page_count} pages`)

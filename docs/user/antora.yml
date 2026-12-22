@@ -1,6 +1,8 @@
 name: user
 title: User Manual
-version: 'latest'
+version:
+  'v(?<version>+({0..9}).+({0..9}))': $<version>
+  '**': latest
 asciidoc:
   attributes:
     y: icon:check[role="green"]
@@ -10,6 +12,8 @@ ext:
   collector:
     - run:
         command: ./generate-jupyter.sh docs/user/modules/python build/notebooks/user
+        env:
+          ANTORA_ORIGIN_REFNAME: ${{origin.refname}}
       scan:
         dir: build/notebooks/user
         clean: true

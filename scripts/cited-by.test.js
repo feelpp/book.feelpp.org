@@ -24,7 +24,7 @@ function edition (version, { index = false, bibliography = false } = {}) {
   return { name: 'toolboxes', version, files }
 }
 
-function build (...editions) {
+function build (editions, version) {
   const context = new EventEmitter()
   citedBy.register.call(context)
   const config = { attributes: {}, extensions: [citations] }
@@ -32,24 +32,32 @@ function build (...editions) {
   context.emit('contentClassified', { contentCatalog: catalog })
   convert(catalog, config)
   context.emit('documentsConverted', { contentCatalog: catalog })
-  return catalog.resolvePage('toolboxes::cited-by.adoc')?.contents.toString()
+  return catalog.resolvePage(version + '@toolboxes::cited-by.adoc')?.contents.toString()
 }
 
 test('a Toolbox revision before citations needs no index', () => {
-  assert.equal(build(edition('latest')), undefined)
+  assert.equal(build([edition('latest')], 'latest'), undefined)
 })
 
 test('the current index links to the notice and passage alongside an older edition', () => {
-  const html = build(edition('latest', { index: true, bibliography: true }), edition('0.110'))
+  const html = build([edition('latest', { index: true, bibliography: true }), edition('0.110')], 'latest')
   assert.match(html, /Cited by 1 page/)
   assert.match(html, /study\.html#ref-paper"/)
   assert.match(html, /study\.html#cite-paper-1"/)
 })
 
 test('a bibliography without an index fails the build', () => {
-  assert.throws(() => build(edition('latest', { bibliography: true })), /found 0/)
+  assert.throws(() => build([edition('latest', { bibliography: true })], 'latest'), /found 0/)
 })
 
-test('a second published index in an archive fails the build', () => {
-  assert.throws(() => build(edition('latest', { index: true }), edition('0.110', { index: true })), /found 2/)
+test('the frozen edition and latest cite their own study pages', () => {
+  for (const version of ['latest', '0.112']) {
+    const editions = [edition('latest', { index: true, bibliography: true }),
+      edition('0.112', { index: true, bibliography: true })]
+    const other = version === 'latest' ? '0.112' : 'latest'
+    const html = build(editions, version)
+    assert.match(html, /Cited by 1 page/)
+    assert.match(html, /study\.html#cite-paper-1"/)
+    assert.ok(!html.includes('/' + other + '/study.html'))
+  }
 })

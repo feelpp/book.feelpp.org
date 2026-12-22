@@ -3,8 +3,6 @@
 :parent-catalogs: install
 :page-description: Run the Solid cantilever example with Feel++ and find the results.
 :page-illustration: fa-solid fa-play
-:fpp-launcher-ref: 1d85bd7bbd14ed169e6b53e44345241510cd5891
-:fpp-launcher-source: https://github.com/feelpp/feelpp/archive/{fpp-launcher-ref}.zip#subdirectory=ops/cli
 
 See how a beam bends when one end is fixed.
 On Linux x86-64, use the xref:get.adoc#apt[Ubuntu or Debian packages], https://docs.docker.com/get-started/get-docker/[Docker] or https://apptainer.org/docs/user/latest/[Apptainer].
@@ -13,9 +11,10 @@ You can also <<manual,run the case without the launcher>>.
 .Install the fpp launcher once
 [%collapsible]
 ====
-Use Python 3.10 or later and choose one installer.
-Each method installs the https://github.com/feelpp/feelpp/tree/{fpp-launcher-ref}/ops/cli#run-a-first-simulation[feelpp-cli package] from the same Feel++ source archive.
+Use Python 3.11 or later and choose one installer.
+Each method installs the https://pypi.org/project/feelpp-cli/0.1.0/[feelpp-cli 0.1.0 package] from PyPI.
 The launcher was added after {feelpp-release}. It runs the separately installed {feelpp} {feelpp-version} solver.
+Select 0.112.0 explicitly for this example, including on hosts with 0.112.1 installed.
 
 [tabs]
 =====
@@ -29,8 +28,8 @@ If `uv tool list` shows that an older `feelpp-ops` provides `fpp`, follow the ht
 
 [source,bash,role=wrap,subs="+attributes",id=install-launcher]
 ----
-uv tool install '{fpp-launcher-source}'
-fpp list
+uv tool install {fpp-launcher-package}
+fpp --release 0.112.0 list
 ----
 
 If your shell cannot find `fpp`, check that the directory printed by `uv tool dir --bin` is on your `PATH`.
@@ -43,8 +42,8 @@ If you already use pipx, install the launcher as a tool.
 
 [source,bash,role=wrap,subs="+attributes",id=install-launcher-pipx]
 ----
-pipx install '{fpp-launcher-source}'
-fpp list
+pipx install {fpp-launcher-package}
+fpp --release 0.112.0 list
 ----
 --
 
@@ -57,21 +56,38 @@ Use a dedicated virtual environment with Python's `venv` module.
 ----
 python3 -m venv "$HOME/.venvs/feelpp-cli"
 . "$HOME/.venvs/feelpp-cli/bin/activate"
-python -m pip install '{fpp-launcher-source}'
-fpp list
+python -m pip install {fpp-launcher-package}
+fpp --release 0.112.0 list
 ----
 
 In a new shell, repeat the activation command before using `fpp`.
 --
 =====
 
-.Output of `fpp list`
+.Output of `fpp --release 0.112.0 list`
 [%collapsible.result]
 =====
 [listing.wrap#list-output]
 ----
 fpp run solid cantilever
 fpp run solid le1
+fpp run solid csm1
+fpp run solid csm2
+fpp run solid csm3
+fpp run solid le10
+fpp run solid pendulum-2d
+fpp run solid pendulum-3d-start
+fpp run solid ribs
+fpp run solid sensor
+fpp run solid sheet-rounded
+fpp run solid sheet-sharp
+fpp run solid solenoid
+fpp run solid spring
+fpp run solid suspension
+fpp run solid t-beam
+fpp run solid torsion
+fpp run solid vierendeel
+fpp run solid winch
 fpp run fluid cfd1
 fpp run fluid cfd3-start
 fpp run cfpdes bratu
@@ -89,7 +105,7 @@ For a native installation, choose a path without spaces or shell characters.
 
 [source,bash,role=wrap,id=first-run]
 ----
-fpp run solid cantilever
+fpp --release 0.112.0 run solid cantilever
 ----
 
 .What you see before the first Docker download
@@ -124,14 +140,14 @@ The 75× preset changes the shape alone. The legend always shows the physical va
 Try *Log* for the positive stress field and *Sym log* for signed vertical displacement.
 Choose the same *Custom* limits when comparing two geometries.
 
-xref:toolboxes:csm:attachment$cantilever/solid-cantilever.json[Solid beam data index (JSON),role=study-view]
+xref:{page-component-version}@toolboxes:csm:attachment$cantilever/solid-cantilever.json[Solid beam data index (JSON),role=study-view]
 
 https://girder.math.unistra.fr/api/v1/file/6b20c6952db54981c18bb9ba/download[Download the cantilever surface (.vtkjs)]
 
 https://girder.math.unistra.fr/api/v1/file/6b1fff6c2db54981c18bb9b1/download[Download the reference case (2.9 MB ZIP)] to explore the solution without running the solver.
 Extract the archive and open `solid.exports/Export.case` in ParaView.
 The `inputs/` folder contains the geometry, JSON model and CFG file.
-For details on the model, see the xref:toolboxes:csm:manual.adoc[solid mechanics manual].
+For details on the model, see the xref:{page-component-version}@toolboxes:csm:manual.adoc[solid mechanics manual].
 
 .Choose another measurement
 [%collapsible]
@@ -141,19 +157,19 @@ Follow a link to compare the displayed field with a measurement from the same ru
 [cols="2,3",options="header"]
 |===
 |Study |What to inspect
-|xref:toolboxes:csm:cantilever/index.adoc#solid-3d[Cantilever bending]
+|xref:{page-component-version}@toolboxes:csm:cantilever/index.adoc#solid-3d[Cantilever bending]
 |Compare the mean end displacement with the minimum at a surface vertex.
-|xref:toolboxes:csm:NAFEMS-le10/index.adoc[Thick plate]
+|xref:{page-component-version}@toolboxes:csm:NAFEMS-le10/index.adoc[Thick plate]
 |Distinguish a stress component at a point from the largest von Mises stress in the volume.
-|xref:toolboxes:csm:pendulum2D/index.adoc[Plane pendulum] and xref:toolboxes:csm:pendulum3D/index.adoc[prism]
+|xref:{page-component-version}@toolboxes:csm:pendulum2D/index.adoc[Plane pendulum] and xref:{page-component-version}@toolboxes:csm:pendulum3D/index.adoc[prism]
 |Move the measurement cursor and check the time printed on the fixed surface.
-|xref:toolboxes:electric:quarterturn/index.adoc[Quarter-turn conductor]
+|xref:{page-component-version}@toolboxes:electric:quarterturn/index.adoc[Quarter-turn conductor]
 |Compare the potential along an arc with the exact angular profile.
-|xref:toolboxes:heat:thermo2d/index.adoc[Two-material plate]
+|xref:{page-component-version}@toolboxes:heat:thermo2d/index.adoc[Two-material plate]
 |Find the time of peak wall heat loss and read the probe at that time.
-|xref:toolboxes:thermoelectric:joule-heating/index.adoc[Joule heating]
+|xref:{page-component-version}@toolboxes:thermoelectric:joule-heating/index.adoc[Joule heating]
 |Integrate the losses by material and compare the temperature ranges.
-|xref:toolboxes:heatfluid:naturalconvection/index.adoc[Buoyant cavity]
+|xref:{page-component-version}@toolboxes:heatfluid:naturalconvection/index.adoc[Buoyant cavity]
 |Check the direction of circulation on both cuts and the heat transferred at each wall.
 |===
 ====
@@ -168,7 +184,7 @@ Run this in the shell where you plan to work, after loading any modules.
 
 [source,bash,role=wrap,id=runtime-info]
 ----
-fpp info
+fpp --release 0.112.0 info
 ----
 
 .Excerpt with Docker running
@@ -186,7 +202,7 @@ solid cantilever
 ----
 =====
 
-The excerpt omits the other nine cases. Slurm availability is reported once, at the end.
+The excerpt omits the other packaged cases. Slurm availability is reported once, at the end.
 In this example Docker is available and the first run needs to download the image.
 `fpp info` checks local tools and files without pulling images or submitting jobs.
 
@@ -201,7 +217,7 @@ Preview the commands without downloading an image, running the solver or creatin
 
 [source,bash,role=wrap,id=preview-run]
 ----
-fpp run solid cantilever --dry-run
+fpp --release 0.112.0 run solid cantilever --dry-run
 ----
 
 .Example output with Docker
@@ -229,7 +245,7 @@ The launcher refuses to reuse an existing directory, even an empty one.
 
 [source,bash,role=wrap,id=custom-run]
 ----
-fpp run solid cantilever --verbose --output ./another-run
+fpp --release 0.112.0 run solid cantilever --verbose --output ./another-run
 ----
 
 This replaces the whole case path. Look in `./another-run/np_1/solid.exports/` for the results.
@@ -251,7 +267,7 @@ Set `FEELPP_DATADIR` if the data is outside the installation's `share/feelpp/dat
 
 [source,bash,role=wrap,id=slurm-native]
 ----
-fpp run solid cantilever --runtime native --slurm --dry-run
+fpp --release 0.112.0 run solid cantilever --runtime native --slurm --dry-run
 ----
 
 For a longer run, `--slurm sbatch` submits a https://slurm.schedmd.com/sbatch.html[batch job] and returns immediately.
@@ -260,7 +276,7 @@ If your site provides a shared release image, set `FEELPP_SIF` to its path. The 
 
 [source,bash,role=wrap,id=slurm-apptainer]
 ----
-fpp run solid cantilever --runtime apptainer --slurm sbatch --dry-run
+fpp --release 0.112.0 run solid cantilever --runtime apptainer --slurm sbatch --dry-run
 ----
 
 Both modes currently request one task on one node.

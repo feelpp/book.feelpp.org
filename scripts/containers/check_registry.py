@@ -12,7 +12,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-CAT = json.loads(Path(__file__).with_name("release.json").read_text())
+CAT = json.loads(
+    (Path(__file__).resolve().parents[2] / "docs/user/modules/ROOT/partials/solver-release.json").read_text()
+)
 HOST = "https://ghcr.io"
 ROOT = HOST + "/v2/feelpp/feelpp/manifests/"
 ACCEPT = (
