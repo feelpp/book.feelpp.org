@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Coupled Heat and Fluid Flow Command Reference :: Feel++ Docs</title>
+    <title>Heat &amp; Fluid Command Reference :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/heatfluid/heatfluid.html">
     <link rel="prev" href="manual.html">
     <link rel="next" href="case-catalog.html">
-    <meta name="description" content="Run feelpp_toolbox_heatfluid and look up its options and examples.">
+    <meta name="description" content="Run the square cavity, select the finite element spaces and locate flow and heat measurements in Feel++ 0.112.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../_/css/site.css">
 
@@ -1176,246 +1176,125 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Coupled Heat and Fluid Flow Command Reference</h1>
+<h1 class="page">Heat &amp; Fluid Command Reference</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="index.html" class="xref page">Heat &amp; Fluid gallery</a></p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-Use <code>--case.dimension</code> for the dimension. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/heatfluid/main_heatfluid.cpp#L55-L79">Heat &amp; Fluid driver</a> defaults to <code>P1-P2P1</code> for temperature, velocity and pressure.
-</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>Use <code>feelpp_toolbox_heatfluid</code> to run a case described in the <a href="manual.html" class="xref page">model manual</a>.
-See the <a href="theory.html" class="xref page">theory</a> for the governing equations.</p>
-</div>
-<div class="paragraph">
-<p>The <a href="../parametrized-simulation-using-cfg-files.html" class="xref page">CFG file</a> sets the solver options and points to the <a href="../modeling-analysis-using-json-files.html" class="xref page">JSON file</a> that defines the model, materials and boundary conditions.</p>
+<p><a href="index.html" class="xref page">Heat &amp; Fluid gallery</a> · <a href="theory.html" class="xref page">Theory</a> · <a href="manual.html" class="xref page">JSON and CFG</a> · <a href="case-catalog.html" class="xref page">All inputs</a></p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_feelpp_toolbox_heatfluid1"><a class="anchor" href="#_feelpp_toolbox_heatfluid1"></a>1. feelpp_toolbox_heatfluid(1)</h2>
+<h2 id="_run_the_square_cavity"><a class="anchor" href="#_run_the_square_cavity"></a>1. Run the square cavity</h2>
 <div class="sectionbody">
-<div class="ulist unstyled manpage-authors">
-<ul class="unstyled">
-<li>
-<p>Christophe Prud&#8217;homme <a href="https://github.com/prudhomm">@prudhomm</a></p>
-</li>
-<li>
-<p>Vincent Chabannes <a href="https://github.com/vincentchabannes">@vincentchabannes</a></p>
-</li>
-</ul>
-</div>
-<div class="sect2">
-<h3 id="_name"><a class="anchor" href="#_name"></a>1.1. NAME</h3>
 <div class="paragraph">
-<p>feelpp_toolbox_heatfluid - heat and fluid toolbox application</p>
+<p><a id="_feelpp_toolbox_heatfluid1"></a><a id="_name"></a><a id="_synopsis"></a>
+Preview the solver, inputs and destination before starting the steady calculation.</p>
 </div>
-</div>
-<div class="sect2">
-<h3 id="_synopsis"><a class="anchor" href="#_synopsis"></a>1.2. SYNOPSIS</h3>
 <div class="listingblock">
 <div class="content">
-<pre>feelpp_toolbox_heatfluid
-  [--heatfluid.filename  &lt;path to .json specification file&gt;]
-  [--config-file &lt;path to .cfg file]
-  [--case &lt;directory to model case&gt;]
-  [--case.dim 3]
-  [--case.discretization P1-P2P1]
-  [--heatfluid.ksp-monitor=&lt;0,1&gt;]
-  [--heatfluid.ksp-view=&lt;0,1&gt;]
-  [--heatfluid.ksp-type=&lt;see below&gt;]
-  [--heatfluid.pc-view=&lt;0,1&gt;]
-  [--heatfluid.pc-type=&lt;see below&gt;]
-  [--heatfluid.snes-monitor=&lt;0,1&gt;]
-  [--heatfluid.ksp-type=&lt;see below&gt;]</pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run heatfluid cavity --dry-run
+fpp run heatfluid cavity</code></pre>
 </div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_description"><a class="anchor" href="#_description"></a>1.3. DESCRIPTION</h3>
-<div class="paragraph">
-<p>feelpp_toolbox_heatfluid is an application which can run heat and fluid model defined by a set of files : a geometry or mesh, a config file(<code>.cfg</code>) and  a model file(<code>.json</code>)</p>
 </div>
 <div class="paragraph">
-<p>The execution steps are as follows:</p>
+<p><a id="_description"></a>
+For a native run set <code>root</code> to the installed cases directory or its equivalent in the 0.112 sources.
+Keep <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/NaturalConvection/cavity/2d_laminar.cfg">2d_laminar.cfg</a>, its JSON and geometry in the same folder.</p>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p>load the model</p>
-</li>
-<li>
-<p>load the mesh</p>
-</li>
-<li>
-<p>setup model (materials, initial and boundary condition)</p>
-</li>
-<li>
-<p>execute the steady or unsteady simulation</p>
-</li>
-<li>
-<p>post-process the results, viewable in paraview or ensight</p>
-</li>
-</ul>
+<div class="listingblock wrap">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">root=/usr/share/feelpp/data/testcases/toolboxes/heatfluid/cases
+case_dir="$root/NaturalConvection/cavity"
+feelpp_toolbox_heatfluid --config-file "$case_dir/2d_laminar.cfg"</code></pre>
 </div>
-<div class="sect3">
-<h4 id="_options"><a class="anchor" href="#_options"></a>1.3.1. Options</h4>
-<div class="paragraph">
-<p>feelpp_toolbox_heatfluid requires some options.</p>
 </div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_options"><a class="anchor" href="#_options"></a>2. Options</h2>
+<div class="sectionbody">
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Table of command-line feelpp_toolbox_heatfluid options</caption>
 <colgroup>
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
+<col style="width: 33.3333%;">
+<col style="width: 16.6666%;">
+<col style="width: 50.0001%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Name</th>
-<th class="tableblock halign-left valign-top">Description</th>
-<th class="tableblock halign-left valign-top">Default value</th>
-<th class="tableblock halign-left valign-top">Possible Values</th>
+<th class="tableblock halign-left valign-top">Option</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Choice</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">case.dim</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">dimension of problem</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--case.dimension</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2,3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use 2 for the square. A cube requires volume markers, three velocity components and the correct gravity direction.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">case.discretization</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">discretization of problem</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">P1-P2P1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">P1-P2P1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--case.discretization</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>P1-P2P1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/main_heatfluid.cpp#L65-L85">0.112 driver</a> also dispatches <code>P1-P1P1</code> and <code>P2-P2P1</code>. The order is temperature, velocity, pressure.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heatfluid.filename</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">path to the .json specification case file</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>no default value</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>required from user</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--heat-fluid.filename</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">From CFG</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Select the JSON model with both subproblems.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heatfluid.ksp-monitor</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">monitor the Krylov Subspace iterations</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0,1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--heat-fluid.use-natural-convection</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Turn on thermal feedback for the sealed cavity.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heatfluid.ksp-view</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">view the Krylov Subspace structure</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0,1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--heat-fluid.Boussinesq.ref-temperature</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">300</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use zero for the scaled square.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heatfluid.ksp-type</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">change the Krylov Subspace method</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gmres</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://www.mcs.anl.gov/petsc/documentation/linearsolvertable.html">see PETSc documentation</a></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heatfluid.pc-view</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">view the Krylov Subspace structure</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0,1</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heatfluid.pc-type</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">change the Krylov Subspace strategy</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lu</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://www.mcs.anl.gov/petsc/documentation/linearsolvertable.html">see PETSc documentation</a></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heatfluid.snes-monitor</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">if applicable, monitor the non-linear solver iterations</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0,1</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heatfluid.snes-type</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">if applicable, change the non-linear solver iterations</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>newtonls</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://www.mcs.anl.gov/petsc/petsc-current/docs/manualpages/SNES/SNESType.html">see PETSc documentation</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--directory</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">From CFG</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keep each result in a separate directory.</p></td>
 </tr>
 </tbody>
 </table>
-<div class="dlist">
-<dl>
-<dt class="hdlist1">NOTE</dt>
-<dd>
-<p>0 as option value means that the option is not enabled, 1 means it is enabled.</p>
-</dd>
-</dl>
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_examples"><a class="anchor" href="#_examples"></a>1.4. EXAMPLES</h3>
 <div class="paragraph">
-<p>To choose a package or a container, see the <a href="https://docs.feelpp.org/user/latest/install/get.html">Feel++ installation guide</a>.
-For the packaged example, install <code>feelpp-toolboxes-heatfluid</code> and <code>feelpp-toolboxes-data</code>.</p>
+<p>An unsupported combination can exit without a solve.
+Check that the run produced a fresh <code>heatfluid.exports/Export.case</code> and the requested measurements.
+For equal-order elements review <a href="manual.html#_stabilization_methods" class="xref page">pressure stabilization</a>.</p>
 </div>
-<div class="listingblock">
-<div class="title">Run laminar natural convection in a two-dimensional cavity</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_examples"><a class="anchor" href="#_examples"></a>3. Examples</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Raise the temperature order while keeping the velocity and pressure pair.
+Compare the same signed wall integrals and centreline velocities with the <a href="manual.html#heatfluid-cavity" class="xref page">P1 temperature result</a>.</p>
+</div>
+<div class="listingblock wrap">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">feelpp_toolbox_heatfluid \
-  --config-file /usr/share/feelpp/data/testcases/toolboxes/heatfluid/cases/NaturalConvection/cavity/2d_laminar.cfg</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">feelpp_toolbox_heatfluid --config-file "$case_dir/2d_laminar.cfg" \
+  --case.discretization=P2-P2P1 --directory="$PWD/cavity-p2"</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Keep the configuration file together with the model and mesh files referenced by the example.</p>
+<p>For the separate <a href="manual.html#forced-channel" class="xref page">forced channel</a>, use the transient model that requests mesh adaptation.</p>
+</div>
+<div class="listingblock wrap">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">feelpp_toolbox_heatfluid --config-file "$root/ForcedConvection/TurekHron/cfd3.cfg"</code></pre>
 </div>
 </div>
-<div class="sect2">
-<h3 id="_resources"><a class="anchor" href="#_resources"></a>1.5. RESOURCES</h3>
-<div class="dlist">
-<dl>
-<dt class="hdlist1">Feel++ Toolbox manual</dt>
-<dd>
-<p><a href="https://docs.feelpp.org/toolboxes/latest/heatfluid/index.html" class="bare">docs.feelpp.org/toolboxes/latest/heatfluid/index.html</a></p>
-</dd>
-<dt class="hdlist1">Example files</dt>
-<dd>
-<p><a href="https://github.com/feelpp/feelpp/tree/develop/toolboxes/heatfluid/cases/NaturalConvection/cavity" class="bare">github.com/feelpp/feelpp/tree/develop/toolboxes/heatfluid/cases/NaturalConvection/cavity</a></p>
-</dd>
-</dl>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_see_also"><a class="anchor" href="#_see_also"></a>1.6. SEE ALSO</h3>
-<div class="dlist">
-<dl>
-<dt class="hdlist1">Mesh partitioner</dt>
-<dd>
-<p><a href="https://docs.feelpp.org/user/latest/using/tools/mesh_partitioner.html" class="bare">docs.feelpp.org/user/latest/using/tools/mesh_partitioner.html</a></p>
-</dd>
-<dt class="hdlist1">Remote data</dt>
-<dd>
-<p><a href="https://docs.feelpp.org/user/latest/using/tools/remotedata.html" class="bare">docs.feelpp.org/user/latest/using/tools/remotedata.html</a></p>
-</dd>
-</dl>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_copying"><a class="anchor" href="#_copying"></a>1.7. COPYING</h3>
 <div class="paragraph">
-<p>Copyright (C) 2020 Feel++ Consortium.<br>
-Free use of this software is granted under the terms of the GPLv3 License.</p>
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/main_heatfluid.cpp#L8-L46">time loop</a> exports the initial state on a fresh transient run.
+Check the recorded times before matching a history to saved fields.</p>
 </div>
+<div class="paragraph">
+<p><a id="_resources"></a><a id="_see_also"></a><a id="_copying"></a>
+See <a href="../parametrized-simulation-using-cfg-files.html" class="xref page">CFG options</a> and <a href="../modeling-analysis-using-json-files.html" class="xref page">JSON models</a>.</p>
 </div>
 </div>
 </div>

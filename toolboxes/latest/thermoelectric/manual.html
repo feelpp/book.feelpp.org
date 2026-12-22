@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Thermo-Electric :: Feel++ Docs</title>
+    <title>Configure Joule heating :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/thermoelectric/manual.html">
     <link rel="prev" href="theory.html">
     <link rel="next" href="thermoelectric.html">
-    <meta name="description" content="Match materials, boundary conditions and outputs to the Thermo-Electric model.">
+    <meta name="description" content="Pair conducting regions with thermal materials and compare sequential and nonlinear solves in Feel++ 0.112.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../_/css/site.css">
 
@@ -1176,58 +1176,27 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Thermo-Electric</h1>
+<h1 class="page">Configure Joule heating</h1>
 <div id="preamble">
 <div class="sectionbody">
-<div class="paragraph lead">
-<p>Use the electric potential to compute the Joule heat source and the resulting temperature.
-If the conductivity depends on temperature, the electric problem also depends on the heat solution.</p>
-</div>
 <div class="paragraph">
 <p><a href="index.html" class="xref page">Thermo-Electric gallery</a> · <a href="theory.html" class="xref page">Theory</a> · <a href="thermoelectric.html" class="xref page">Command</a> · <a href="case-catalog.html" class="xref page">All inputs</a></p>
+</div>
+<div class="paragraph">
+<p><a id="_theory_of_joule_heating"></a><a id="_electrostatic_problem"></a>
+Choose the electrical domain before assigning voltages.
+Every conducting part needs an electrical model and a thermal model to generate Joule heat.
+The surrounding material can carry heat without an electric potential.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="release-case"><a class="anchor" href="#release-case"></a>1. Joule heating</h2>
+<h2 id="release-case"><a class="anchor" href="#release-case"></a>1. Joule heating in two conductors</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Find which regions dissipate electric power and which reach the highest temperature in the <a href="joule-heating/index.html" class="xref page">interactive study</a>.</p>
-</div>
-<table class="tableblock frame-all grid-all stretch striped compact">
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 66.6667%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Model</th>
-<th class="tableblock halign-left valign-top">Setting and source</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Regions</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/test/test-thermoelectric.json">JSON model</a> pairs <code>heat1</code> with <code>elec1</code> on <code>OmegaTE</code> and <code>heat4</code> with <code>elec2</code> on <code>OmegaTE2</code> through <code>Models.thermoelectric</code>. The other regions conduct heat only.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Voltage drop</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>BoundaryConditions</code> → <code>electric</code> → <code>electric_potential</code> imposes 0.3 and 0.1 V on <code>rightTE</code> and <code>leftTE</code>. The second conductor uses 0.2 and 0.5 V on <code>topTE2</code> and <code>bottomTE2</code>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Heat removal</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>BoundaryConditions</code> → <code>heat</code> → <code>temperature</code> fixes the temperature on <code>outerHT</code> and <code>rightTE2</code>. The <code>flux.insulation</code> condition sets the flux to zero on the listed markers.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Elements</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/test/test-thermoelectric.cfg">CFG file</a> selects 2D P1. Use <code>[thermo-electric]</code> for the model filename and its <code>.heat</code> and <code>.electric</code> subsections for solver options.</p></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>See <a href="theory.html" class="xref page">the governing equations</a> and <a href="thermoelectric.html" class="xref page">the command reference</a>.
-The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/main_thermoelectric.cpp">C++ driver</a> selects the compiled variants.
-For builds with Python bindings, see the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/thermoelectric/__init__.py"><code>thermoelectric</code> factory</a>.</p>
+<p>Start with the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/test/test-thermoelectric.cfg">CFG</a>, <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/test/test-thermoelectric.json">JSON model</a> and <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/test/test-thermoelectric.geo">geometry</a>.
+The steady P1 test uses constant electrical conductivities, so the automatic solver computes voltage first.
+In the <a href="joule-heating/index.html" class="xref page">worked example</a> a hole concentrates the current, while a different material limits heat removal.</p>
 </div>
 <div class="paragraph">
 <p><a href="https://docs.feelpp.org/user/latest/install/start.html">Install the fpp launcher</a> once.
@@ -1252,166 +1221,367 @@ A memory request records the reservation. Peak memory was unavailable.</p>
 </div>
 </details>
 <div class="sect2">
-<h3 id="thermoelectric-test"><a class="anchor" href="#thermoelectric-test"></a>1.1. Inspect Joule heating</h3>
+<h3 id="thermoelectric-test"><a class="anchor" href="#thermoelectric-test"></a>1.1. Check the source and the temperature</h3>
 <div class="listingblock wrap">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run thermoelectric test</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run thermoelectric test --dry-run
+fpp run thermoelectric test</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The reference job took 6 s with a 4 GiB memory request.</p>
+<p>The one-rank reference job took 6 s with 4 GiB requested.
+Open <code>thermoelectric.exports/Export.case</code> under <code>./feelppdb/toolboxes/thermoelectric/test/np_1/</code> or use the same steady fields below.</p>
 </div>
 <div class="paragraph">
-<p>Compare the temperature with the volumetric Joule losses.
-The electric model acts on <code>OmegaTE</code> and <code>OmegaTE2</code>. Heat conduction also extends into the other materials.</p>
-</div>
-<table class="tableblock frame-all grid-all stretch striped compact">
-<colgroup>
-<col style="width: 60%;">
-<col style="width: 40%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Quantity</th>
-<th class="tableblock halign-left valign-top">Maximum in the export</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Nodal temperature</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1,352.49 K</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Cell Joule losses</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1.98702 × 10⁶ W/m³</p></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>The example prescribes zero temperature on <code>outerHT</code> and <code>rightTE2</code>.
-Interpret these values in the context of this numerical test.</p>
+<p><a href="_attachments/joule-heating/thermoelectric-test.json" class="xref attachment study-view">Compare temperature and Joule losses</a></p>
 </div>
 <div class="paragraph">
-<p><a href="https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba24/download" class="vtk-scene">Download the thermoelectric test scene (.vtkjs)</a></p>
+<p><a href="_attachments/joule-heating/materials.csv" class="xref attachment">Material balances (CSV)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba24/download">Surface (VTK.js)</a></p>
 </div>
 <div class="paragraph">
 <p><a href="https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba1e/download">Inputs and results (ZIP)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba21/download">Run details and checksums (JSON)</a></p>
 </div>
-<div class="paragraph">
-<p>Open <code>thermoelectric.exports/Export.case</code> from the ZIP or find it under <code>./feelppdb/toolboxes/thermoelectric/test/np_1/</code> after a default run.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_theory_of_joule_heating"><a class="anchor" href="#_theory_of_joule_heating"></a>2. Theory of Joule Heating</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The <a href="#release-case">2D example</a> solves for electric potential on conducting regions and temperature on the full thermal domain.</p>
-</div>
-<div class="sect2">
-<h3 id="_electrostatic_problem"><a class="anchor" href="#_electrostatic_problem"></a>2.1. Electrostatic problem</h3>
-<div class="paragraph">
-<p>For scalar conductivity \(\sigma&gt;0\), the electric field, current density and charge balance are</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[ \boldsymbol E=-\nabla V,\qquad \boldsymbol J=\sigma\boldsymbol E,\qquad
- \nabla\cdot\boldsymbol J=0 .\]
-</div>
-</div>
-<div class="paragraph">
-<p>Fix a reference potential on each disconnected conductor to remove its constant nullspace.
-The dissipated power density is \(Q_J=\boldsymbol J\cdot\boldsymbol E=\sigma\,\nabla V\cdot\nabla V\geq 0\) in W/m³.</p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_heat_transfer_problem"><a class="anchor" href="#_heat_transfer_problem"></a>2.2. Heat transfer problem</h3>
-<div class="paragraph">
-<p>For steady conduction with no other heat source and thermal conductivity \(k\), the heat balance reads</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[ -\nabla\cdot(k\nabla T)=Q_J .\]
-</div>
-</div>
-<div class="paragraph">
-<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/thermoelectric/thermoelectricassemblylinear.cpp">coupled assembly</a> integrates the Joule term on the common electric and thermal support.
-Set \(Q_J=0\) in the remaining thermal regions.
-An insulated boundary has \(-k\nabla T\cdot\boldsymbol n=0\).
-At steady state the total outward heat flux should equal the integral of the Joule source.
-This is a balance to check on a computed solution.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_thermo_electric_toolbox"><a class="anchor" href="#_thermo_electric_toolbox"></a>3. Thermo-Electric toolbox</h2>
-<div class="sectionbody">
-<div class="sect2">
-<h3 id="_notations"><a class="anchor" href="#_notations"></a>3.1. Notations</h3>
-<div class="paragraph">
-<p>The <a href="#release-case">2D test</a> defines two conducting materials.</p>
-</div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 20%;">
-<col style="width: 40%;">
-<col style="width: 40%;">
+<col style="width: 28.5714%;">
+<col style="width: 28.5714%;">
+<col style="width: 42.8572%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Region</th>
-<th class="tableblock halign-left valign-top">Electrical conductivity <code>sigma</code> (S/m)</th>
-<th class="tableblock halign-left valign-top">Thermal conductivity <code>k</code> (W/(m·K))</th>
+<th class="tableblock halign-left valign-top">Quantity</th>
+<th class="tableblock halign-left valign-top">Recorded value</th>
+<th class="tableblock halign-left valign-top">Where to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Peak source</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,987,015.5 W/m³</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cells around the hole in <code>OmegaTE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Peak temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,352.49 K</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nodes on the <code>OmegaHT3</code> and <code>OmegaTE2</code> interface</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Power per depth</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4,853,966.01 W/m</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sum the five <code>power_W_m</code> entries. Three vanish.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><a id="_heat_transfer_problem"></a>
+For the uniform second conductor the law \(Q_J=\sigma\lvert\mathbf E\rvert^2\) <a class="citation" id="cite-yangSteadyCurrents-1" href="#ref-yangSteadyCurrents">[1]</a> gives \(89\times10^6(0.3/2.8)^2\) W/m³.
+Multiply by 2.8 m² to recover 2,860,714.29 W/m.
+Keep the full linear range to see the zero source outside the conductors.
+Use the cell values for this integral even if a plotting tool interpolates across the interface.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_thermo_electric_toolbox"><a class="anchor" href="#_thermo_electric_toolbox"></a>2. Thermo-Electric toolbox</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_map_a_cfg_file_to_the_model"><a class="anchor" href="#_map_a_cfg_file_to_the_model"></a>2.1. Map a CFG file to the model</h3>
+<div class="paragraph">
+<p>Use <code>thermo-electric</code> in the CFG and <code>thermoelectric</code> in the JSON.
+The following settings select the steady <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/test/test-thermoelectric.cfg">plane test</a>.
+Keep the three input files together. <code>$cfgdir</code> points to the CFG directory.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">case.dimension=2
+case.discretization=P1
+
+[thermo-electric]
+filename=$cfgdir/test-thermoelectric.json
+solver=automatic
+
+[thermo-electric.electric]
+pc-type=lu
+
+[thermo-electric.heat]
+pc-type=lu</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/test/test-thermoelectric.json">full JSON</a> uses <code>Meshes.thermoelectric.Import.filename</code> to load <code>$cfgdir/test-thermoelectric.geo</code> with <code>hsize=0.05</code>.
+In <code>Models.heat</code> and <code>Models.electric</code> each entry gives a <code>name</code> and a list of <code>materials</code>.
+The coupling entries refer to those names. This excerpt shows both pairs.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "Models": {
+    "thermoelectric": [
+      {"name": "bbb", "submodels": {"heat": ["heat1"], "electric": "elec1"}},
+      {"name": "ccc", "submodels": {"heat": ["heat4"], "electric": "elec2"}}
+    ]
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_notations"><a class="anchor" href="#_notations"></a>2.2. Materials and domains</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 12.5%;">
+<col style="width: 37.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"><code>Materials</code> key</th>
+<th class="tableblock halign-left valign-top">Models</th>
+<th class="tableblock halign-left valign-top"><code>sigma</code> (S/m)</th>
+<th class="tableblock halign-left valign-top"><code>k</code> (W/(m K))</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>OmegaTE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>heat1</code>, <code>elec1</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>53e6</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>100+350*(x*x+y*y):x:y</code></p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>OmegaHT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>heat2</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>10+350*(x*x+y*y):x:y</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>OmegaHT2</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>heat3</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>50</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>OmegaHT3</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>heat3</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>8</code></p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>OmegaTE2</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>heat4</code>, <code>elec2</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>89e6</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>370</code></p></td>
 </tr>
 </tbody>
 </table>
 <div class="paragraph">
-<p>Inspect <code>PostProcess.thermoelectric.Exports.fields</code> for <code>heat.temperature</code>, <code>electric.electric-potential</code> and <code>electric.electric-field</code>.
-Use the <a href="theory.html" class="xref page">power balance</a> to interpret the fields.</p>
+<p>The suffix <code>:x:y</code> declares the coordinates used by the expression.
+A blank conductivity in this table means the material lies outside the electric problem.
+Assigning a voltage space with zero conductivity there would introduce undetermined unknowns.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_running_the_thermo_electric_application"><a class="anchor" href="#_running_the_thermo_electric_application"></a>3.2. Running the Thermo-electric application</h3>
+<h3 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>2.3. Boundary conditions</h3>
 <div class="paragraph">
-<p>The packaged test solves a two-dimensional problem with first-order elements.
-Use the same executable for both dimensions.
-The test configuration selects <code>case.dimension=2</code> and <code>case.discretization=P1</code>.
-It reads the JSON model and geometry from the configuration directory.</p>
+<p>Keys below are relative to <code>BoundaryConditions</code>. A named entry can use the mesh marker directly or list its <code>markers</code>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 37.5%;">
+<col style="width: 37.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Key</th>
+<th class="tableblock halign-left valign-top">Selection</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>electric.electric_potential</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>leftTE</code> 0.1 V, <code>rightTE</code> 0.3 V</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Current runs to the left around the insulating hole.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>electric.electric_potential</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>bottomTE2</code> 0.5 V, <code>topTE2</code> 0.2 V</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Current runs upward. Other electrical faces carry zero normal current.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>heat.temperature</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>outerHT</code> and <code>rightTE2</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Both have <code>expr</code> equal to zero. This artificial temperature reference belongs to the test.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>heat.flux.insulation</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>leftTE</code>, <code>leftHT</code>, <code>cylinder</code>, <code>rightTE</code> and <code>rightHT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Zero imposed inward load. At interior heat interfaces the same temperature field still transmits heat.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The thermal part of the test reads</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "BoundaryConditions": {
+    "heat": {
+      "temperature": {
+        "outerHT": {"markers": ["outerHT", "rightTE2"], "expr": "0"}
+      },
+      "flux": {
+        "insulation": {
+          "markers": ["rightTE", "leftTE", "leftHT", "rightHT", "cylinder"],
+          "expr": "0"
+        }
+      }
+    }
+  }
+}</code></pre>
+</div>
 </div>
 <div class="paragraph">
-<p>On Debian or Ubuntu, install <code>feelpp-toolboxes-thermoelectric</code> and <code>feelpp-toolboxes-data</code> from the same Feel++ release.
-For a container, choose a <a href="https://docs.feelpp.org/user/latest/install/containers.html">Docker or Apptainer image</a> with the solver and data installed.
-Run the command in the environment where the files are available.</p>
+<p>For current data see <a href="../electric/manual.html" class="xref page">Electric</a>. For thermal inputs see <a href="../heat/manual.html" class="xref page">Heat</a>.
+The <a href="theory.html" class="xref page">power balance</a> uses positive <strong>outward</strong> current and positive <strong>inward</strong> heat flux.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="quarter-turn"><a class="anchor" href="#quarter-turn"></a>2.4. Switch on temperature feedback</h3>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/ElectroMagnets/quarterturn/quarterturn.cfg">constant</a> and <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/ElectroMagnets/quarterturn/quarterturn_nonlinear.cfg">nonlinear</a> configurations share <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/ElectroMagnets/quarterturn/quarterturn.json">one 3D model</a>.
+Run them in separate output directories.
+The <a href="quarterturn/index.html" class="xref page">water-cooled benchmark</a> uses different film coefficients and terminal assignments.
+Its internal water temperature is 303 K. The supplied 3D pair below uses 293 K on both cooled surfaces.
+The inputs below describe a comparison to run. The <a href="#thermoelectric-test">two-conductor archive</a> covers only the plane test.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Keep <code>Materials.omega.filename</code> set to <code>$cfgdir/omega.json</code> for constant <code>sigma=58e3</code> and <code>k=0.380</code> in the model&#8217;s length units.</p>
+</li>
+<li>
+<p>Keep <code>electric.ground</code> on <code>V1</code> and impose <code>dif=0.05</code> on <code>V0</code>. Initialize <code>heat.temperature.Expression.myic1.expr</code> to 290 under <code>InitialConditions</code>.</p>
+</li>
+<li>
+<p>Under <code>BoundaryConditions.heat.convective_heat_flux.cooling</code> apply <code>h=param_h:param_h</code> and <code>Text=Tw:Tw</code> on <code>Rint</code> and <code>Rext</code> with <code>param_h=0.08</code> and <code>Tw=293</code>. The top, bottom and terminals are thermally insulated.</p>
+</li>
+<li>
+<p>For the nonlinear solve, replace only the material file through <code>json-editions</code>. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/ElectroMagnets/quarterturn/nonlinear_mat.json">conductivity expressions</a> use <code>heat_T</code>, <code>T0=293</code> and <code>alpha=0.0036</code>. Keep the geometry and coefficients in the same unit system.</p>
+</li>
+</ol>
 </div>
 <div class="listingblock wrap">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">case_dir=/usr/share/feelpp/data/testcases/toolboxes/thermoelectric/cases/test
-feelpp_toolbox_thermoelectric --config-file "$case_dir/test-thermoelectric.cfg"</code></pre>
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">[thermo-electric]
+filename=$cfgdir/quarterturn.json
+json-editions=Materials.omega.filename:$cfgdir/nonlinear_mat.json
+solver-newton.initial-guess.use-linear-electric=1
+snes-monitor=1
+pc-type=fieldsplit
+fieldsplit-type=additive
+
+[thermo-electric.fieldsplit-0]
+pc-type=gamg
+
+[thermo-electric.fieldsplit-1]
+pc-type=gamg</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The inputs are in <code>toolboxes/thermoelectric/cases/test</code> in the source tree.
-The CFG sets the relative output directory to <code>toolboxes/thermoelectric/test</code>.
-For a container, use a writable mount and pass its absolute path inside the container with <code>--directory</code> to keep the results on the host.</p>
+<p>For the constant case, omit the material override from the CFG and use the contents of <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/ElectroMagnets/quarterturn/omega.json">omega.json</a>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{"k": "0.380", "sigma": "58e3"}</code></pre>
+</div>
 </div>
 <div class="paragraph">
-<p>See the <a href="thermoelectric.html" class="xref page">command reference</a> for the available options.</p>
+<p>For the nonlinear case the same material entry now reads the two expressions below.
+The parameter values come from the parent JSON file.
+In particular, <code>heat_T</code> names the solution field whose current value sets the conductivity.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "k": "k0*heat_T/((1+alpha*(heat_T-T0))*T0):k0:heat_T:alpha:T0",
+  "sigma": "sigma0/(1+alpha*(heat_T-T0))+0*heat_T:sigma0:alpha:T0:heat_T"
+}</code></pre>
 </div>
 </div>
+</div>
+<div class="sect2">
+<h3 id="_choose_and_monitor_the_solver"><a class="anchor" href="#_choose_and_monitor_the_solver"></a>2.5. Choose and monitor the solver</h3>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/options.cpp#L440-L453">coupling options</a> belong under <code>[thermo-electric]</code>.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/thermoelectric/thermoelectric.cpp#L597-L624">solution sequence</a> determines which linear solver settings take effect.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Option</th>
+<th class="tableblock halign-left valign-top">Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>solver=automatic</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Choose Newton for electrical conductivity depending on <code>heat_T</code>. Otherwise solve Electric and then Heat with their respective subsection options.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>solver=Newton</code> or <code>solver=Picard</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Solve the two fields in a single system. Set the coupled preconditioner in the parent section.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>solver-newton.initial-guess.use-linear-electric</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Solve Electric for the initial voltage before the coupled iteration. Default off.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>solver-newton.initial-guess.use-linear-heat</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Solve Heat for the starting temperature. Default off.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>solver-newton.initial-guess.use-linear-thermo-electric</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Request both initial solves. Default off.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>snes-monitor</code> and <code>ksp-monitor</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Inspect nonlinear and linear residual histories. Confirm convergence before interpreting field extrema.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/feel/feelalg/backend.cpp#L930-L938">backend defaults</a> are <code>snes-rtol=1e-8</code>, <code>snes-atol=1e-50</code>, <code>snes-stol=1e-8</code> and <code>snes-maxit=50</code>.
+The relative tolerance <code>snes-ksp-rtol=1e-5</code> controls the inner linear iterations.
+These values describe solver stopping criteria. Check the power balance independently and report the terminal current and heat removal under mesh refinement.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_running_the_thermo_electric_application"><a class="anchor" href="#_running_the_thermo_electric_application"></a>2.6. Export the fields</h3>
+<div class="paragraph">
+<p>The test requests <code>heat.temperature</code>, <code>electric.electric-potential</code>, <code>electric.electric-field</code>, <code>pid</code> and <code>all</code> under <code>PostProcess.thermoelectric.Exports.fields</code>.
+In ParaView, restrict the potential to the conductors. Plot temperature through the stack along a line at \(y=0.5\) m to avoid the hole.
+Compare the slope in <code>OmegaHT2</code> and <code>OmegaHT3</code> with the respective conductivities.
+Sum the product of cell area and loss separately on each conductor before adding them.</p>
+</div>
+<div class="paragraph">
+<p>See the <a href="thermoelectric.html" class="xref page">command reference</a> and the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/thermoelectric/<em>init</em>.py">Python factory</a> for installations with bindings.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>3. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-yangSteadyCurrents"><p>Yang SD. Lesson 10. Steady Electric Currents. National Tsing Hua University. <a href="https://www.ee.nthu.edu.tw/sdyang/Courses/EM/Lesson10_Slides.pdf">Source</a> <a data-pagefind-ignore href="#cite-yangSteadyCurrents-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">

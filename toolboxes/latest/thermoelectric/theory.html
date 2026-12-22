@@ -7,7 +7,7 @@
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/thermoelectric/theory.html">
     <link rel="prev" href="peltier/index.html">
     <link rel="next" href="manual.html">
-    <meta name="description" content="Current conservation and heat production in conducting subdomains">
+    <meta name="description" content="Derive the heat source, choose a coupling method and check power and temperature on different material supports.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../_/css/site.css">
 
@@ -1183,46 +1183,229 @@ MathJax.Hub.Config({
 <p><a href="index.html" class="xref page">Thermo-Electric gallery</a> · <a href="manual.html" class="xref page">JSON and CFG</a> · <a href="thermoelectric.html" class="xref page">Command</a> · <a href="case-catalog.html" class="xref page">All inputs</a></p>
 </div>
 <div class="paragraph">
-<p>The <a href="manual.html#release-case" class="xref page">2D example</a> solves for electric potential on conducting regions and temperature on the full thermal domain.</p>
+<p>The highest electric loss need not occur at the hottest point.
+Current concentrates around an obstacle. The temperature also depends on how easily the heat reaches a cooled boundary.
+The <a href="joule-heating/index.html" class="xref page">two-conductor study</a> separates these effects.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_electrostatic_problem"><a class="anchor" href="#_electrostatic_problem"></a>1. Electrostatic problem</h2>
+<h2 id="_where_the_two_problems_meet"><a class="anchor" href="#_where_the_two_problems_meet"></a>1. Where the two problems meet</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>For scalar conductivity \(\sigma&gt;0\), the electric field, current density and charge balance are</p>
+<p>Let \(\Omega_T\) be the heat domain and \(\Omega_e\) the conducting regions.
+Temperature \(T\) is continuous across perfectly bonded materials.
+Potential \(V\) exists on the conductors only.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/thermoelectric/thermoelectric.cpp">0.112 model</a> couples the two fields by Joule heating on their common support.
+It does not add a Seebeck voltage or Peltier heat at a junction.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="_images/theory-conductors.svg"><img src="_images/theory-conductors.svg" alt="Current flows left around a hole in TE and upward in TE2. The two HT caps and the right edge of TE2 remove heat."></a>
+</div>
+</div>
+<div class="paragraph">
+<p>In the diagram, labels omit the <code>Omega</code> prefix of the material names.
+The right terminal of <code>OmegaTE</code> at 0.3 V is an interior interface for the heat problem.
+Current stops at the electrical boundary while heat can cross into <code>OmegaHT2</code>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 50%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Symbol</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+<th class="tableblock halign-left valign-top">SI unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(V,\ \mathbf E=-\nabla V\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Potential and electric field</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">V, V/m</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\sigma,\ \mathbf J=\sigma\mathbf E\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Electrical conductivity and current density</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">S/m, A/m²</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(T,\ k\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Temperature and thermal conductivity</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">K, W/(m K)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\rho,\ C_p\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Density and specific heat at constant pressure</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">kg/m³, J/(kg K)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mathbf q=-k\nabla T,\ Q_J\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Conductive heat flux and volumetric Joule power</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">W/m², W/m³</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_electrostatic_problem"><a class="anchor" href="#_electrostatic_problem"></a>2. Current conservation and power</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>For steady conduction with no internal current source, solve \(\nabla\cdot\mathbf J=0\).
+At each thermal time step the voltage problem is quasi-static.
+For an isotropic conductor the local dissipation follows from Ohm&#8217;s law <a class="citation" id="cite-yangSteadyCurrents-1" href="#ref-yangSteadyCurrents">[1]</a>.</p>
 </div>
 <div class="stemblock">
 <div class="content">
-\[ \boldsymbol E=-\nabla V,\qquad \boldsymbol J=\sigma\boldsymbol E,\qquad
- \nabla\cdot\boldsymbol J=0 .\]
+\[Q_J=\mathbf J\cdot\mathbf E
+    =\sigma(T)\lvert\nabla V\rvert^2
+    =\frac{\lvert\mathbf J\rvert^2}{\sigma(T)}\quad(\sigma&gt;0).\]
 </div>
 </div>
 <div class="paragraph">
-<p>Fix a reference potential on each disconnected conductor to remove its constant nullspace.
-The dissipated power density is \(Q_J=\boldsymbol J\cdot\boldsymbol E=\sigma\,\nabla V\cdot\nabla V\geq 0\) in W/m³.</p>
+<p>Prescribe a voltage on at least one terminal per connected conductor to fix its potential.
+On other faces use the outward normal \(\mathbf n_e\) and define \(g=\mathbf J\cdot\mathbf n_e\).
+Insulation gives \(g=0\). A current entering the conductor has \(g&lt;0\).
+A pure current problem needs a potential reference and zero net outward current on each component.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_heat_transfer_problem"><a class="anchor" href="#_heat_transfer_problem"></a>2. Heat transfer problem</h2>
+<h2 id="_heat_transfer_problem"><a class="anchor" href="#_heat_transfer_problem"></a>3. Heat equation and boundary signs</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>For steady conduction with no other heat source and thermal conductivity \(k\), the heat balance reads</p>
+<p>Extend \(Q_J\) by zero to heat-only regions.
+With no additional sources the balance in the solid is</p>
 </div>
 <div class="stemblock">
 <div class="content">
-\[ -\nabla\cdot(k\nabla T)=Q_J .\]
+\[\rho C_p\,\partial_t T-\nabla\cdot(k\nabla T)=Q_J .\]
 </div>
 </div>
 <div class="paragraph">
-<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/thermoelectric/thermoelectricassemblylinear.cpp">coupled assembly</a> integrates the Joule term on the common electric and thermal support.
-Set \(Q_J=0\) in the remaining thermal regions.
-An insulated boundary has \(-k\nabla T\cdot\boldsymbol n=0\).
-At steady state the total outward heat flux should equal the integral of the Joule source.
-This is a balance to check on a computed solution.</p>
+<p>Omit storage at steady state. A transient calculation also needs an initial temperature and the heat capacity.
+With \(\mathbf n_T\) outward, the <a href="../heat/theory.html" class="xref page">Heat convention</a> uses
+\(q_\mathrm{in}=-\mathbf q\cdot\mathbf n_T=k\partial_{n_T}T\).
+A film at ambient temperature \(T_\infty\) supplies \(h(T_\infty-T)\) W/m².
+The coefficient \(h\) has units W/(m² K).</p>
 </div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>A cooler ambient gives a <strong>negative</strong> heat input.
+A positive electric terminal current leaves the conductor.
+Use the normal of the relevant subdomain even when its boundary lies inside the thermal mesh.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_weak_form_and_solution_order"><a class="anchor" href="#_weak_form_and_solution_order"></a>4. Weak form and solution order</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Take continuous Lagrange fields on their respective supports and test functions \(w\) for voltage and \(s\) for temperature, zero on their respective prescribed-value boundaries.
+Write \((a,b)_D\) for a volume integral of the product and \(\langle a,b\rangle_\Gamma\) for a boundary integral.
+On the flux boundaries \(\Gamma_e\) and \(\Gamma_T\) the equations read</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+(\sigma\nabla V,\nabla w)_{\Omega_e}
+ &amp;=-\langle g,w\rangle_{\Gamma_e},\\
+(\rho C_p\,\partial_t T,s)_{\Omega_T}
+ +(k\nabla T,\nabla s)_{\Omega_T}
+ &amp;=(Q_J,s)_{\Omega_T}+\langle q_\mathrm{in},s\rangle_{\Gamma_T}.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>The same polynomial order applies to both fields.
+Integration by parts cancels opposite conductive fluxes at a perfect thermal interface.
+A zero boundary load on that interface does not split the temperature space.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>With prescribed conductivities, solve for voltage first, then pass the dissipation to Heat.</p>
+</li>
+<li>
+<p>When \(\sigma\) depends on \(T\), a temperature correction changes the current as well. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/thermoelectric/thermoelectric.cpp#L241-L250">automatic selector</a> checks for <code>heat_T</code> in the electrical conductivity. A temperature-dependent \(k\) alone does not trigger that choice.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>For a Newton correction \((\delta T,\delta V)\) the source changes by</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\delta Q_J=\sigma'(T)\delta T\,\lvert\nabla V\rvert^2
+       +2\sigma(T)\nabla V\cdot\nabla\delta V .\]
+</div>
+</div>
+<div class="paragraph">
+<p>The electric equation also gains a term \((\sigma'(T)\delta T\nabla V,\nabla w)\).
+These two cross derivatives explain why the coupled solve needs both fields in the same linear system.</p>
+</div>
+<div class="sect2">
+<h3 id="_fixed_voltage_or_fixed_current"><a class="anchor" href="#_fixed_voltage_or_fixed_current"></a>4.1. Fixed voltage or fixed current</h3>
+<div class="paragraph">
+<p>The <a href="manual.html#quarter-turn" class="xref page">quarter-turn input</a> sets \(T_0=293\) K and \(a=0.0036\) K⁻¹.
+Its laws are \(\sigma/\sigma_0=1/(1+a(T-T_0))\) and \(k/k_0=(T/T_0)(\sigma/\sigma_0)\).</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="_images/theory-coefficients.svg"><img src="_images/theory-coefficients.svg" alt="Between 293 K and 493 K the conductivity ratios fall to about 0.58 for electricity and 0.98 for heat."></a>
+</div>
+</div>
+<div class="paragraph">
+<p>For a uniform bar at fixed voltage, lower conductivity reduces its power \(V_\mathrm{drop}^2/R\).
+At fixed current it increases \(I^2R\), where \(R\) is the resistance.
+In a heterogeneous part, recompute the current distribution before inferring the change in local losses.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_what_to_measure"><a class="anchor" href="#_what_to_measure"></a>5. What to measure</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>For equipotential terminals at \(V_i\), integrate outward currents \(I_i\) on each terminal. With insulating sides, charge conservation and the electric power balance give</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\sum_i I_i=0,\qquad
+P_J=\int_{\Omega_e}Q_J\,d\Omega=-\sum_i V_i I_i .\]
+</div>
+</div>
+<div class="paragraph">
+<p>With the whole conductor in the heat domain, steady removal must satisfy
+\(P_J+\int_{\partial\Omega_T}q_\mathrm{in}\,dS=0\).
+Include reactions on fixed-temperature walls. In 2D the balances are per unit depth, in A/m and W/m.
+For a transient, compare accumulated input and loss with the change in stored heat over the same time interval.</p>
+</div>
+<div class="paragraph">
+<p>Inspect <code>V</code> and <code>T</code> at nodes. For P1 voltage and constant element conductivity keep the squared gradient on cells.
+Integrate before smoothing. Compare a regional total with the terminal power, then locate the peak temperature along a cut across the materials.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>6. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-yangSteadyCurrents"><p>Yang SD. Lesson 10. Steady Electric Currents. National Tsing Hua University. <a href="https://www.ee.nthu.edu.tw/sdyang/Courses/EM/Lesson10_Slides.pdf">Source</a> <a data-pagefind-ignore href="#cite-yangSteadyCurrents-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">

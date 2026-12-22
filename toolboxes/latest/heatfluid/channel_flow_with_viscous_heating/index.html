@@ -7,7 +7,7 @@
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/heatfluid/channel_flow_with_viscous_heating/index.html">
     <link rel="prev" href="../TurekHron/index.html">
     <link rel="next" href="../2Dbuilding_NS/index.html">
-    <meta name="description" content="NAFEMS benchmark specification for viscous heating in a channel. No matching solver run is available.">
+    <meta name="description" content="Specify four NAFEMS channel cases and calculate the viscous source and reference scales before running a thermal model.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -1180,17 +1180,32 @@ MathJax.Hub.Config({
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="../index.html" class="xref page">Heat &amp; Fluid gallery</a></p>
+<p><a href="../index.html" class="xref page">Heat &amp; Fluid gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
 </div>
-<div class="admonitionblock note">
+<div class="paragraph">
+<p><a id="_introduction"></a><a id="_objectives"></a>
+How can a fluid get hotter between two cold walls?
+Shear converts mechanical work into heat. In plane Poiseuille flow the speed peaks at the centre, where shear vanishes.
+The heat source peaks next to the walls.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="../_images/theory-dissipation.svg"><img src="../_images/theory-dissipation.svg" alt="Normalized speed follows one minus the squared transverse coordinate. Normalized viscous dissipation follows its square."></a>
+</div>
+</div>
+<div class="admonitionblock important">
 <table>
 <tr>
 <td class="icon">
-<i class="fa icon-note" title="Note"></i>
+<i class="fa icon-important" title="Important"></i>
 </td>
 <td class="content">
-This page describes the NAFEMS benchmark. Reproducing the temperature profile requires a viscous dissipation source in the heat equation.
-The <a href="../case-catalog.html" class="xref page">available configurations</a> include no verified run of this test.
+<div class="paragraph">
+<p>This is the channel specification from the NAFEMS collection <a class="citation" id="cite-nafemsR0123-1" href="#ref-nafemsR0123">[1]</a>.
+The <a href="../case-catalog.html" class="xref page">input catalogue</a> has no verified run of this problem.
+The curves above follow from the prescribed velocity.
+Heat advection alone omits the viscous source. Supply it explicitly when setting up the energy equation.</p>
+</div>
 </td>
 </tr>
 </table>
@@ -1198,199 +1213,151 @@ The <a href="../case-catalog.html" class="xref page">available configurations</a
 </div>
 </div>
 <div class="sect1">
-<h2 id="_introduction"><a class="anchor" href="#_introduction"></a>1. Introduction</h2>
+<h2 id="_geometry"><a class="anchor" href="#_geometry"></a>1. Geometry and material</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Channel flow is one of the basic flow arrangements that can be found in many engineering systems. In processes with highly viscous working fluids, shear may contribute importantly to the overall energy balance. Such viscous heating, often characterized by the Brinkman number, has to be taken into account in polymer processing as well as in the food process industry.</p>
-</div>
-<div class="paragraph">
-<p>The thermally developing Poiseuille flow case has an educational value. It is a mathematically well-defined problem for which an analytical solution exists. For that reason, it is an integral part of many graduate courses in fluid mechanics.</p>
+<p><a id="_fluid_properties"></a>
+Use a channel of length \(L=0.8\) m and half-gap \(b=0.01\) m with walls at \(y=\pm b\).
+For a plane extrusion set the span to 0.001 m and impose symmetry on both spanwise faces.
+The density is \(\rho=500\) kg/m³, viscosity \(\mu=10\) Pa s, specific heat \(C_p=1000\) J/(kg K) and thermal conductivity \(k=1\) W/(m K).
+The Prandtl number is \(\mu C_p/k=10^4\).</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_objectives"><a class="anchor" href="#_objectives"></a>2. Objectives</h2>
+<h2 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>2. Velocity and boundary conditions</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The case may represent a validation challenge as the momentum dissipation serves as a significant source of thermal energy. Although, the flow velocity profile is fully developed and steady, the imposed thermal boundary conditions cause a very pronounced thermal near-wall effect.</p>
+<p><a id="_initial_conditions"></a>
+Prescribe the fully developed velocity \(\mathbf u=(u,0)\) instead of solving a momentum startup.
+Let \(G=dp/dx&lt;0\) be the signed pressure gradient in Pa/m.
+With no slip at the walls,</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[U=-\frac{Gb^2}{2\mu},\qquad u=U(1-y^2/b^2),\qquad
+Q_v=2\mu D(\mathbf u):D(\mathbf u)=\mu(du/dy)^2
+    =\frac{4\mu U^2y^2}{b^4}.\]
+</div>
 </div>
 <div class="paragraph">
-<p>The model validation is based on the comparison of the simulated temperature profiles between two parallel plates with the analytical solution of the extended Graetz-Nusselt problem <a href="#1">[1]</a>. In addition, the flow mean temperature and the wall Nusselt number distribution along the channel wall are also used for the comparison.</p>
-</div>
-<div class="paragraph">
-<p>Any effects of numerical diffusion will smoothen the temperature profile. Also, large diffusion constants (i.e. kinematic viscosity and thermal diffusivity) may impose stability restrictions on the size of the time step used in explicit CFD codes.</p>
+<p>Here \(D\) is the <a href="../theory.html#navier_stokes" class="xref page">rate of strain</a> and \(Q_v\) is power per volume in W/m³.
+Set \(T_\mathrm{in}=30\) °C at the inlet and \(T_w=20\) °C on both walls.
+The reduced model neglects axial diffusion and needs no outlet temperature.
+For a full advection–diffusion comparison, specify the outlet diffusive condition and check its effect on the sampled section.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_geometry"><a class="anchor" href="#_geometry"></a>3. Geometry</h2>
+<h2 id="_case_definition"><a class="anchor" href="#_case_definition"></a>3. Four operating points</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Use \(\Delta T=T_\mathrm{in}-T_w=10\) K and the <strong>peak</strong> speed for the Péclet and Brinkman numbers,
+\(Pe=\rho C_p U b/k\) and \(Br=\mu U^2/(k\Delta T)\).</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">\(G\) (kPa/m)</th>
+<th class="tableblock halign-left valign-top">\(U\) (m/s)</th>
+<th class="tableblock halign-left valign-top">\(Pe\)</th>
+<th class="tableblock halign-left valign-top">\(Br\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">100</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0004</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−40</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.04</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−400</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−4000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">20</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">100000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">400</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_output"><a class="anchor" href="#_output"></a>4. Reference equation and checks</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Set \(\eta=y/b\), \(\xi=x/(bPe)\) and \(\theta=(T-T_w)/\Delta T\).
+In the high-Péclet approximation the energy equation becomes</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[(1-\eta^2)\partial_\xi\theta
+=\partial_{\eta\eta}\theta+4Br\,\eta^2,\qquad
+\theta(0,\eta)=1,\qquad \theta(\xi,\pm1)=0 .\]
+</div>
+</div>
+<div class="paragraph">
+<p>In the limit of vanishing axial change the solution is \(\theta_\infty=Br(1-\eta^4)/3\).
+This limit checks the sign and factor of the source. It need not hold at the requested section \(x=0.4\) m.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Compare the transverse temperature profile there with a solution of the reduced equation at the same \(\xi\).</p>
+</li>
+<li>
+<p>Along the channel compute the flow-weighted temperature and the Nusselt number using the hydraulic diameter \(4b\).</p>
+</li>
+</ol>
+</div>
+<div class="stemblock">
+<div class="content">
+\[T_m=\frac{\int_{-b}^b uT\,dy}{\int_{-b}^b u\,dy},\qquad
+Nu=\frac{4b\,q_\mathrm{in}}{k(T_w-T_m)}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>With the normal pointing out of the fluid, \(q_\mathrm{in}=k\partial_n T\).
+Cooling gives a negative inward flux. When \(T_m=T_w\), report the flux separately because this normalization is singular.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_further_reading"><a class="anchor" href="#_further_reading"></a>5. Further reading</h2>
 <div class="sectionbody">
 <div class="ulist">
 <ul>
 <li>
-<p>Total length of the channel (H3) is 0.8 \(\mathrm{m}\); Channel half-width (V1=V2) is 0.01 \(\mathrm{m}\)</p>
+<p>R. K. Shah and A. L. London, <em>Laminar Flow Forced Convection in Ducts</em>, Academic Press, 1978, p. 170.</p>
 </li>
 <li>
-<p>Domain height in z-direction is \(0.001 \mathrm{m}\) (although not important due to the case two-dimensionality).</p>
+<p>H. Schlichting, <em>Boundary Layer Theory</em>, 7th ed., McGraw-Hill, 1979, pp. 85, 277 and 281.</p>
 </li>
 </ul>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_case_definition"><a class="anchor" href="#_case_definition"></a>4. Case Definition</h2>
+<h2 id="_references"><a class="anchor" href="#_references"></a>6. References</h2>
 <div class="sectionbody">
-<div class="paragraph">
-<p>Four cases with a different pressure drop across the domain are investigated: \(\Delta p / L_{x}=-4,-40,-400\) and \(-4000 \mathrm{kPa} / \mathrm{m}\)
-The imposed pressure drop results in fully developed and steady flow. The inlet temperature \(\left(T_{\text {in}}\right)\) is set above the wall temperature \(\left(T_{w}\right)\) which cools the flow.
-It is the viscous heating associated with the fluid velocity gradient that raises the temperature in the flow.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_fluid_properties"><a class="anchor" href="#_fluid_properties"></a>5. Fluid Properties</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The following fluid material properties that correspond to polymer processing are used for all investigated toolboxes:
-\(\cdot \rho\) is density of \(500.0 \mathrm{kg} / \mathrm{m} 3\)
-\(\mu\) is dynamic viscosity of \(10.0 \mathrm{Pa} \mathrm{s}\)
-\(c_{p}\) is specific heat capacity of \(1000.0 \mathrm{J} / \mathrm{kgK}\)
-\(\lambda\) is thermal conductivity of \(1.0 \mathrm{W} / \mathrm{mK}\) The Prandtl number \(\left(P r=c_{p} \mu / \lambda\right)\) is 10,000 .</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_initial_conditions"><a class="anchor" href="#_initial_conditions"></a>6. Initial Conditions</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The solution of the extended Graetz-Nusselt problem can be simplified since the solution of the fully developed velocity field is known in advance.</p>
-</div>
-<div class="paragraph">
-<p>In such case, a parabolic velocity profile [5.2] and zero pressure can be prescribed at the start of the simulation and left unchanged:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[u=-\frac{\Delta p b^{2}}{2 \mu L_{x}}\left(1-\frac{y^{2}}{b^{2}}\right)\]
-</div>
-</div>
-<div class="paragraph">
-<p>here \(b\) is the channel half-width.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>7. Boundary Conditions</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>As the velocity field is known in advance, the solution of the momentum equation is not required. For that reason, only the energy equation boundary conditions are prescribed:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>At the inlet boundary \(T_{i n}=30^{\circ} \mathrm{C}\)</p>
-</li>
-<li>
-<p>At the top and bottom walls, the reduced temperature \(T_{w}=20^{\circ} \mathrm{C}\) is assigned;</p>
-</li>
-<li>
-<p>For the vertical \(X\) -Y surfaces, symmetry or equivalent conditions shall be used.</p>
-</li>
-</ul>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_output"><a class="anchor" href="#_output"></a>8. Output</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The presented heat transfer problem and its solution are usually characterised with the following dimensionless numbers:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>\(Pe = Re Pr\) is Peclet number;</p>
-</li>
-<li>
-<p>\(Re=\rho u_{\max } b / \mu\) is Reynolds number;</p>
-</li>
-<li>
-<p>\(Pr=c_{p} \mu / \lambda\) is Prandtl number;</p>
-</li>
-<li>
-<p>\(Br=\mu u_{\max }^{2} / \lambda \Delta T\) is Brinkman number.
-The effect of axial thermal conduction can be neglected for large Peclet numbers (Pe \(\geq 100\) ), which leads to the following simplified differential equation:</p>
-</li>
-</ul>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\left(1-\eta^{2}\right) \partial_{\xi} \widehat{T}=\partial_{\eta} \partial_{\eta} \widehat{T}+4 \eta^{2} Br\\
-\hat{T}(0, \eta)=1 \mbox{ and } \quad \hat{T}(\xi,-1)=\hat{T}(\xi, 1)=0\]
-</div>
-</div>
-<div class="paragraph">
-<p>where:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\eta=y / b, \quad \xi=x / b Pe\\
-\hat{u}=u / u_{\max }, u_{\max }=-\Delta p b^{2} / 2 \mu L_{x}\\
-\widehat{T}=\left(T-T_{w}\right) / \Delta T, \Delta T=T_{i n}-aT_{w}\]
-</div>
-</div>
-<div class="paragraph">
-<p>The exact solution of the non-homogeneous differential equation can be found in the form of:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\widehat{T}=\sum_{k=1}^{m} C_{k} \exp \left(-\beta_{k} \widehat{x}\right) \sum_{i=1}^{n} A_{k i} \cos ((i-1 / 2) \pi \hat{y})+\frac{1}{3} \operatorname{Br}\left(1-\hat{y}^{4}\right)\]
-</div>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>For validation purposes, the temperature profile \(\hat{T}(y)\) across the channel
-at \(x=0.4 m\) should be used. Four cases with a different imposed pressure drop lead to a different value of Br number, which impacts thermal conditions.</p>
-</li>
-<li>
-<p>The flow mean temperature along the channel is defined as the mass weighted average temperature:</p>
-</li>
-</ul>
-</div>
-<div class="stemblock">
-<div class="content">
-\[T_{\text {mean}}=\frac{1}{u_{\text {mean}} 2 b} \int_{-b}^{b} u T d y\]
-</div>
-</div>
-<div class="paragraph">
-<p>Its dimensionless form \(\hat{T}_{\text {mean}}=\left(T_{\text {mean}}-T_{w}\right) / \Delta T\) should be calculated from the CFD results at intervals along the channel and compared with the analytical values.
-* The Nusselt number along the channel is defined as</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[N u=\frac{q_{w} 4 b}{\lambda\left(T_{w}-T_{\text {mean }}\right)}\]
-</div>
-</div>
-<div class="paragraph">
-<p>where \(q w\) is the heat flux \((W / m 2)\) through the wall into the domain. The calculated Nusselt number at intervals along the channel shall be compared with the analytically obtained values.</p>
-</div>
-<div class="paragraph">
-<p>Appendix A presents the analytically obtained values \(\hat{T}(y), \hat{T}_{\operatorname{mean}}(x)\) and \(N u(x)\) in a table form.</p>
-</div>
-<div class="paragraph">
-<p>Standard deviations can be used to quantify the level of agreement between the analytical and the CFD simulation results.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_references"><a class="anchor" href="#_references"></a>9. References</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>1 R.K. Shah and A.L. London, Laminar Flow Forced Convection in Ducts: A Source Book for Compact Heat Exchanger Analytical Data:
-Laminar Flow Forced Convection in Ducts, Academic Press, 1978, p170
-2 H. Schlichting, Boundary Layer Theory, McGraw-Hill, 7 th \(\mathrm{Ed}, 1979\)
-p. 85,277 \&amp; 281</p>
-</div>
+<ol class="references"><li id="ref-nafemsR0123"><p>Horvat A. NAFEMS Computational Fluid Dynamics Benchmarks - Volume 1. NAFEMS; 2017 Aug. <a href="https://www.nafems.org/publications/resource_center/r0123/">Source</a> <a data-pagefind-ignore href="#cite-nafemsR0123-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">

@@ -1176,77 +1176,283 @@ MathJax.Hub.Config({
 <h2 id="_models"><a class="anchor" href="#_models"></a>1. Models</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Use <code>Models.fluid.equations</code> to select <code>Navier-Stokes</code>.
-In the <a href="manual.html#release-case" class="xref page">cavity</a>, the CFG prefix is <code>heat-fluid</code> and the JSON mesh key is <code>Meshes.heatfluid.Import</code>.</p>
+<p>Use <code>heat-fluid</code> in the CFG, <code>heatfluid</code> for the shared mesh and outputs, and <code>fluid</code> and <code>heat</code> for the two sets of boundary data.
+Here is the essential part of the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/NaturalConvection/cavity/2d_laminar.cfg">steady cavity configuration</a>.</p>
 </div>
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">case.dimension=2
+case.discretization=P1-P2P1
+
 [heat-fluid]
 filename=$cfgdir/2d_laminar.json
 use-natural-convection=1
 Boussinesq.ref-temperature=0
-gravity-force={0,-1}</code></pre>
+gravity-force={0,-1}
+pc-type=lu
+ksp-type=preonly
+snes-monitor=1
+
+[heat-fluid.fluid]
+define-pressure-cst=1
+define-pressure-cst.method=algebraic</code></pre>
 </div>
 </div>
+<div class="paragraph">
+<p>The pressure constraint fixes the arbitrary constant in this closed cavity.
+Do not add an artificial outlet to set the pressure.
+These <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/options.cpp#L455-L468">options</a> in <code>[heat-fluid]</code> determine the coupling.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 16.6666%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Key</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>use-natural-convection</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable the Boussinesq force to drive the cavity.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gravity-force</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Downward, 9.80665</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Negative y in 2D and negative z in 3D. Set unit gravity for the scaled square.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Boussinesq.ref-temperature</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">300</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use the same units as the temperature boundary values. The scaled midpoint is zero.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>solver</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>automatic</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Newton for the fully coupled solve. The other documented nonlinear choice is <code>Picard</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>use-semi-implicit-time-scheme</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">For transient natural convection solve Heat with extrapolated velocity before Fluid. The steady driver disables this option.</p></td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
 <div class="sect1">
 <h2 id="_materials"><a class="anchor" href="#_materials"></a>2. Materials</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Define <code>rho</code>, <code>mu</code>, <code>k</code>, <code>Cp</code> and the thermal expansion coefficient <code>beta</code> on the fluid region.
-Use the same temperature scale for the boundary data and reference temperature.</p>
+<p>Keep the geometry, material and wall temperature scales consistent.
+This excerpt of <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/NaturalConvection/cavity/2d_laminar.json">the model</a> uses the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/NaturalConvection/cavity/2d_laminar.geo">unit square</a>.
+The expressions declare their parameter names after the formula.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "Models": {"fluid": {"equations": "Navier-Stokes"}},
+  "Parameters": {"Ra": 100000, "Pr": 0.71},
+  "Meshes": {"heatfluid": {"Import": {
+    "filename": "$cfgdir/2d_laminar.geo", "hsize": 0.03
+  }}},
+  "Materials": {"Omega": {
+    "rho": "1", "Cp": "1", "beta": "1",
+    "mu": "sqrt(Pr/Ra):Pr:Ra",
+    "k": "1/sqrt(Ra*Pr):Pr:Ra"
+  }}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>These are dimensionless coefficients. The unit value of <code>beta</code> belongs to the scaled force.
+For dimensional air or water use consistent density, viscosity, specific heat, conductivity, expansion and gravity in the <a href="theory.html" class="xref page">physical equations</a>.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>3. Boundary Conditions</h2>
+<h2 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>3. Boundary conditions</h2>
 <div class="sectionbody">
 <div class="sect2">
 <h3 id="_dirichlet"><a class="anchor" href="#_dirichlet"></a>3.1. Dirichlet</h3>
 <div class="paragraph">
-<p>Set <code>BoundaryConditions.fluid.velocity</code> on the walls and <code>BoundaryConditions.heat.temperature</code> on the prescribed-temperature boundaries.</p>
+<p>Apply no slip on every wall, including the insulated pair.
+The thermal data impose a unit difference about zero.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "BoundaryConditions": {
+    "fluid": {"velocity": {"wall": {
+      "markers": ["hot_wall", "cold_wall", "insulated"], "expr": "{0,0}"
+    }}},
+    "heat": {"temperature": {
+      "hot_wall": {"expr": "0.5"}, "cold_wall": {"expr": "-0.5"}
+    }}
+  }
+}</code></pre>
+</div>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_neumann"><a class="anchor" href="#_neumann"></a>3.2. Neumann</h3>
 <div class="paragraph">
-<p>The <a href="../heat/toolbox.html" class="xref page">Heat flux convention</a> uses positive values for energy entering the domain.
-An insulated wall has zero flux.</p>
+<p>The horizontal walls have no heat boundary entry. Their natural conductive flux is zero.
+For an imposed load use <code>BoundaryConditions.heat.flux</code> with <code>markers</code> and <code>expr</code>.
+A positive input adds energy. The outward conductive flux is its negative.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_robin"><a class="anchor" href="#_robin"></a>3.3. Robin</h3>
 <div class="paragraph">
-<p>Under <code>BoundaryConditions.heat.convective_heat_flux</code> set <code>h</code> and <code>Text</code> for exchange with the ambient fluid.</p>
+<p>Under <code>BoundaryConditions.heat.convective_heat_flux</code> assign <code>h</code> and <code>Text</code> to a boundary.
+The inward flux is \(h(T_\mathrm{ext}-T)\).
+The <a href="../heat/manual.html" class="xref page">Heat manual</a> describes the same sign convention.
+A film describes exchange with a reservoir outside the mesh. The flow inside the mesh is already part of the solution.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_initial_conditions"><a class="anchor" href="#_initial_conditions"></a>4. Initial Conditions</h2>
+<h2 id="forced-channel"><a class="anchor" href="#forced-channel"></a>4. Initial conditions and forced convection</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>For transient data, use the submodel keys <code>heat</code> and <code>fluid</code> under <code>InitialConditions</code>.
-Check the time interval under <code>[ts]</code>.</p>
+<p><a id="_initial_conditions"></a>
+For the 0.112 heated channel use <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/ForcedConvection/TurekHron/cfd3.cfg">cfd3.cfg</a> and <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/ForcedConvection/TurekHron/cfd3.json">cfd3.json</a>.
+The settings below describe the solver inputs. The <a href="manual.html#heatfluid-cavity" class="xref page">cavity download</a> contains only a steady state.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="TurekHron/index.html" class="xref page">separate gallery study</a> has its own <a href="case-catalog.html#study-turekhron-turekhron" class="xref page">TurekHron.cfg</a>.
+It uses an Oseen solve, requests BDF order two and supplies a 300 K inlet strip between 0.15 and 0.25 m.
+<code>cfd3.cfg</code> uses a Gaussian temperature profile, wall cooling and the theta scheme.
+Do not compare the two temperature histories as a mesh refinement experiment.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Input</th>
+<th class="tableblock halign-left valign-top">Setting in the channel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Materials</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">In SI units, <code>rho=1000</code>, <code>mu=1</code>, <code>Cp=4185</code>, <code>k=2.9e-5</code> and <code>beta=0</code>. The inlet drives the flow.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>InitialConditions.heat.temperature</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Initialize <code>Fluid</code> to 293.15 K and the inlet to the imposed temperature profile.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>inlet</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The parabolic profile vanishes at \(y=0\) and 0.41 m. Its mean is zero through 0.02 s, follows the cosine ramp to 2 s and then stays at 2 m/s.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Inlet temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Add a Gaussian centred at 0.20 m with standard deviation 0.02 m to 293.15 K. The peak rise is \(1/(20\sqrt{2\pi}\,0.02)\) K.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>wall1</code>, <code>wall2</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Both impose no slip. The first is insulated. The second uses <code>h=4000</code> W/(m² K) and <code>Text=293.15</code> K.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>outlet</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Set <code>fluid.normal_stress</code> to zero. The natural heat boundary carries no imposed conductive load. Account for heat advected out of the domain.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>This excerpt ties each wall to its fluid condition and sets the cooling coefficient on the second wall.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "BoundaryConditions": {
+    "fluid": {
+      "velocity": {"wall1": {"expr": "{0,0}"}, "wall2": {"expr": "{0,0}"}},
+      "normal_stress": {"outlet": {"expr": "0"}}
+    },
+    "heat": {"convective_heat_flux": {"wall2": {"h": 4000, "Text": 293.15}}}
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The CFG selects the theta scheme for both fields.
+The accompanying <code>bdf.order=2</code> entries do not select BDF2 when <code>time-stepping=Theta</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">case.dimension=2
+[heat-fluid]
+filename=$cfgdir/cfd3.json
+exporter.use-static-mesh=0
+[heat-fluid.fluid]
+time-stepping=Theta
+[heat-fluid.heat]
+time-stepping=Theta
+stabilization-gls=1
+[ts]
+time-step=0.01
+time-final=10</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The mesh adaptation list requests refinement based on wall distance after import.
+It adds the temperature gradient after initialization and every fourth step.
+Check that the adapted mesh preserves the inlet, no-slip walls and sampling markers.
+Use the mesh saved with each field when plotting a time history.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_post_processing"><a class="anchor" href="#_post_processing"></a>5. Post Processing</h2>
+<h2 id="_post_processing"><a class="anchor" href="#_post_processing"></a>5. Post processing</h2>
 <div class="sectionbody">
 <div class="sect2">
 <h3 id="_exports"><a class="anchor" href="#_exports"></a>5.1. Exports</h3>
 <div class="paragraph">
-<p>The cavity exports <code>fluid.velocity</code>, <code>fluid.pressure</code>, <code>heat.temperature</code> and <code>pid</code> under <code>PostProcess.heatfluid.Exports.fields</code>.</p>
+<p>Use <code>PostProcess.heatfluid.Exports.fields</code> for the two field prefixes.
+Keep a common temperature range when comparing runs. Use a linear or symmetric log scale for signed temperature.
+Use speed for a boundary-layer view and signed components to distinguish directions.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_measures"><a class="anchor" href="#_measures"></a>5.2. Measures</h3>
 <div class="paragraph">
-<p>Inspect <code>PostProcess.heatfluid.Measures.Statistics.Nusselt_number</code> for the wall-normal temperature derivative.
-The sign depends on the outward normal.</p>
+<p>These keys reproduce the hot-wall statistic in the cavity.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "PostProcess": {"heatfluid": {
+    "Exports": {"fields": ["fluid.velocity", "fluid.pressure", "heat.temperature", "pid"]},
+    "Measures": {"Statistics": {"Nusselt_number": {
+      "type": ["integrate", "max", "min"],
+      "expr": "heat_dn_T:heat_dn_T", "markers": "hot_wall"
+    }}}
+  }}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>heat_dn_T</code> is the outward derivative. Multiply it by <code>k</code> for the dimensional <strong>inward</strong> flux.
+For this scaled square its integral directly gives the signed mean Nusselt number.
+For a balance, duplicate the statistic under a different name on <code>cold_wall</code> and add the two signed integrals.</p>
+</div>
+<div class="paragraph">
+<p>Use <code>Measures.Points</code> with <code>over_geometry.segment</code> to sample 100 positions from \((0.5,0)\) to \((0.5,1)\) or from \((0,0.5)\) to \((1,0.5)\).
+The <code>Statistics</code> entries on the marked lines use <code>fluid_U_0</code> for horizontal velocity and <code>fluid_U_1</code> for vertical velocity.
+The extrema need not coincide with a row of the sampled CSV.</p>
 </div>
 </div>
 </div>
@@ -1255,8 +1461,15 @@ The sign depends on the outward normal.</p>
 <h2 id="_stabilization_methods"><a class="anchor" href="#_stabilization_methods"></a>6. Stabilization methods</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Use the fluid subsection <code>[heat-fluid.fluid]</code> for flow-specific options.
-See the <a href="../cfd/manual.html" class="xref page">CFD model</a> and <a href="heatfluid.html" class="xref page">coupled command reference</a>.</p>
+<p>Use <code>[heat-fluid.fluid]</code> for momentum and pressure and <code>[heat-fluid.heat]</code> for the thermal equation.
+The cavity uses the Taylor–Hood velocity and pressure pair.
+For equal-order <code>P1-P1P1</code>, enable pressure stabilization, for example with <code>stabilization-gls=1</code> and <code>stabilization-gls.type=pspg</code> in the fluid section.
+The channel instead activates thermal GLS for the advected inlet profile.</p>
+</div>
+<div class="paragraph">
+<p>Check the wall transfer, peak temperature and flow rate across meshes.
+In a transient study halve the time step at fixed mesh settings and compare those quantities at the same times.
+See the <a href="../cfd/manual.html" class="xref page">fluid options</a> and the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/heatfluid/<em>init</em>.py">Python factory</a>.</p>
 </div>
 </div>
 </div>

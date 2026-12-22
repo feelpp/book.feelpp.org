@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Theory of Heat Transfer and Fluid :: Feel++ Docs</title>
+    <title>Heat transport and buoyancy :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/heatfluid/theory.html">
     <link rel="prev" href="cabin/index.html">
     <link rel="next" href="manual.html">
-    <meta name="description" content="Heat advection and buoyancy in incompressible flow">
+    <meta name="description" content="Distinguish forced and natural convection and derive the discrete couplings and heat balance of a differentially heated cavity.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../_/css/site.css">
 
@@ -1176,163 +1176,262 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Theory of Heat Transfer and Fluid</h1>
+<h1 class="page">Heat transport and buoyancy</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
 <p><a href="index.html" class="xref page">Heat &amp; Fluid gallery</a> · <a href="manual.html" class="xref page">JSON and CFG</a> · <a href="heatfluid.html" class="xref page">Command</a> · <a href="case-catalog.html" class="xref page">All inputs</a></p>
 </div>
+<div class="paragraph">
+<p>In forced convection the flow carries heat. In natural convection heating also changes the flow.
+In a sealed <a href="naturalconvection/index.html" class="xref page">square cavity</a>, warmer fluid rises against gravity and the return flow carries heat to the cold wall.
+A stationary solution can therefore have nonzero velocity.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="_images/theory-circulation.svg"><img src="_images/theory-circulation.svg" alt="Flow rises at the hot left wall and descends at the cold right wall. The upper and lower walls are insulated."></a>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_notations_and_units"><a class="anchor" href="#_notations_and_units"></a>1. Notations and Units</h2>
+<h2 id="_notations_and_units"><a class="anchor" href="#_notations_and_units"></a>1. Notations and units</h2>
 <div class="sectionbody">
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
+<col style="width: 16.6666%;">
+<col style="width: 50%;">
 <col style="width: 33.3334%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Notation</th>
-<th class="tableblock halign-left valign-top">Quantity</th>
-<th class="tableblock halign-left valign-top">Unit</th>
+<th class="tableblock halign-left valign-top">Symbol</th>
+<th class="tableblock halign-left valign-top">Physical meaning</th>
+<th class="tableblock halign-left valign-top">SI unit</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\rho\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">fluid density</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(kg \cdot m^{-3}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(T,\ T_0\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Temperature and reference temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">K</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(C_p\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">heat capacity at constant pressure</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(J \cdot kg^{-1} \cdot K^{-1}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mathbf u,\ p\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Velocity and pressure after removing the reference hydrostatic part</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">m/s, Pa</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(T\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">temperature</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\rho,\ \mu\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reference density and dynamic viscosity</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">kg/m³, Pa s</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thermal conductivity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W \cdot m^{-1} \cdot K^{-1}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(C_p,\ k\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Specific heat at constant pressure and thermal conductivity</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">J/(kg K), W/(m K)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\boldsymbol{u}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">fluid velocity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m \cdot s^{-1}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\beta,\ \mathbf g\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Volumetric expansion coefficient and gravitational acceleration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1/K, m/s²</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(p\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">pressure</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(Pa\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(Q,\ \mathbf f\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Volumetric heat source and additional force density</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">W/m³, N/m³</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\beta\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">coefficient of thermal expansion</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K^{-1}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mu\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">dynamic viscosity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(Pa \cdot s\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mathbf{g}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">gravitational acceleration</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m \cdot s^{-2}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\rho_0\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">reference fluid density</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(kg \cdot m^{-3}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(T_\text{ref}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">reference temperature</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(K\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\nu=\mu/\rho,\ \alpha=k/(\rho C_p)\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kinematic viscosity and thermal diffusivity</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">m²/s</p></td>
 </tr>
 </tbody>
 </table>
-<div class="paragraph">
-<p>The <a href="manual.html#release-case" class="xref page">cavity example</a> scales these dimensional variables using the Rayleigh and Prandtl numbers.</p>
-</div>
 </div>
 </div>
 <div class="sect1">
 <h2 id="_equations"><a class="anchor" href="#_equations"></a>2. Equations</h2>
 <div class="sectionbody">
+<div class="sect2">
+<h3 id="convective_heat_equation"><a class="anchor" href="#convective_heat_equation"></a>2.1. Advect heat with the fluid</h3>
 <div class="paragraph">
-<p>For constant density and heat capacity the energy balance couples the flow to the temperature.</p>
+<p>For a Newtonian incompressible fluid with constant heat capacity, the thermal balance is</p>
 </div>
-<div id="convective_heat_equation" class="stemblock">
+<div class="stemblock">
 <div class="content">
-\[ \rho C_p(\partial_t T+\boldsymbol u\cdot\nabla T)
- -\nabla\cdot(k\nabla T)=Q .\]
+\[\rho C_p(\partial_t T+\mathbf u\cdot\nabla T)-\nabla\cdot(k\nabla T)=Q.\]
 </div>
 </div>
 <div class="paragraph">
-<p>In the Boussinesq approximation the hydrostatic part of gravity is absorbed in pressure.
-The remaining temperature-dependent term drives the fluid.</p>
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heatfluid/heatfluid.cpp#L242-L254">coupling</a> supplies velocity to Heat.
+It does not automatically add the viscous source required by the <a href="channel_flow_with_viscous_heating/index.html" class="xref page">channel benchmark</a>.</p>
 </div>
-<div id="navier_stokes" class="stemblock">
-<div class="content">
-\[\begin{aligned}
- \rho(\partial_t\boldsymbol u+(\boldsymbol u\cdot\nabla)\boldsymbol u)
- -\nabla\cdot(2\mu D(\boldsymbol u))+\nabla p
- &amp;= -\rho_0\beta(T-T_{\rm ref})\boldsymbol g ,\\
- \nabla\cdot\boldsymbol u&amp;=0 .
-\end{aligned}\]
-</div>
-</div>
-<div class="paragraph">
-<p>Here \(D\) is the symmetric velocity gradient.
-The sign in the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heatfluid/heatfluidassemblylinear.cpp">buoyancy contribution</a> implies upward acceleration on the hot side when gravity points down.
-With natural convection disabled, the velocity can still transport heat.</p>
 </div>
 <div class="sect2">
-<h3 id="_variational_formulation"><a class="anchor" href="#_variational_formulation"></a>2.1. Variational formulation</h3>
+<h3 id="navier_stokes"><a class="anchor" href="#navier_stokes"></a>2.2. Return buoyancy to the flow</h3>
 <div class="paragraph">
-<p>Let \(\boldsymbol v,q,\phi\) test velocity, pressure and temperature, with the velocity and temperature tests vanishing on the corresponding Dirichlet boundaries.
-For no slip and insulated or prescribed-temperature walls, write the residual using domain inner products.</p>
+<p>Set \(D(\mathbf u)=(\nabla\mathbf u+\nabla\mathbf u^\mathsf{T})/2\), the symmetric rate of strain in s⁻¹.
+The Cauchy stress is \(\boldsymbol\sigma=-pI+2\mu D(\mathbf u)\) with identity tensor \(I\).
+Use the Boussinesq approximation for small relative density changes, \(|\beta(T-T_0)|\ll 1\).
+Keep density constant except in the gravitational force.</p>
 </div>
 <div class="stemblock">
 <div class="content">
 \[\begin{aligned}
-R_u &amp;= (\rho(\partial_t\boldsymbol u+(\boldsymbol u\cdot\nabla)\boldsymbol u),\boldsymbol v)
- +(2\mu D(\boldsymbol u),D(\boldsymbol v))-(p,\nabla\cdot\boldsymbol v)
- +(\rho_0\beta(T-T_{\rm ref})\boldsymbol g,\boldsymbol v),\\
-R_p &amp;= (q,\nabla\cdot\boldsymbol u),\\
-R_T &amp;= (\rho C_p(\partial_t T+\boldsymbol u\cdot\nabla T),\phi)
- +(k\nabla T,\nabla\phi)-(Q,\phi).
+\rho(\partial_t\mathbf u+\mathbf u\cdot\nabla\mathbf u)
+-\nabla\cdot\boldsymbol\sigma
+ &amp;=\mathbf f-\rho\beta(T-T_0)\mathbf g,\\
+\nabla\cdot\mathbf u&amp;=0 .
 \end{aligned}\]
 </div>
 </div>
 <div class="paragraph">
-<p>Set all three residuals to zero.
-For constant material data, the off-diagonal derivatives are
-\((\rho_0\beta\,\delta T\,\boldsymbol g,\boldsymbol v)\) and
-\((\rho C_p\,\delta\boldsymbol u\cdot\nabla T,\phi)\).
-These terms explain the two-way coupling in the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heatfluid/heatfluidassemblyjacobian.cpp">Jacobian</a>.</p>
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heatfluid/heatfluidassemblyresidual.cpp#L100-L105">residual</a> puts the buoyancy term on the left with a plus sign.
+With downward gravity and positive expansion, a warmer parcel accelerates upward.
+Switch off that term for the forced case.
+For a steady solve drop both time derivatives.</p>
 </div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_variational_formulation"><a class="anchor" href="#_variational_formulation"></a>3. Boundary data and weak form</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Let \(\mathbf n\) be outward.
+Impose velocity at an inlet or on a no-slip wall. On a traction boundary use \(\mathbf t=\boldsymbol\sigma\mathbf n\).
+A closed cavity needs a pressure reference because adding a constant leaves the velocity unchanged.</p>
+</div>
+<div class="paragraph">
+<p>For heat prescribe temperature, inward conductive flux \(q_\mathrm{in}=k\nabla T\cdot\mathbf n\), or a film law \(q_\mathrm{in}=h(T_\infty-T)\).
+Insulation sets this flux to zero. At an open outlet the fluid can still carry heat across the boundary.</p>
+</div>
+<div class="paragraph">
+<p>Take tests \(s,\mathbf v,r\) for temperature, velocity and pressure.
+The first two vanish on their respective prescribed-value boundaries.
+Parentheses denote domain integrals, angle brackets boundary integrals on the corresponding flux or traction faces.
+Write \(D_t=\partial_t+\mathbf u\cdot\nabla\) for the material derivative.</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+(\rho C_pD_t T,s)+(k\nabla T,\nabla s)
+  &amp;=(Q,s)+\langle q_\mathrm{in},s\rangle,\\
+(\rho D_t\mathbf u,\mathbf v)
+ +(2\mu D(\mathbf u),D(\mathbf v))-(p,\nabla\cdot\mathbf v)
+  &amp;=(\mathbf f-\rho\beta(T-T_0)\mathbf g,\mathbf v)
+  +\langle\mathbf t,\mathbf v\rangle,\\
+(\nabla\cdot\mathbf u,r)&amp;=0 .
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>The strain product contracts both tensor indices.
+A coupled Newton step differentiates heat transport in the velocity direction and buoyancy in the temperature direction.
+For constant coefficients the two off-diagonal terms in the residual derivative are</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[(\rho C_p\,\delta\mathbf u\cdot\nabla T,s),\qquad
+(\rho\beta\,\delta T\,\mathbf g,\mathbf v).\]
+</div>
+</div>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heatfluid/heatfluidassemblyjacobian.cpp#L78-L149">Jacobian assembly</a> also treats buoyancy in the fluid stabilization.
+The extra temperature stabilization derivative with respect to velocity is disabled there in 0.112.
+Do not assume that every stabilized residual term has a full coupled linearization.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_discretization"><a class="anchor" href="#_discretization"></a>4. Space and time discretization</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The default <code>P1-P2P1</code> uses continuous linear temperature, quadratic velocity and linear pressure.
+The last two form a Taylor–Hood pair. A linear velocity and pressure pair needs pressure stabilization.
+Thermal advection can require separate stabilization when \(Pe_h=\lvert\mathbf u\rvert h_e/\alpha\) is large, where \(h_e\) denotes element size.
+Check wall gradients and profile extrema again on a finer mesh.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heatfluid/heatfluid.cpp#L749-L779">solution order</a> follows the physical coupling.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Forced convection solves the flow first and Heat second.</p>
+</li>
+<li>
+<p>Fully coupled natural convection solves all three unknowns together. The automatic nonlinear solver is Newton.</p>
+</li>
+<li>
+<p>In the semi-implicit transient option, Heat uses the extrapolated velocity, then the fluid solve uses the updated temperature. Check sensitivity to the time step.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>See <a href="manual.html#forced-channel" class="xref page">the transient channel</a> for a theta scheme with an imposed inlet and <a href="../cfd/theory.html" class="xref page">Fluid mechanics</a> for incompressible flow.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_compare_a_cavity_with_reference_data"><a class="anchor" href="#_compare_a_cavity_with_reference_data"></a>5. Compare a cavity with reference data</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>For a square of side \(L\) with wall difference \(\Delta T=T_h-T_c&gt;0\) and gravity magnitude \(g\), define</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[Ra=\frac{g\beta\Delta T L^3}{\nu\alpha},\qquad
+Pr=\frac{\nu}{\alpha},\qquad
+U_f=\sqrt{g\beta\Delta T L}.\]
+</div>
+</div>
+<div class="paragraph">
+<p>Scale length by \(L\), velocity by \(U_f\) and temperature by \(\Delta T\) about the wall midpoint.
+The viscous and thermal diffusion coefficients become \(\sqrt{Pr/Ra}\) and \(1/\sqrt{Ra\,Pr}\).
+To compare velocities with a table using \(\alpha/L\), multiply the free-fall values by \(\sqrt{Ra\,Pr}\).</p>
+</div>
+<div class="paragraph">
+<p>On a wall of area \(A\) define the signed mean Nusselt number by</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\overline{Nu}_\mathrm{in}=\frac{L}{A k\Delta T}\int_A q_\mathrm{in}\,dA.\]
+</div>
+</div>
+<div class="paragraph">
+<p>On the unit square the hot-wall value is the integral of the outward normal derivative of dimensionless temperature.
+Pure conduction gives +1 at the hot wall and −1 at the cold wall.
+At \(Ra=10^5\) de Vahl Davis distinguishes the wall mean from the mean transfer across the cavity <a class="citation" id="cite-deVahlDavis1983-1" href="#ref-deVahlDavis1983">[1]</a>.
+Compare like quantities in the <a href="naturalconvection/index.html#reference-scales" class="xref page">reference table</a>.</p>
 </div>
 <div class="sect2">
-<h3 id="_discretization"><a class="anchor" href="#_discretization"></a>2.2. Discretization</h3>
+<h3 id="_close_the_heat_budget"><a class="anchor" href="#_close_the_heat_budget"></a>5.1. Close the heat budget</h3>
 <div class="paragraph">
-<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/main_heatfluid.cpp">driver</a> lists <code>P1-P1P1</code>, <code>P1-P2P1</code> and <code>P2-P2P1</code>.
-The first degree describes temperature, followed by the velocity and pressure degrees.
-In a closed cavity, pressure is determined only up to a constant.
-The example sets <code>define-pressure-cst=1</code> with the algebraic method in <code>[heat-fluid.fluid]</code>.</p>
+<p>For constant properties and a fixed domain, integrate over both closed and open boundaries.</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\frac{d}{dt}\int_\Omega\rho C_p T\,d\Omega
+=\int_\Omega Q\,d\Omega
+ +\int_{\partial\Omega}q_\mathrm{in}\,dS
+ -\int_{\partial\Omega}\rho C_p T\mathbf u\cdot\mathbf n\,dS .\]
+</div>
 </div>
 <div class="paragraph">
-<p>For a steady cavity with no internal source, compare the integrated heat fluxes at the hot and cold walls.
-They must cancel when the other walls are insulated.</p>
+<p>In the steady sealed cavity with no source the two wall integrals cancel.
+In a channel include the enthalpy flux at the inlet and outlet.
+For unsteady results integrate the right-hand side between the saved times and compare it with the change in stored heat.
+A spatial profile at one instant cannot establish a time average.</p>
 </div>
 </div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>6. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-deVahlDavis1983"><p>De Vahl Davis G. Natural convection of air in a square cavity: A bench mark numerical solution. International Journal for Numerical Methods in Fluids. 1983 May;3(3):249–64. <a href="https://doi.org/10.1002/fld.1650030305">doi:10.1002/fld.1650030305</a> <a data-pagefind-ignore href="#cite-deVahlDavis1983-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">
