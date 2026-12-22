@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Electrostatics toolbox :: Feel++ Docs</title>
+    <title>Steady electric conduction :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/electric/theory.html">
     <link rel="prev" href="convergence-square/index.html">
     <link rel="next" href="manual.html">
-    <meta name="description" content="Relate the electric potential to current density and Joule losses.">
+    <meta name="description" content="Predict the current path, terminal signs and Joule loss in a conductor.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../_/css/site.css">
 
@@ -1176,476 +1176,246 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Electrostatics toolbox</h1>
+<h1 class="page">Steady electric conduction</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
 <p><a href="index.html" class="xref page">Electric gallery</a> · <a href="manual.html" class="xref page">JSON and CFG</a> · <a href="electric.html" class="xref page">Command</a> · <a href="case-catalog.html" class="xref page">All inputs</a></p>
 </div>
-<div class="paragraph">
-<p>This toolbox solves a quasi-static conduction model for the electric potential \(V\) in conducting materials.
-The starting point is the <a href="../maxwell/Maxwell.html" class="xref page">Maxwell equations</a>.</p>
+<div class="paragraph lead">
+<p>Why does a copper bend heat up most along its inner arc?
+Each circular path sees the same voltage drop. The shorter path has the larger electric field.
+Doubling the radius halves the current density and divides the heating density by four.</p>
 </div>
-<div class="paragraph">
-<p>For the <a href="manual.html#release-case" class="xref page">quarter-turn test</a>, solve the steady conduction equation.
-The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/electric/electricassembly.hpp">weak form</a> subtracts the prescribed normal current density from the right-hand side.
-Thus positive \(g=\mathbf J\cdot\mathbf n\) is an outward current density in A/m².
-In the absence of sources, the integral of the normal current over the whole boundary should vanish.</p>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="_images/theory-bend.svg"><img src="_images/theory-bend.svg" alt="Current enters the horizontal terminal V1 and leaves the vertical terminal V0. The arcs carry no normal current."></a>
+</div>
+<div class="title">Figure 1. Terminal potentials and current paths in the ideal quarter turn</div>
 </div>
 </div>
 </div>
 <div class="sect1">
 <h2 id="_fields_and_parameters_names_and_units"><a class="anchor" href="#_fields_and_parameters_names_and_units"></a>1. Fields and parameters (names and units)</h2>
 <div class="sectionbody">
-<div class="sect2">
-<h3 id="_fields"><a class="anchor" href="#_fields"></a>1.1. Fields</h3>
+<div class="paragraph">
+<p><a id="_fields"></a><a id="_required_material_properties_and_units"></a><a id="_parameters_and_boundary_data"></a>
+Let \(\Omega\) be the conductor, with position \(\mathbf x\) in metres and outward unit normal \(\mathbf n\).
+The <a href="quarterturn/index.html" class="xref page">quarter-turn study</a> uses the quarter annulus between radii 1 and 2 m.</p>
+</div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
 <col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
+<col style="width: 40%;">
+<col style="width: 40%;">
 </colgroup>
 <thead>
 <tr>
 <th class="tableblock halign-left valign-top">Symbol</th>
-<th class="tableblock halign-left valign-top">Physical name</th>
-<th class="tableblock halign-left valign-top">Toolbox field name</th>
-<th class="tableblock halign-left valign-top">SI unit</th>
-<th class="tableblock halign-left valign-top">Role</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+<th class="tableblock halign-left valign-top">Example or unit</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(V\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">electric potential</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>electric-potential</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(V\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">primary unknown</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Electric potential, the scalar unknown</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0 V on <code>V0</code> and 0.25 V on <code>V1</code></p></td>
 </tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mathbf{E}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">electric field</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>electric-field</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(V.m^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">derived from \(-\nabla V\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mathbf{J}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">current density</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>current-density</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(A.m^{-2}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">derived from \(-\sigma \nabla V\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(q_J\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Joule losses density</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>joules-losses</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W.m^{-3}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">derived from \(\sigma \lVert \nabla V \rVert^2\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mathbf{D}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">electric displacement</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">not exported</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(C.m^{-2}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">used in transient formulation</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\rho\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">electric charge density</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">not exported</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(C.m^{-3}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">used in transient formulation</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="sect2">
-<h3 id="_required_material_properties_and_units"><a class="anchor" href="#_required_material_properties_and_units"></a>1.2. Required material properties and units</h3>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 16.6666%;">
-<col style="width: 16.6666%;">
-<col style="width: 16.6666%;">
-<col style="width: 16.6666%;">
-<col style="width: 16.6666%;">
-<col style="width: 16.667%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Property</th>
-<th class="tableblock halign-left valign-top">Symbol</th>
-<th class="tableblock halign-left valign-top">SI unit</th>
-<th class="tableblock halign-left valign-top">Required in steady model</th>
-<th class="tableblock halign-left valign-top">Required in transient model</th>
-<th class="tableblock halign-left valign-top">Possible dependency</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">electric conductivity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\sigma\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(S.m^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">may depend on \(\mathbf{E}\) (e.g. \(\sigma=\sigma(\mathbf{E})\)), and more generally on model symbols</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">electric permittivity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\epsilon\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(F.m^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">may depend on \(\mathbf{E}\) (e.g. \(\epsilon=\epsilon(\mathbf{E})\)) for nonlinear dielectrics</p></td>
-</tr>
-</tbody>
-</table>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-In the current toolbox implementation, \(\sigma\) is available as material property while \(\epsilon\) is not yet assembled in the electric solver.
-</td>
-</tr>
-</table>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_parameters_and_boundary_data"><a class="anchor" href="#_parameters_and_boundary_data"></a>1.3. Parameters and boundary data</h3>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Symbol</th>
-<th class="tableblock halign-left valign-top">Name</th>
-<th class="tableblock halign-left valign-top">JSON name/key</th>
-<th class="tableblock halign-left valign-top">SI unit</th>
-<th class="tableblock halign-left valign-top">Comment</th>
-</tr>
-</thead>
-<tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\sigma\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">electric conductivity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">material property <code>sigma</code> (<code>electric-conductivity</code>)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(S.m^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">required in current implementation, can be nonlinear (e.g. \(\sigma(\mathbf{E})\))</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Positive, isotropic conductivity</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(4.8\times10^7\) S/m in <code>omega</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\epsilon\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">electric permittivity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">planned transient material property</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(F.m^{-1}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">transient target model property, can be nonlinear (e.g. \(\epsilon(\mathbf{E})\)); not yet assembled in current implementation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mathbf E=-\nabla V\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Electric field</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">V/m</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(V_D\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">imposed potential</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">BC <code>electric_potential</code> / <code>electric_potential_imposed</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(V\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Dirichlet boundary data</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mathbf J=\sigma\mathbf E\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Conventional current density</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A/m²</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(g\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">imposed normal current density</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">BC <code>surface_charge_density</code> / <code>charge_density</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(A.m^{-2}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Neumann-type boundary data</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(g=\mathbf J\cdot\mathbf n\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Outward normal current density</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A/m²</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(I\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">imposed total current</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">integral-current condition</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(A\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">currently unavailable in this toolbox</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(t\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">time</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">model parameter <code>t</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(s\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">used in transient expressions</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mathbf{n}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">outward unit normal</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">geometric quantity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">dimensionless</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">boundary orientation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(q_J=\mathbf J\cdot\mathbf E\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Joule heating per unit volume</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">W/m³</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-</div>
 <div class="sect1">
-<h2 id="_quasi_static_electric_model"><a class="anchor" href="#_quasi_static_electric_model"></a>2. Quasi-static electric model</h2>
+<h2 id="_quasi_static_electric_model"><a class="anchor" href="#_quasi_static_electric_model"></a>2. Charge conservation</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>In quasi-static conditions, the charge conservation equation is</p>
+<p>The direct-current approximation neglects charge storage and induction.
+In the source-free conductor, conservation and Ohm&#8217;s law give</p>
 </div>
 <div class="stemblock">
 <div class="content">
-\[\nabla \cdot \mathbf{J} = 0\]
+\[\nabla\cdot\mathbf J=0,\qquad
+-\nabla\cdot(\sigma\nabla V)=0.\]
 </div>
 </div>
 <div class="paragraph">
-<p>with Ohm&#8217;s law</p>
+<p>At a perfect contact between materials, potential is continuous.
+With an outward normal on each material the two normal currents sum to zero.
+The gradient can jump across a conductivity change.
+An air gap can be excluded from this model by insulating its boundary. Assigning zero conductivity to an entire meshed region leaves its interior potentials undetermined.</p>
 </div>
-<div class="stemblock">
-<div class="content">
-\[\mathbf{J} = -\sigma \nabla V\]
 </div>
 </div>
+<div class="sect1">
+<h2 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>3. Boundary conditions</h2>
+<div class="sectionbody">
 <div class="paragraph">
-<p>which gives the strong form solved in this toolbox:</p>
+<p><a id="_electric_potential_imposed_dirichlet"></a><a id="_ground"></a><a id="_surface_charge_density_normal_current_density_neumann"></a>
+Split the boundary into prescribed potentials \(\Gamma_D\) and prescribed normal currents \(\Gamma_N\).
+The <a href="manual.html#_boundary_conditions" class="xref page">JSON keys</a> follow these conventions.</p>
 </div>
-<div class="stemblock">
-<div class="content">
-\[\nabla \cdot \left( \sigma \nabla V \right) = 0 \quad \text{in } \Omega.\]
-</div>
-</div>
-<div class="paragraph">
-<p>The unknown is the scalar potential \(V\). The electric field and current density are then recovered from \(V\).
-From a physical viewpoint, this is a conduction model: currents are driven by potential differences and weighted locally by the conductivity.</p>
-</div>
-<div class="paragraph">
-<p>For multiple materials \(\Omega_i\), the conductivity \(\sigma_i\) is piecewise defined.
-The implementation enforces continuity through the conforming finite-element space across interfaces.</p>
-</div>
-<div class="admonitionblock note">
-<table>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 33.3333%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
 <tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-A volumetric electric source term (Poisson right-hand side) is currently not assembled in this toolbox implementation.
-</td>
+<th class="tableblock halign-left valign-top">Boundary</th>
+<th class="tableblock halign-left valign-top">Law</th>
+<th class="tableblock halign-left valign-top">Interpretation</th>
 </tr>
-</table>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_derived_quantities"><a class="anchor" href="#_derived_quantities"></a>3. Derived quantities</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>After solving for \(V\), the toolbox computes</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\mathbf{E} = -\nabla V, \qquad
-\mathbf{J} = -\sigma \nabla V, \qquad
-q_J = \sigma \lVert \nabla V \rVert^2.\]
-</div>
-</div>
-<div class="paragraph">
-<p>where \(q_J\) is the Joule losses density.</p>
-</div>
-<div class="sect2">
-<h3 id="_boundary_flux_and_power_quantities"><a class="anchor" href="#_boundary_flux_and_power_quantities"></a>3.1. Boundary flux and power quantities</h3>
-<div class="paragraph">
-<p>For boundary interpretations, it is useful to name explicitly the normal current flux and its integrated value on a surface \(\Gamma\):</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[j_n = \mathbf{J}\cdot\mathbf{n} \quad [A.m^{-2}], \qquad
-I_\Gamma = \int_\Gamma \mathbf{J}\cdot\mathbf{n}\,d\Gamma \quad [A].\]
-</div>
-</div>
-<div class="paragraph">
-<p>The electrical power flux density through a boundary is</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[p_e = V\,\mathbf{J}\cdot\mathbf{n} \quad [W.m^{-2}]\]
-</div>
-</div>
-<div class="paragraph">
-<p>and the associated terminal power is \(P_\Gamma=\int_\Gamma p_e\,d\Gamma\) with unit \(W\).</p>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>4. Boundary conditions</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>Boundary conditions encode how the device is electrically connected to its environment.
-In practice, one usually combines potential constraints (to drive current and fix the reference level) with natural/flux conditions on other boundaries.</p>
-</div>
-<div class="sect2">
-<h3 id="_electric_potential_imposed_dirichlet"><a class="anchor" href="#_electric_potential_imposed_dirichlet"></a>4.1. Electric potential imposed (Dirichlet)</h3>
-<div class="paragraph">
-<p>On \(\Gamma_D\):</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[V = V_D.\]
-</div>
-</div>
-<div class="paragraph">
-<p>This is exposed in JSON with <code>electric_potential</code> (or alias <code>electric_potential_imposed</code>).
-This boundary condition is typically used on terminals where voltage is controlled.</p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_ground"><a class="anchor" href="#_ground"></a>4.2. Ground</h3>
-<div class="paragraph">
-<p>Ground is a specialized Dirichlet condition:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[V = 0 \quad \text{on } \Gamma_g.\]
-</div>
-</div>
-<div class="paragraph">
-<p>This is exposed with the JSON key <code>ground</code>.
-It provides a potential reference and avoids the constant-offset indeterminacy of pure Neumann problems.</p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_surface_charge_density_normal_current_density_neumann"><a class="anchor" href="#_surface_charge_density_normal_current_density_neumann"></a>4.3. Surface charge density / normal current density (Neumann)</h3>
-<div class="paragraph">
-<p>On \(\Gamma_N\):</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\mathbf{J} \cdot \mathbf{n} = g
-\quad \Leftrightarrow \quad
--\sigma \nabla V \cdot \mathbf{n} = g.\]
-</div>
-</div>
-<div class="paragraph">
-<p>This is exposed with <code>surface_charge_density</code> (alias <code>charge_density</code>).
-It models injected/extracted normal current density on a boundary.
-If no such condition is set on a boundary part, the natural homogeneous condition applies:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\mathbf{J}\cdot\mathbf{n}=0.\]
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_integral_current_condition"><a class="anchor" href="#_integral_current_condition"></a>4.4. Integral current condition</h3>
-<div class="paragraph">
-<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/electric/electricboundaryconditions.cpp">boundary parser</a> provides local data only. The following integral constraint is a modeling alternative.</p>
-</div>
-<div class="paragraph">
-<p>The integral-current boundary condition</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\int_{\Gamma_I}\mathbf{J}\cdot\mathbf{n}\,d\Gamma = I\]
-</div>
-</div>
-<div class="paragraph">
-<p>is not available in this standard electric toolbox implementation (it is an HDG-oriented feature).
-Conceptually, this condition is useful for terminal-driven models where total current is prescribed instead of pointwise flux.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_time_dependence"><a class="anchor" href="#_time_dependence"></a>5. Time dependence</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>For time-dependent electric evolution in conducting media, a transient electro-quasistatic model can be considered.
-Compared with the steady model, it introduces capacitive effects through the displacement field.</p>
-</div>
-<div class="paragraph">
-<p>Starting from charge conservation:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\partial_t \rho + \nabla\cdot\mathbf{J}=0\]
-</div>
-</div>
-<div class="paragraph">
-<p>with</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\mathbf{E}=-\nabla V,\qquad
-\mathbf{D}=\epsilon\mathbf{E}=-\epsilon\nabla V,\qquad
-\rho=\nabla\cdot\mathbf{D},\]
-</div>
-</div>
-<div class="paragraph">
-<p>and conductive current</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\mathbf{J}=-\sigma\nabla V,\]
-</div>
-</div>
-<div class="paragraph">
-<p>the transient electro-quasistatic PDE reads</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\nabla\cdot\left(\sigma\nabla V + \epsilon\,\partial_t\nabla V\right)=0.\]
-</div>
-</div>
-<div class="paragraph">
-<p>When \(\epsilon\to 0\), this model reduces to the steady conduction equation.</p>
-</div>
-<div class="sect2">
-<h3 id="_initial_condition_transient_case"><a class="anchor" href="#_initial_condition_transient_case"></a>5.1. Initial condition (transient case)</h3>
-<div class="paragraph">
-<p>A transient solve requires an initial state, for example:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[V(\mathbf{x},0)=V_0(\mathbf{x}).\]
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_boundary_condition_interpretation_in_transient_mode"><a class="anchor" href="#_boundary_condition_interpretation_in_transient_mode"></a>5.2. Boundary-condition interpretation in transient mode</h3>
-<div class="paragraph">
-<p>Potential (Dirichlet) conditions keep the same form as in steady mode.
-For Neumann-like boundaries, one must choose whether the imposed normal quantity is:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>conductive current only: \(\mathbf{J}\cdot\mathbf{n}\)</p>
-</li>
-<li>
-<p>or total current including displacement: \((\mathbf{J}+\partial_t\mathbf{D})\cdot\mathbf{n}\)</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>This choice must be fixed consistently in model equations, weak form, and user-facing boundary-condition semantics.</p>
-</div>
-<div class="admonitionblock note">
-<table>
+</thead>
+<tbody>
 <tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-The current electric toolbox implementation remains steady-state only. The transient formulation above is a target model for future implementation.
-</td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Terminal</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(V=V_D\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prescribe the potential. Ground means \(V_D=0\). The current follows from the solution.</p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Current feed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(-\sigma\nabla V\cdot\mathbf n=g\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A positive number removes charge. A feed into the conductor has \(g&lt;0\).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Insulator</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(g=0\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The natural condition on an unassigned exterior face. In the bend these are <code>Rint</code> and <code>Rext</code>.</p></td>
+</tr>
+</tbody>
 </table>
+<div class="paragraph">
+<p><a id="_integral_current_condition"></a>
+For a uniform feed of magnitude \(I\) over an area \(A\), prescribe \(g=-I/A\).
+Specifying this density fixes its distribution. Prescribing only a total current on an equipotential electrode would require an additional unknown and constraint.
+With only Neumann data, each isolated component needs zero net current and a potential reference to fix the additive constant.</p>
 </div>
 </div>
+</div>
+<div class="sect1">
+<h2 id="_weak_form_and_finite_elements"><a class="anchor" href="#_weak_form_and_finite_elements"></a>4. Weak form and finite elements</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Find \(V\in H^1(\Omega)\) with the prescribed trace.
+Multiply the conservation law by a test function \(w\in H^1(\Omega)\) that vanishes on \(\Gamma_D\) and integrate by parts.</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\int_\Omega \sigma\nabla V\cdot\nabla w\,d\Omega
+= -\int_{\Gamma_N} g\,w\,dS .\]
+</div>
+</div>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/feel/feelmodels/electric/electricassembly.hpp#L50-L87">linear assembly</a> subtracts this boundary load.
+The density is an electric current per area, despite the word <code>charge</code> in the input key.
+In the <a href="../heat/theory.html#heat-boundaries" class="xref page">Heat model</a> a positive prescribed flux has the opposite orientation.</p>
+</div>
+<div class="paragraph">
+<p>The driver uses continuous scalar Lagrange elements on straight triangles or tetrahedra.
+For P1, the potential is linear within each element and the electric field is constant there.
+For P2 the field is piecewise linear. Gradients from adjacent elements need not agree on a common face.
+No time step or transport stabilization enters this elliptic solve.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_derived_quantities"><a class="anchor" href="#_derived_quantities"></a>5. Derived quantities</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>For the ideal bend, measure the angle \(\theta\) from the grounded vertical edge towards the horizontal edge, as in the supplied <code>atan2(x,y)</code> expression.
+Write \(\alpha=\pi/2\), \(\Delta V=0.25\) V and \(C=\Delta V/\alpha\).
+Yang&#8217;s quarter washer in Example 10-5 gives the corresponding resistance construction <a class="citation" id="cite-yangSteadyCurrents-1" href="#ref-yangSteadyCurrents">[1]</a>.</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+ V &amp;= C\theta, &amp; \lVert\mathbf E\rVert &amp;= C/r,\\
+ \lVert\mathbf J\rVert &amp;= \sigma C/r, &amp; q_J &amp;= \sigma C^2/r^2 .
+\end{aligned}\]
+</div>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="_images/theory-crowding.svg"><img src="_images/theory-crowding.svg" alt="At the outer radius the current density is half and the Joule heating is one quarter of their inner values."></a>
+</div>
+<div class="title">Figure 2. Exact radial decay. Both curves use their own value at 1 m as the reference.</div>
+</div>
+<div class="sect2">
+<h3 id="_boundary_flux_and_power_quantities"><a class="anchor" href="#_boundary_flux_and_power_quantities"></a>5.1. Boundary flux and power quantities</h3>
+<div class="paragraph">
+<p>Integrating along a terminal gives the magnitude of the current per unit depth \(I'\).
+Integrating the heating density with area element \(r\,dr\,d\theta\) gives power per unit depth \(P'\).
+For inner and outer radii \(a,b\),</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+ I' &amp;= \sigma C \ln(b/a) \simeq 5.29525\ \mathrm{MA/m},\\
+ P' &amp;= \Delta V I' \simeq 1.32381\ \mathrm{MW/m}.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>For a general conductor, check the signed terminal currents and the work done by the supply separately.</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\int_{\partial\Omega}\mathbf J\cdot\mathbf n\,dS=0,
+\qquad
+\int_\Omega q_J\,d\Omega
+=-\int_{\partial\Omega}V\mathbf J\cdot\mathbf n\,dS .\]
+</div>
+</div>
+<div class="paragraph">
+<p>Current enters at the high potential, so the minus sign gives positive dissipation.
+For an extrusion of uniform depth multiply both 2D results by that depth in metres.
+The <a href="manual.html#electric-quarter-turn" class="xref page">recorded calculation</a> uses a polygonal boundary and raw element gradients. Compare both integrals with the analytic values before estimating convergence from finer meshes.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_time_dependence"><a class="anchor" href="#_time_dependence"></a>6. Time dependence</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_initial_condition_transient_case"></a><a id="_boundary_condition_interpretation_in_transient_mode"></a>
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/feel/feelmodels/electric/electric.cpp#L452-L464">standalone solve</a> computes a steady potential. It has no electrical initial condition or capacitive term.
+A sequence of thermal states can change conductivity and hence the electrical solution in a <a href="../thermoelectric/manual.html" class="xref page">coupled Joule heating model</a>.
+The temperature then carries the time history.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>7. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-yangSteadyCurrents"><p>Yang SD. Lesson 10. Steady Electric Currents. National Tsing Hua University. <a href="https://www.ee.nthu.edu.tw/sdyang/Courses/EM/Lesson10_Slides.pdf">Source</a> <a data-pagefind-ignore href="#cite-yangSteadyCurrents-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">

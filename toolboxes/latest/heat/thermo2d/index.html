@@ -1302,7 +1302,8 @@ See the <a href="../../modeling-analysis-using-json-files.html" class="xref page
 <p>Under PostProcess.heat.Measures, Points.ptA samples temperature and Normal-Heat-Flux.onRobin integrates the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heat.hpp#L375-L382">outward conductive flux</a>.
 In two dimensions the resulting rate per unit depth is
 \(Q_R=\int_{\Gamma_R} -\mathbf n\cdot K\nabla T\,ds\).
-A positive value means heat leaves the plate.</p>
+A positive value means heat leaves the plate.
+The archive uses the default output direction. For the <a href="../manual.html#heat-direction" class="xref page">inward-positive convention</a>, negate both the gradient and film rates. The last sample then gives −426.672 and −486.184 W/m respectively.</p>
 </div>
 <div class="imageblock">
 <div class="content">
@@ -1376,6 +1377,11 @@ The finite element formulation imposes this condition weakly.
 To assess the discrepancy, refine the mesh near the right edge and compare the two integrals at matching times.
 These checks alone cannot establish global energy conservation.</p>
 </div>
+<div class="paragraph">
+<p>Ern and Vohralík reconstruct a locally conservative flux to estimate errors in transient heat conduction <a class="citation" id="cite-ernVohralik2010-1" href="#ref-ernVohralik2010">[1]</a>.
+That would provide a third check here. The archived export contains one temperature field.
+Its element gradients can reproduce the last measurement, but a reconstruction over time would also need the temperature history on the mesh.</p>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -1386,6 +1392,12 @@ These checks alone cannot establish global energy conservation.</p>
 For the field check, interpolate the vertex temperatures inside the triangle containing A. On the right edge, multiply each adjacent triangle&#8217;s outward flux density by the edge length before summing.
 The <a href="../_attachments/thermo2d/heat-thermo2d.csv" class="xref attachment">viewer table</a> retains both signed wall columns and the probe in their original units.</p>
 </div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>6. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-ernVohralik2010"><p>Ern A, Vohralík M. A Posteriori Error Estimation Based on Potential and Flux Reconstruction for the Heat Equation. SIAM Journal on Numerical Analysis. 2010 Jan;48(1):198–223. <a href="https://doi.org/10.1137/090759008">doi:10.1137/090759008</a> <a data-pagefind-ignore href="#cite-ernVohralik2010-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">

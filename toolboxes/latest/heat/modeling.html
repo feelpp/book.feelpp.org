@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Heat transfer Modeling and Theory :: Feel++ Docs</title>
+    <title>Heat transfer through a wall :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/heat/modeling.html">
     <link rel="prev" href="case-catalog.html">
     <link rel="next" href="../heatfluid/index.html">
-    <meta name="description" content="Review heat transfer notation, equations and the glossary.">
+    <meta name="description" content="Balance conduction, convection and radiation on one wall and check heat transfer units.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../_/css/site.css">
 
@@ -1176,773 +1176,203 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Heat transfer Modeling and Theory</h1>
+<h1 class="page">Heat transfer through a wall</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="index.html" class="xref page">Heat Transfer gallery</a></p>
+<p><a href="index.html" class="xref page">Heat Transfer gallery</a> · <a href="theory.html" class="xref page">Equations and weak form</a> · <a href="manual.html" class="xref page">JSON and CFG</a></p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_what_is_heat_transfer"><a class="anchor" href="#_what_is_heat_transfer"></a>1. What is Heat Transfer?</h2>
+<h2 id="_what_is_heat_transfer"><a class="anchor" href="#_what_is_heat_transfer"></a>1. What is heat transfer?</h2>
 <div class="sectionbody">
+<div class="paragraph">
+<p>A wall separates a hot reservoir from a cooler room. How much energy leaves each square metre per second?
+Use the same wall to separate the contributions of conduction, convection and radiation.</p>
+</div>
 <div class="sect2">
 <h3 id="_heat_transfer_modes"><a class="anchor" href="#_heat_transfer_modes"></a>1.1. Heat transfer modes</h3>
-<div class="paragraph lead">
-<p>Heat transfer is the energy transfer process as a result of temperature difference.</p>
-</div>
+<div class="sect3">
+<h4 id="_conduction_through_the_wall"><a class="anchor" href="#_conduction_through_the_wall"></a>1.1.1. Conduction through the wall</h4>
 <div class="paragraph">
-<p>A thermal analysis is undertaken to predict temperatures and heat transfer within and around bodies.
-This information may then be used to model temperature dependent phenomenon such as thermally induced stresses or the effect on fluid flow in the case of a solidifying metal.
-Heat flow has been categorised into three different modes.</p>
+<p>The wall is 0.20 m thick. The hot face stays at 360 K. First hold the exposed face at 340 K.
+For constant conductivity \(k=2\) W/(m K), Fourier&#8217;s law gives \(q_x=k(360-340)/0.20=200\) W/m².
+The heat flux points from the hotter face to the cooler face.</p>
 </div>
-<div class="dlist">
-<dl>
-<dt class="hdlist1">Conduction</dt>
-<dd>
-<p>In a solid body, the energy is transferred from a high temperature region to a low temperature region.
-The rate of heat transfer per unit area is proportional to the temperature gradient in the normal direction.
-This mode of heat transfer is referred to as conduction.</p>
 <div class="imageblock">
 <div class="content">
-<img src="_images/conduction.png" alt="conduction">
+<a class="image" href="_images/theory-conduction.svg"><img src="_images/theory-conduction.svg" alt="Temperature drops linearly across a uniform wall with no internal heating."></a>
 </div>
-<div class="title">Figure 1. Conduction through a solid or a stationary fluid</div>
 </div>
-</dd>
-<dt class="hdlist1">Convection</dt>
-<dd>
-<p>Convection heat transfer determines the heat flow between a solid body and the surrounding atmosphere of either gases or liquid.
-In the heat transfer literature, the term 'fluid' generally encompasses both gases and liquid.
-The convection heat transfer is either forced convection where the fluid is forced to flow around the solid body or natural convection where the fluid flow is due to density variations arising from the heat transfer process.</p>
+</div>
+<div class="sect3">
+<h4 id="_convection_at_the_surface"><a class="anchor" href="#_convection_at_the_surface"></a>1.1.2. Convection at the surface</h4>
+<div class="paragraph">
+<p>Now let air at 300 K cool the surface with a film coefficient \(h=5\) W/(m² K).
+At 340 K the <a href="theory.html#heat-boundaries" class="xref page">inward flux</a> is \(5(300-340)=-200\) W/m².
+The negative sign means the surface loses heat. The loss exactly balances the supply through the wall.</p>
+</div>
 <div class="imageblock">
 <div class="content">
-<img src="_images/convection.png" alt="convection">
+<a class="image" href="_images/theory-convection.svg"><img src="_images/theory-convection.svg" alt="Air moving past a warm wall removes heat from its surface."></a>
 </div>
-<div class="title">Figure 2. Convection from a surface to a moving fluid</div>
 </div>
-</dd>
-<dt class="hdlist1">Radiation</dt>
-<dd>
-<p>In this mode of heat transfer, the heat flow can occur between a solid body and the surrounding atmosphere with or without the presence of gases or liquid. The heat flows by electromagnetic radiation.
-This means that heat flow can occur even if the solid body is kept in a vacuum.</p>
+</div>
+<div class="sect3">
+<h4 id="_thermal_radiation"><a class="anchor" href="#_thermal_radiation"></a>1.1.3. Thermal radiation</h4>
+<div class="paragraph">
+<p>Keep the surface at 340 K for this comparison. Give it an emissivity of 0.8 and let it face large surroundings at 300 K.
+The net inward radiative flux is \(0.8\,\sigma_\mathrm{SB}(300^4-340^4)\) or about −239 W/m².
+Use kelvin for both temperatures and \(\sigma_\mathrm{SB}\simeq5.6704\times10^{-8}\) W/(m² K⁴).</p>
+</div>
 <div class="imageblock">
 <div class="content">
-<img src="_images/radiation.png" alt="radiation">
+<a class="image" href="_images/theory-emission.svg"><img src="_images/theory-emission.svg" alt="The wall emits more radiation than it absorbs from cooler surroundings."></a>
 </div>
-<div class="title">Figure 3. Net radiation heat exchange between two surfaces</div>
 </div>
-</dd>
-</dl>
-</div>
-<div class="paragraph">
-<p>The heat conducted through a solid is convected as well as radiated from its surface to the atmosphere.
-The Figure <a href="#heat">below</a>  illustrates a particular case of this phenomenon.
-It is assumed that the temperature at the surface 1 is maintained at \(T_{1} K\) and is greater than the ambient temperature \(T_{\infty} K.\)
-As a result, the heat will conduct through the solid and dissipate into the atmosphere by the means of radiation and/or convection across the boundary surface 2.</p>
-</div>
-<div id="heat" class="imageblock">
-<div class="content">
-<img src="_images/heat.png" alt="heat">
-</div>
-<div class="title">Figure 4. Three different modes of heat transfer</div>
-</div>
-<div class="dlist">
-<dl>
-<dt class="hdlist1">\(q, q_{c}, q_{r}\)</dt>
-<dd>
-<p>Rate of heat transfer due to conduction, convection and radiation respectively \((W)\)</p>
-</dd>
-<dt class="hdlist1">\(A\)</dt>
-<dd>
-<p>Cross sectional area normal to heat flow (at surface 1  and } 2 \(\left(m^{2}\right)\)</p>
-</dd>
-<dt class="hdlist1">\(k, h, \varepsilon, \sigma\)</dt>
-<dd>
-<p>Conductivity \((W / m K),\) convection heat transfer coefficient \(\left(W / m^{2} K\right),\) emissivity and the Stefan Boltzmann constant \(\left(W / m^{2} K^{4}\right)\) respectively.</p>
-</dd>
-<dt class="hdlist1">\(T_{1}, T_{2}, T_{\infty}\)</dt>
-<dd>
-<p>Temperature at surfaces 1 and \(2,\) and the ambient temperature
-\((K)\) respectively \(\left(T_{1}&gt;T_{2}&gt;T_{\infty}\right)\)</p>
-</dd>
-</dl>
-</div>
-<div class="paragraph">
-<p>From the modelling viewpoint, the conduction equation is numerically solved within a solid domain to determine the temperature variation.</p>
-</div>
-<div class="paragraph">
-<p>Heat transfer due to radiation and convection occur only at the boundary of the solid and are, hence, included as boundary conditions.</p>
-</div>
-<div class="paragraph">
-<p>The boundary of the solid may also be maintained at a fixed temperature or it may be insulated.
-Such identification of boundary conditions is necessary in order to solve the conduction equation.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_why_thermal_analysis"><a class="anchor" href="#_why_thermal_analysis"></a>1.2. Why thermal analysis?</h3>
+<h3 id="heat"><a class="anchor" href="#heat"></a>1.2. What temperature balances the three effects?</h3>
 <div class="paragraph">
-<p>There are many reasons for undertaking thermal analyses.
-In the context of engineering and in its simplest form, thermal analysis may be used to</p>
+<p>At 340 K, convection and radiation together would remove about 439 W/m² while conduction supplies only 200 W/m².
+The surface cools. Find the steady temperature \(T_s\) by setting the sum of the signed fluxes to zero. The graph compares their positive magnitudes.</p>
 </div>
-<div class="dlist">
-<dl>
-<dt class="hdlist1">Estimate the temperature distribution within a component or assembly</dt>
-<dd>
-<p>This may be important where temperature is a key factor with regard to integrity or where differential thermal expansion causes internal stresses.
-Contrasting examples include microelectronic components that are subjected to a working load cycle and large structures that are subject to a fire risk.</p>
-</dd>
-<dt class="hdlist1">Calculate the temperature distribution in a component</dt>
-<dd>
-<p>it may be possible to establish heat flows that are present where energy transfer is a primary consideration (e.g. heat exchanger and condenser).</p>
-</dd>
-</dl>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+q_\mathrm{supply} &amp;= 10(360-T_s),\\
+q_\mathrm{loss} &amp;= 5(T_s-300)\\
+&amp;\quad+0.8\,\sigma_\mathrm{SB}(T_s^4-300^4).
+\end{aligned}\]
+</div>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="_images/theory-balance.svg"><img src="_images/theory-balance.svg" alt="The falling supply curve meets the rising loss curve at about 329 K and 310 W per square metre."></a>
+</div>
 </div>
 <div class="paragraph">
-<p>Thermal calculations are frequently coupled with other types of analysis:</p>
+<p>The curves meet at <strong>329.04 K</strong>. The steady loss is <strong>309.55 W/m²</strong>.
+These values come from the scalar balance. For a finite element model, first check which <a href="manual.html#_boundary_conditions" class="xref page">conditions the Heat reader accepts</a>.
+The <a href="theory.html#heat_eq_variational" class="xref page">radiation model</a> requires additional physics.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="guideline"><a class="anchor" href="#guideline"></a>1.3. Choose quantities to check</h3>
+<div class="paragraph">
+<p><a id="_why_thermal_analysis"></a><a id="_heat_transfert_and_structural_snalysis"></a><a id="_heat_transfer_and_other_physics"></a><a id="_purpose_of_thermal_analysis"></a>
+Choose a quantity that answers the physical question before deciding which field to export.</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p>fluid flow and</p>
+<p>For insulation, integrate the loss and locate the coldest interior surface. See the <a href="ISO_10211_2007/index.html" class="xref page">thermal bridge cases</a>.</p>
 </li>
 <li>
-<p>structural analysis.</p>
+<p>For a transient load, compare peak temperature with peak wall heat loss. They can occur at different times in <a href="thermo2d/index.html" class="xref page">Thermo2D</a>.</p>
+</li>
+<li>
+<p>For thermal expansion, transfer the temperature field relative to the stress-free state. A single average can hide bending caused by a temperature gradient.</p>
+</li>
+<li>
+<p>For electrical heating, compare the integrated Joule source with the power supplied at the terminals. See <a href="../electric/theory.html" class="xref page">Electric conduction</a>.</p>
 </li>
 </ul>
 </div>
-<div class="sect3">
-<h4 id="_heat_transfert_and_structural_snalysis"><a class="anchor" href="#_heat_transfert_and_structural_snalysis"></a>1.2.1. Heat transfert and Structural Snalysis</h4>
-<div class="paragraph">
-<p>The coupling of heat transfer and structural analysis comprises a common application:
-A structure or a material either contracts or expands when subjected to temperature changes.</p>
-</div>
-<div class="paragraph">
-<p>The thermal contraction or expansion is directly proportional to the temperature changes and is characterised by a coefficient of linear expansion</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\Delta \varepsilon=\alpha \Delta T\]
-</div>
-</div>
-<div class="paragraph">
-<p>where \(\Delta \varepsilon\) is the change in strain taking place in the body, \(\alpha\) is the coefficient of thermal expansion and \(\Delta T\) is the temperature change.
-The value of the coefficient of linear expansion is determined experimentally on very small samples and therefore represents an unrestrained system.
-However, in a structure, it represents initial strains in the body and can be converted into stresses and forces to be used as the load vector in the finite element structural analysis.
-In most practical applications, the contraction or expansion of the structure is partially or fully constrained thus inducing internal stresses.
-This can be important where thermally induced stresses may cause failure, where thermal distortion control is a requirement, or where residual stresses need to be evaluated in the case of components that are cooled (e.g. castings, heat treatment etc.).</p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_heat_transfer_and_other_physics"><a class="anchor" href="#_heat_transfer_and_other_physics"></a>1.2.2. Heat transfer and Other Physics</h4>
-<div class="paragraph">
-<p>More complex systems also require thermal analysis:</p>
-</div>
-<div class="dlist">
-<dl>
-<dt class="hdlist1">Chemical reaction</dt>
-<dd>
-<p>it must incorporate a model of thermal generation that arises as a consequence of the reaction.</p>
-</dd>
-<dt class="hdlist1">Phase change</dt>
-<dd>
-<p>Heat transfer with phase change has also become an important field because a large number of industrial applications (e.g. metal casting, plastics, injection moulding and other forming processes.) address this as part of a manufacturing process simulation. For example, the transient temperatures in a casting (or an injection moulded component) are important since    they point to potential areas in the casting that may be defective, or they provide an indication of the duration of the cooling cycle.</p>
-</dd>
-</dl>
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_purpose_of_thermal_analysis"><a class="anchor" href="#_purpose_of_thermal_analysis"></a>1.3. Purpose of Thermal Analysis</h3>
-<div class="paragraph">
-<p>Before an analysis is undertaken, it is important to establish the purpose of the investigation, since this motivates the study and defines some of the inputs and the output requirements from the analysis.
-* if temperature limits are a concern, then the temperature field throughout the system is the important output.
-* if the analysis goal is to establish cooling, then heat flux is likely to be more important and this will be displayed as an output.</p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-A good understanding of the underlying physical principles of the thermal analysis is a basic requirement for its correct application in any modelling task, in that the model must be 'fit for purpose'.
-</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>The purpose of the analysis will also influence the input detail for the model.
-This is a key issue since this actually defines the thermal model.
-These details include the geometry, which may need to be abstracted from a design drawing or even from a sketch at the design feasibility stage, material properties and thermal boundary conditions.
-In the case of a transient thermal analysis this also requires
-the input of an initial temperature field together with time stepping information.
-This, similar to a structural analysis, the model input comprises abstracted geometry, material properties, constraints and loads.</p>
-</div>
-<div class="paragraph">
-<p>The thermal analysis is classified into four categories. The classification is based on whether the heat transfer problem is time dependent and material properties or boundary conditions vary with respect to the temperature.</p>
-</div>
-<div class="paragraph">
-<p>The simple <a href="#guideline">flow diagram</a> summarises the classification process.</p>
-</div>
-<div id="guideline" class="imageblock activity kroki-format-svg kroki">
-<div class="content">
-<img src="_images/diag-4b32569c9f75f820e70df0898818b62ede4b63ce.svg" alt="Guideline to select the type of Thermal Analysis">
-</div>
-<div class="title">Figure 5. Guideline to select the type of Thermal Analysis</div>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Summary of heat transfer processes</caption>
-<colgroup>
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Mode</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Mechanism(s)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Rate Equation</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Transport Property or Coefficient</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Conduction</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Diffusion of energy due  to random molecular motion</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(q_{x}^{\prime \prime}\left(\mathrm{W} / \mathrm{m}^{2}\right)=-k \nabla T\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k(\mathrm{W} / \mathrm{m} \cdot \mathrm{K})\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Convection</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Diffusion of energy due to random molecular motion plus energy transfer due to bulk motion (advection)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(q^{\prime \prime}\left(\mathrm{W} / \mathrm{m}^{2}\right)=h\left(T_{s}-T_{\infty}\right)\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k(\mathrm{W} / \mathrm{m}^2 \cdot \mathrm{K})\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Radiation</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Energy transfer by electromagnetic waves</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\begin{aligned} q^{\prime \prime}\left(\mathrm{W} / \mathrm{m}^{2}\right) &amp;=\varepsilon \sigma\left(T_{s}^{4}-T_{\mathrm{sur}}^{4}\right) \\ \text { or } q(\mathrm{W}) &amp;=h_{r} A\left(T_{s}-T_{\mathrm{sur}}\right) \end{aligned}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\begin{aligned}\varepsilon\\ h_{r}\left(\mathrm{W} / \mathrm{m}^{2} \cdot \mathrm{K}\right)\end{aligned}\)</p></td>
-</tr>
-</tbody>
-</table>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_nomenclature_and_units"><a class="anchor" href="#_nomenclature_and_units"></a>2. Nomenclature and Units</h2>
+<h2 id="_nomenclature_and_units"><a class="anchor" href="#_nomenclature_and_units"></a>2. Nomenclature and units</h2>
 <div class="sectionbody">
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 2. Notations and units</caption>
 <colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
+<col style="width: 16.6666%;">
+<col style="width: 50%;">
 <col style="width: 33.3334%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Notation</th>
+<th class="tableblock halign-left valign-top">Symbol</th>
 <th class="tableblock halign-left valign-top">Quantity</th>
-<th class="tableblock halign-left valign-top">Unit</th>
+<th class="tableblock halign-left valign-top">SI unit</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(A\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Area</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(m^{2}=10^{6} \mathrm{mm}^{2}=10^{4} \mathrm{cm}^{2}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(T\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Absolute temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">K</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\rho\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Density</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(k g / m^{3}=10^{3} g / c m^{3}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(t\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Time</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(S\) (second)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(T\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Temperature</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(C\) (degree Celsius), \(K\) (degree Kelvin)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mass density</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">kg/m³</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(C_p\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Specific heat</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(J / k g C=J / k g K\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Specific heat at constant pressure</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">J/(kg K)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(k\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Conductivity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W / m C=W / m K\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Thermal conductivity</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">W/(m K)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(h\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Convection heat transfer coefficient</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W / m^{2} C=W / m^{2} K\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Surface heat transfer coefficient</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">W/(m² K)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(q\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Rate of heat transfer</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(Q\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Heat supplied per unit volume</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">W/m³</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\sigma\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Stefan Boltzmann constant</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(W / m^{2} K^{4}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(q_\mathrm{in}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Inward conductive flux density</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">W/m²</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mathcal{E}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Emmissivity</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\dot Q_\mathrm{in}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Integrated inward heat rate</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">W in 3D, W/m of depth in 2D</p></td>
 </tr>
 </tbody>
 </table>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 3. Typical values of the convection heat transfer coefficient</caption>
-<colgroup>
-<col style="width: 50%;">
-<col style="width: 50%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Process</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(h\) \(\left(\mathrm{W} / \mathrm{m}^{2} \cdot \mathrm{K}\right)\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Free convection</strong></p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Gases</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(2-25\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Liquids</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(50-1000\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Forced convection</strong></p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Gases</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(25-250\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Liquids</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(100-20,000\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Convection with phase change</strong></p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Boiling or condensation</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(2500-100,000\)</p></td>
-</tr>
-</tbody>
-</table>
+<div class="paragraph">
+<p>A temperature difference of 1 °C equals 1 K. Convert absolute temperatures to kelvin for radiation.
+For geometry in metres use \(1~\mathrm{kg/m^3}=10^{-3}~\mathrm{g/cm^3}\).</p>
+</div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_heat_transfer_theory"><a class="anchor" href="#_heat_transfer_theory"></a>3. Heat Transfer Theory</h2>
+<h2 id="_heat_transfer_theory"><a class="anchor" href="#_heat_transfer_theory"></a>3. Heat transfer theory</h2>
 <div class="sectionbody">
-<div class="paragraph">
-<p>The <a href="manual.html#release-case" class="xref page">thermo2d example</a> uses the transient convection–diffusion equation below.
-The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatassembly.hpp">weak form</a> adds a prescribed <code>flux</code> value \(g\) to the right-hand side.
-With the outward normal \(\boldsymbol n\), this gives \(k\nabla T\cdot\boldsymbol n=g\).
-Positive \(g\) supplies heat to the domain. The outward conductive flux is \(-g\).
-For convective exchange, the outward flux is \(h(T-T_{\rm ext})\).</p>
-</div>
-<div class="ulist checklist">
-<div class="title">Prerequisites</div>
-<ul class="checklist">
+<div class="ulist">
+<ul>
 <li>
-<p><i class="fa fa-check-square-o"></i> you are familiar with heat transfer and have read the <a href="introduction.html" class="xref page">introduction</a>.</p>
+<p><a id="_equations"></a><a href="theory.html#_equations" class="xref page">Conservation equation and units</a></p>
 </li>
 <li>
-<p><i class="fa fa-check-square-o"></i> you have read the <a href="units.html" class="xref page">notations, units</a> and <a href="glossary.html" class="xref page">glossary</a>.</p>
+<p><a id="_convective_heat_transfer"></a><a href="theory.html#_convective_heat_transfer" class="xref page">Transport by a prescribed velocity</a></p>
+</li>
+<li>
+<p><a id="_steady_case"></a><a href="theory.html#_steady_case" class="xref page">Steady conduction</a></p>
+</li>
+<li>
+<p><a id="_multi_materials"></a><a href="theory.html#_multi_materials" class="xref page">Contact between two materials</a></p>
+</li>
+<li>
+<p><a id="heat_eq_variational"></a><a id="_variational_formulation_and_discretization_of_the_heat_equation_with_radiative_boundary_conditions_on_several_surfaces"></a><a id="_picards_iteration"></a><a id="_newton_non_linear_iteration"></a><a href="theory.html#heat_eq_variational" class="xref page">Radiation and nonlinear surface exchange</a></p>
+</li>
+<li>
+<p><a id="_bibliography"></a><a id="Radiative_heat_transfer"></a><a href="theory.html#_bibliography" class="xref page">References</a></p>
 </li>
 </ul>
-</div>
-<div class="sect2">
-<h3 id="_equations"><a class="anchor" href="#_equations"></a>3.1. Equations</h3>
-<div class="stemblock">
-<div class="title">heat equation</div>
-<div class="content">
-\[\rho C_p \frac{\partial T}{\partial t} - \nabla \cdot \left( k \nabla T \right) = Q, \quad \text{ in } \Omega\]
-</div>
-</div>
-<div class="paragraph">
-<p>which is completed with boundary conditions and initial value</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\text{at } t=0, \quad T(x,0) = T_0(x)\]
-</div>
-</div>
-<div class="sect3">
-<h4 id="_convective_heat_transfer"><a class="anchor" href="#_convective_heat_transfer"></a>3.1.1. Convective heat transfer</h4>
-<div class="stemblock">
-<div class="title">convective heat equation</div>
-<div class="content">
-\[\rho C_p \left( \frac{\partial T}{\partial t} + \boldsymbol{u} \cdot \nabla T \right) - \nabla \cdot \left( k \nabla T \right) = Q, \quad \text{ in } \Omega\]
-</div>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_steady_case"><a class="anchor" href="#_steady_case"></a>3.1.2. Steady case</h4>
-<div class="stemblock">
-<div class="title">steady heat equation</div>
-<div class="content">
-\[ - \nabla \cdot \left( k \nabla T \right) = Q, \quad \text{ in } \Omega\]
-</div>
-</div>
-<div class="stemblock">
-<div class="title">steady convective heat equation</div>
-<div class="content">
-\[\rho C_p  \boldsymbol{u} \cdot \nabla T - \nabla \cdot \left( k \nabla T \right) = Q, \quad \text{ in } \Omega\]
-</div>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_multi_materials"><a class="anchor" href="#_multi_materials"></a>3.1.3. Multi-materials</h4>
-<div class="paragraph">
-<p>Given a domain \(\Omega \subset \mathbb{R}^d, d=1,2,3\), \(\Omega\) is partitioned into \(N_r\) regions \(\Omega_i,i=1,\ldots,N_r\) corresponding to different materials (solid or fluid). We consider \(\rho_i\), \(C_{p,i}\) and \(k_i\) the material properties defined in each regions \(\Omega_i\). We define also  \(\boldsymbol{n}_i\) the outward unit normal vector associated to the boundary \(\partial \Omega_i\).</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\begin{eqnarray}
-\rho_i C_{p,i} \frac{\partial T}{\partial t} - \nabla \cdot \left( k_i \nabla T \right) &amp;=&amp; Q, \quad &amp;\text{ in }&amp; \Omega_i,i=1,\ldots,N_r \\
-T_{|_{\Omega_i}} &amp;=&amp; T_{|_{\Omega_j}}, \quad &amp;\text{ on }&amp; \partial \Omega_i \cap \Omega_j = \Gamma_{ ij}, \forall i \neq j \\
--k_i \nabla T  \cdot \boldsymbol{n}_i &amp;=&amp; k_j \nabla T \cdot \boldsymbol{n}_j, \quad &amp;\text{ on }&amp; \partial \Omega_i \cap \Omega_j = \Gamma_{ ij}, \forall i \neq j \\
-\end{eqnarray}\]
-</div>
-</div>
-<div class="paragraph">
-<p>We assume the operator \(\mathcal{L}\) tel que \(\mathcal{L} T = \rho_i C_{p,i} \frac{\partial T}{\partial t} - \nabla \cdot \left( k_i \nabla T \right)\) is elliptical.</p>
-</div>
-<div class="paragraph">
-<p>We multiply \(\mathcal{L} u = Q\) by a function test \(v \in \mathbf{V}\) and integrates by part on \(\Omega_i\). Which give:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{\partial T}{\partial t} v - \int_{\Omega_i} \nabla \cdot \left[ k_i \nabla T \right] v = \int_{\Omega_i} Qv, \quad \forall v \in H^1_0(\Omega) \quad for i = 1, \cdots , N_r\]
-</div>
-</div>
-<div class="paragraph">
-<p>By the formula of Green, we get</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{\partial T}{\partial t} v + \int_{\Omega_i} k_i(y) \nabla T \cdot \nabla v- \int_{\partial \Omega} k_i \nabla T \cdot \boldsymbol{n}_i v = \int_{\Omega_i} Qv \quad \forall v \in \mathbf{V}\]
-</div>
-</div>
-<div class="paragraph">
-<p>Additivity of the integral, we have</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\sum_{ i=1}^{N_r} \left( \rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{\partial T}{\partial t} v + \int_{\Omega_i} k_i \nabla T \cdot \nabla v- \int_{\partial \Omega_i} k_i \nabla T \cdot \boldsymbol{n}_i v \right) = \sum_{ i=1}^{N_r} \left( \int_{\Omega_i} Qv \right) \forall v \in \mathbf{V}\]
-</div>
-</div>
-<div class="paragraph">
-<p>Note that</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\bigcup_{ i=1}^{ N } \partial \Omega_i = \bigcup_{ i,j} \Gamma_{ ij} \cup \partial \Omega\]
-</div>
-</div>
-<div class="paragraph">
-<p>Use the conditions in the interfaces, we get</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\sum_{ i=1}^{N_r} \left( \rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{\partial T}{\partial t} v + \int_{\Omega_i} k_i \nabla T \cdot \nabla v- \int_{\partial \Omega} k_i \nabla T \cdot \boldsymbol{n} v \right) = \sum_{ i=1}^{N_r} \left( \int_{\Omega_i} Qv \right) \forall v \in \mathbf{V}\]
-</div>
-</div>
-<div class="paragraph">
-<p>Using the implicit Euler method for the time term:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\frac{\partial T}{\partial t} (t^{ k+1}) \approx \frac{ T (t^{ k+1}) - T(t^k)}{ dt} \quad \forall t^k \in \mathbb{ R^+} \text{ et } k \in \mathbb{N}\]
-</div>
-</div>
-<div class="paragraph">
-<p>Denoting \(T^k = T(t^k)\), we write the formula in  \(t^{ k+1}\), we obtain:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\sum_{ i=1}^{N_r} \left( \rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{ T^{k+1}}{dt} v + \int_{\Omega_i} k_i \nabla T^{k+1} \cdot \nabla v - \int_{\partial \Omega} k_i \nabla T^{k+1} \cdot \boldsymbol{n} v \right) = \sum_{ i=1}^{N_r} \left( \int_{\Omega_i} \frac{T^{k}}{dt} v + \int_{\Omega_i} Qv \right) \quad \forall v \in \mathbf{V}\]
-</div>
-</div>
-<div class="paragraph">
-<p>So, the weak wording becomes:</p>
-</div>
-<div class="stemblock">
-<div class="title">The weak formulation</div>
-<div class="content">
-\[\text{ On cherche } T \in \mathbf{H} \text{ telle que:}
-
-\\
-a(T^{k+1}, v) = l(v) \quad \forall v \in \mathbf{V}
-
-\\
-\text{ and} \quad
-
-a(T^{k+1}, v) = \sum_{ i=1}^{N_r} \left( \rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{ T^{k+1}}{dt} v + \int_{\Omega_i} k_i \nabla T^{k+1} \cdot \nabla v - \int_{\partial \Omega} k_i \nabla T^{k+1} \cdot \boldsymbol{n} v \right)
-
-\\
-
-l(v) = \sum_{ i=1}^{N_r} \left( \int_{\Omega_i} \frac{T^{k}}{dt} v + \int_{\Omega_i} Qv \right)\]
-</div>
-</div>
-<div class="paragraph">
-<p>So we have \(a(u_{k+1},v)\) a continuous bilinear form coercive in  \(v \in \mathbf{V}\) and \(l(\phi)\) a continuous linear form . We are in a Hilbert space, so we have all the conditions for the application of the Lax-Milgram theorem. So this problem is well posed.</p>
-</div>
-<div class="paragraph">
-<p>Correct approximation:</p>
-</div>
-<div class="paragraph">
-<p>We use the Galerkin approximation method:</p>
-</div>
-<div class="paragraph">
-<p>Let \(\{ \mathcal{T}_h \}\) a family of meshes of \(:\Omega\).</p>
-</div>
-<div class="paragraph">
-<p>Let \(\{ \mathcal{K}, P, \sum \}\) a finite element of Lagrange of reference of the degree \(k \geq 1\).</p>
-</div>
-<div class="paragraph">
-<p>Let \(P^k_{c,h}\) the conforming approximation space defined by</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[P^k_{ c,h} = \{ v \in C^0(\Omega), \forall \mathcal{K} \in \mathcal{T}_h, v|_{\mathcal{K}} \in \mathbb{P}_k(\mathcal{K}) \}\]
-</div>
-</div>
-<div class="paragraph">
-<p>To obtain a conformal approximation in V, we add the boundary conditions</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[V_h = P^k_{c,h} \cap V\]
-</div>
-</div>
-<div class="paragraph">
-<p>Discrete problem is written:</p>
-</div>
-<div class="stemblock">
-<div class="title">Problème discrète</div>
-<div class="content">
-\[\text{ Find } T_h \in V_h \text{ such that}
-
-\\
-
-a(T_h, v_h) = l(v_h) \quad \forall v_h \in V_h\]
-</div>
-</div>
-<div class="paragraph">
-<p>Let \(\{ \varphi_1, \varphi_2, ..., \varphi_N \}\) the base of \(V_h\). An element \(T_h \in V_h\) is written as</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[T_h = \sum^{N}_{l=1} T_l \varphi_l\]
-</div>
-</div>
-<div class="paragraph">
-<p>Using \(v\) as a basic function of \(V_h\), our problem becomes</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\sum_{ i=1}^{N_r}  \left( \rho C_{p,i} \displaystyle \int_{\Omega_{i}} \sum_{ l=1}^N T^{k+1}_l \frac{ \varphi_l }{dt} \varphi_j + \int_{\Omega_i} k_i \sum_{ l=1}^N T^{k+1}_l \nabla \varphi_l \cdot \nabla \varphi_j - \int_{\partial \Omega} k_i \sum_{ l=1}^N T^{k+1}_l \nabla \varphi_l \cdot \boldsymbol{n} \varphi_j \right) = \sum_{ i=1}^{N_r} \left( \int_{\Omega_i} \sum_{ l=1}^N T^{k}_l \frac{ \varphi_l }{dt} \varphi_j + \int_{\Omega_i} Q \varphi_j \right)\]
-</div>
-</div>
-<div class="paragraph">
-<p>The variational problem of approximation is then equivalent to a linear system</p>
-</div>
-<div class="stemblock">
-<div class="title">Algebraic problem</div>
-<div class="content">
-\[\text{Determine } T_l \text{ satisfying}
-\\
-\sum_{ l=1}^N a(\varphi_l, \varphi_j) T^{k+1}_l = l(\varphi_j) \forall j = 1, \cdots , N\]
-</div>
-</div>
-<div class="paragraph">
-<p>Introduce</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[A = (a(\varphi_i , \varphi_j)), \quad 1 \leq i,j \leq N ,
-
-\\
-
-U^{k+1} = (T_1^{k+1}, T_2^{k+1}, ..., T_N^{k+1}) \in \mathbb{R}^{N},
-
-\\
-
-F = (l(\varphi_1), l(\varphi_2), ..., l(\varphi_N)) \in \mathbb{R}^{N}\]
-</div>
-</div>
-<div class="paragraph">
-<p>We write the system in matrix form</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[AU = F\]
-</div>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_variational_formulation_and_discretization_of_the_heat_equation_with_radiative_boundary_conditions_on_several_surfaces"><a class="anchor" href="#_variational_formulation_and_discretization_of_the_heat_equation_with_radiative_boundary_conditions_on_several_surfaces"></a>3.1.4. Variational formulation and discretization of the heat equation with radiative boundary conditions on several surfaces</h4>
-<div class="paragraph">
-<p>Let \(\partial\Omega_D\) and \(\partial \Omega_N\) be the portions of the boundary where Dirichlet and Neumann boundary conditions are applied, respectively. Let us write the variational formulation of the heat equation: find \(T \in H^1((0,T);H^1(\Omega))\) such that, for all \(\phi \in H^1_{0,\partial \Omega_D}(\Omega)\)</p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-The following enclosure formulation is mathematical background. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatboundaryconditions.cpp">standard Heat boundary parser</a> registers temperature, flux and convective flux conditions.
-</td>
-</tr>
-</table>
-</div>
-<div id="heat_eq_variational" class="exampleblock">
-<div class="content">
-<div class="stemblock">
-<div class="content">
-\[\int_\Omega \rho c_p \partial_t T \phi + \int_\Omega k \nabla T \cdot \nabla \phi + \int_{\partial \Omega_R} k \nabla T \cdot \vec{n} \phi = \int_\Omega S \phi - \int_{\partial \Omega_N} k \nabla T \cdot \vec{n} \phi.\]
-</div>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>When the radiative boundary \(\partial \Omega_R\) is composed of several subsurfaces that can exchange heat through radiation, the associated radiative boundary condition is complex. In fact, each surface receives heat contributions from the other ones, proportionally to the values of the corresponding view factors. From Modest&#8217;s book <a href="#Radiative_heat_transfer">[Radiative_heat_transfer]</a>, equation (5.28), the radiative heat flux at point \(x\) of \(\partial \Omega_R\) is</p>
-</div>
-<div class="exampleblock">
-<div class="content">
-<div class="stemblock">
-<div class="content">
-\[\frac{q(x)}{\epsilon(x)} - \int_{\partial \Omega_R} (\frac{1}{\epsilon(x')}-1)q(x')dF_{x-x'} = E_b(x) -  \int_{\partial \Omega_R} E_b(x') dF_{x-x'}.\]
-</div>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>In this equation, \(q=\nabla T \cdot \vec{n}, E_b(x)=\sigma T^4\), \(\epsilon(x)\) is the emittance and \(dF_{x-x'}\) is the view factor between the infinitesimal areas surrounding points \(x,x'\).</p>
-</div>
-<div class="sect4">
-<h5 id="_picards_iteration"><a class="anchor" href="#_picards_iteration"></a>Picard&#8217;s iteration</h5>
-<div class="paragraph">
-<p>Let us now propose a variational formulation for this equation. Let \(\psi \in \mathbb{P}^0_{d}(\partial \Omega_R)\) be discontinuous, piecewise constant basis functions. Functions \(\psi\) are elementwise discontinuous; however, one could choose to work, as a first approximation, with \(\Psi \in P\), where \(P\) a space of discontinuous, piecewise constant basis functions, where discontinuities are not elementwise, but for example discontinuous in correspondence of different radiating surfaces. In the following, we will use \(\psi\) to denote test functions and \(N_h\) to denote the cardinality of the test space. We have</p>
-</div>
-<div class="exampleblock">
-<div class="content">
-<div class="stemblock">
-<div class="content">
-\[\begin{multline}
-\int_{\partial \Omega_R} \frac{q(x)}{\epsilon(x)} \psi_j - \int_{\partial \Omega_R}\int_{\partial \Omega_R} (\frac{1}{\epsilon(x')}-1)q(x')dF_{x-x'} \psi_j \\
-= \int_{\partial \Omega_R}  E_b(x) \psi_j-   \int_{\partial \Omega_R} \int_{\partial \Omega_R} E_b(x') dF_{x-x'} \psi_j.
-\end{multline}\]
-</div>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>By decomposing \(q(x)=\sum_{i=0}^{N_h} q_i \psi_i(x)\), the first term of the left-hand side gives rise to a mass matrix \(M_{ij} = \int_{\partial \Omega_R} \epsilon_i^{-1} \psi_i\psi_j\).
-The non-linearity in \(q\) is handled iteratively: the second term on the left-hand side is treated explicitly and moved to the right-hand side. It can be decomposed as a function of coefficients \(q_i\) as \(N_{j}(q) = \int_{\partial \Omega_R} \Big( \sum_{A_k} \frac{1}{A_k} \int_{A_k} (\frac{1}{\epsilon_k}-1) q_k F_{ik} \, dA \Big)\psi_j\).
-The right-hand side is of the form \(D_j(T) = \int_{\partial \Omega_R} ( \sigma T^4 + \sum_{A_k} \frac{1}{A_k} \int_{A_k} T^4_k F_{jk} \, dA) \psi_j\).</p>
-</div>
-<div class="paragraph">
-<p>Due to the presence of the fourth power of the temperature and the non-linearity of the equation with respect to temperature and heat flux, two nested iterative loops are proposed. In the following algorithm, \(n\) denotes time indices, \(k\) denotes the indices of the temperature loop and \(l\) denotes the indices of the flux loop.</p>
-</div>
-<div class="literalblock pseudocode">
-<div class="title">Double iterative loop</div>
-<div class="content">
-<pre>\begin{algorithm}
-    \caption{Solution of the heat equation with radiative BC on the timestep $\Delta t$.}
-    \begin{algorithmic}
-    \STATE $T^{n}=T^{n,0}$, $q^{n}=q^{n,0,0}$
-    \STATE $T^{n+1,0} = Heat_{\Delta t}(T^n,q^{n})$;
-    \STATE $q^{n+1,0,0} = q^{n}$
-    \WHILE{$||T^{n+1,k+1} -T^{n+1,k}||/||T^{n+1,0}|| &gt; \tau_T$}
-        \STATE $T^{n+1,k} \leftarrow T^{n+1,k+1}$
-        \STATE $q^{n+1,k,0} = M_{ij}^{-1} (D_j(T^{n+1,k})-N_{ij}(q^{n+1,k+1,0}))$
-        \WHILE{$||q^{n+1,k,l} -q^{n+1,k,l-1}||/||q^{n+1,k,0}|| &gt; \tau_q$}
-            \STATE $q^{n+1,k,l-1} \leftarrow q^{n+1,k,l}$
-            \STATE $q^{n+1,k,l} = M_{ij}^{-1} (D_j(T^{n+1,k})-N_{j}(q^{n+1,k,l-1}))$
-        \ENDWHILE
-        \STATE $q^{n+1,k+1,0} \leftarrow q^{n+1,k,l}$
-        \STATE $T^{n+1,k+1} = Heat_{\Delta t}(T^{n+1,k},q^{n+1,k+1,0})$
-    \ENDWHILE
-    \STATE $T^{n+1} \leftarrow T^{n+1,k+1}$
-    \STATE $q^{n+1} \leftarrow q^{n+1,k+1,0}$
-    \end{algorithmic}
-\end{algorithm}</pre>
-</div>
-</div>
-</div>
-<div class="sect4">
-<h5 id="_newton_non_linear_iteration"><a class="anchor" href="#_newton_non_linear_iteration"></a>Newton non-linear iteration</h5>
-<div class="paragraph">
-<p>The previous integral equation can be included in the variational formulation of the PDE as a boundary condition on the heat flux \(q(x)=\Big(-k \nabla T \cdot n \Big)(x)\):</p>
-</div>
-<div class="exampleblock">
-<div class="content">
-<div class="stemblock">
-<div class="content">
-\[q(x) = \epsilon(x) \Bigg( E_b(x) - \int_{\partial \Omega_R} E_b(x') dF_{x-x'} + \int_{\partial \Omega_R} \Big( \frac{1}{\epsilon(x')}-1\Big)q(x') dF_{x-x'}
-	\Bigg).\]
-</div>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>The linearization of the boundary condition generates the following terms to be added to the Jacobian matrix \(DF(T)\), at iteration \(k\),</p>
-</div>
-<div class="exampleblock">
-<div class="content">
-<div class="stemblock">
-<div class="content">
-\[DF(T_k)\alpha = \int_{\partial \Omega_R} 4\sigma \epsilon T_k^3 \alpha \varphi.\]
-</div>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>The following term is added to the residual \(F(T)\) at iteration \(k\), where we denoted by \(A\) and \(A'\) the areas surrounding points \(x\) and \(x'\).</p>
-</div>
-<div class="exampleblock">
-<div class="content">
-<div class="stemblock">
-<div class="content">
-\[\begin{multline}
-F(T_k) = \int_A \epsilon(x) \sigma T^4_k \varphi - \int_A \epsilon(x) \Big[\int_{A'} \sigma T^4_k(x') dF_{dA-dA'}\Big] \varphi(x) +\\
-	+ \int_A \epsilon(x) \Big[\int_{A'} \Big( \frac{1}{\epsilon(x')} -1\Big)(-k\nabla T_k \cdot \vec{n})  dF_{dA-dA'} \Big]\varphi(x).
-\end{multline}\]
-</div>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>In practice, the surface of the cavity is divided into smaller surfaces and the view factors \(F_{ij}\) are often already computed and stored for all pairs  \(ij\) of (finite) subsurfaces. In that case, the differential \(dF_{dA-dA'}\) can be substituted by the ratio \(F_{ji}/|A_i|\). The meaning of  \(dF_{dA-dA'}\) is ``the ratio (diffuse energy leaving $dA$ and intercepted by \(dA'\))/(total energy leaving \(dA\)) '', and the ratio \(F_{ji}/|A_i|\) corresponds to the ratio of (energy leaving surface $j$ and intercepted by surface \(i\))/(total energy leaving surface \(j\)) divided by the area of the intercepting surface. The idea behind the substitution is that integrals \( \Big(\int_{A'} \sigma T^4_k(x') dF_{dA-dA'}\Big) \) and \(\Big(\int_{A'} \Big( \frac{1}{\epsilon(x')} -1\Big)(-k\nabla T_k \cdot \vec{n})  dF_{dA-dA'} \Big)\) produce values for all \(x\in A\), by attributing them a portion of incident radiation which is proportional to the view factor. By dividing \(F_{ji}\) by \(|A_i|\) we construct a density for the view factor, constant over the whole receiving surface, to average the incoming radiation. We hence make the approximation that \( dF_{dA-dA'} = \cos(\theta_i)\cos(\theta_j)/(\pi S^2)dA' \approx F_{ji}/|A_i| dA' = F_{ij}/|A_j| dA' \).</p>
-</div>
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_bibliography"><a class="anchor" href="#_bibliography"></a>3.2. Bibliography</h3>
-<div id="Radiative_heat_transfer" class="paragraph">
-<p>Modest, M.F., <em>Radiative Heat Transfer</em>, Elsevier Science (2013) <a href="https://doi.org/10.1016/C2010-0-65874-3" class="bare">doi.org/10.1016/C2010-0-65874-3</a></p>
-</div>
 </div>
 </div>
 </div>
@@ -1953,45 +1383,39 @@ F(T_k) = \int_A \epsilon(x) \sigma T^4_k \varphi - \int_A \epsilon(x) \Big[\int_
 <dl>
 <dt>Conductivity</dt>
 <dd>
-<p>Conductivity of a solid is the heat flow per unit area in the normal direction within the solid body as a result of temperature difference.</p>
+<p>Material property relating the temperature gradient to the conductive flux. A tensor can change the direction of the flux.</p>
 </dd>
-<dt>Heat flux(conduction)</dt>
+<dt>Heat flux</dt>
 <dd>
-<p>The heat flux by conduction \(q''(W/m2)\) is the heat transfer rate per unit area perpendicular to the direction of transfer, and it is proportional to the temperature gradient in this direction. We have the Fourier law in the multi-dimensional case:</p>
-<div class="stemblock">
-<div class="content">
-\[q'' = -k \nabla T\]
-</div>
-</div>
+<p>Heat rate per unit area. Specify a normal direction when reporting a signed scalar.</p>
 </dd>
-<dt>Heat Rate(conduction)</dt>
+<dt>Heat rate</dt>
 <dd>
-<p>The heat rate by conduction, \(q (W)\), through a plane wall of area \(A\) is then the product of
-the flux and the area, \(q = q'' \cdot A\).</p>
+<p>Integral of the normal flux over the surface. Multiply by area directly only for uniform normal flux.</p>
 </dd>
 <dt>Specific heat</dt>
 <dd>
-<p>It is the energy required to raise the temperature of unit mass through one degree temperature rise.</p>
+<p>Energy required per unit mass and per kelvin of temperature rise under the specified constraint.</p>
 </dd>
-<dt>Adiabatic condition</dt>
+<dt>Adiabatic boundary</dt>
 <dd>
-<p>An adiabatic condition means that heat is not allowed to transfer across the boundary. In other words it means a perfectly insulated boundary. Symmetry boundaries are adiabatic.</p>
+<p>Boundary with zero heat transfer. At an impermeable wall with conduction alone this means zero normal temperature gradient for isotropic conductivity.</p>
 </dd>
-<dt>Emmissivity</dt>
+<dt>Emissivity</dt>
 <dd>
-<p>This terminology is used in the context of radiation. It is the ratio of the total energy emitted by a surface to the total energy emitted by a black surface at the same temperature.</p>
+<p>Fraction of blackbody emission at the same absolute temperature.</p>
 </dd>
 <dt>View factor</dt>
 <dd>
-<p>In the radiation heat transfer context, it is the ratio of the energy incident on the second body to the energy emitted by the first body. Sometimes, it is also referred to as a geometric factor or form factor.</p>
+<p>Fraction of radiation leaving one diffuse surface that reaches another directly.</p>
 </dd>
 <dt>Thermal stress</dt>
 <dd>
-<p>Stress induced in a structure or body as a result of thermal loading.</p>
+<p>Stress caused by constrained or incompatible thermal deformation.</p>
 </dd>
 <dt>Phase change</dt>
 <dd>
-<p>Substance subjected to temperature changes may transfer from solid state to liquid and/or gaseous state. During change of phase the latent heat is either released or absorbed.</p>
+<p>Transformation between phases that can store or release latent heat.</p>
 </dd>
 </dl>
 </div>

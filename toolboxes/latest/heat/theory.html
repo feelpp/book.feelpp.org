@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Heat Transfer Theory :: Feel++ Docs</title>
+    <title>Heat transport and wall fluxes :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/heat/theory.html">
     <link rel="prev" href="radiative_cavity/index.html">
     <link rel="next" href="manual.html">
-    <meta name="description" content="Heat transport, boundary fluxes and variational formulations">
+    <meta name="description" content="Balance thermal storage, advection, conduction and wall exchange. Compare the gradient and Robin heat rates.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../_/css/site.css">
 
@@ -1176,410 +1176,293 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Heat Transfer Theory</h1>
+<h1 class="page">Heat transport and wall fluxes</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
 <p><a href="index.html" class="xref page">Heat Transfer gallery</a> · <a href="manual.html" class="xref page">JSON and CFG</a> · <a href="heat.html" class="xref page">Command</a> · <a href="case-catalog.html" class="xref page">All inputs</a></p>
 </div>
-<div class="paragraph">
-<p>The <a href="manual.html#release-case" class="xref page">thermo2d example</a> uses the transient convection–diffusion equation below.
-The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatassembly.hpp">weak form</a> adds a prescribed <code>flux</code> value \(g\) to the right-hand side.
-With the outward normal \(\boldsymbol n\), this gives \(k\nabla T\cdot\boldsymbol n=g\).
-Positive \(g\) supplies heat to the domain. The outward conductive flux is \(-g\).
-For convective exchange, the outward flux is \(h(T-T_{\rm ext})\).</p>
+<div class="paragraph lead">
+<p>Can a wall lose heat while a nearby probe is still warming?
+Temperature measures the local state. The rate of heat loss depends on the temperature gradient at the wall.
+In <a href="thermo2d/index.html" class="xref page">Thermo2D</a>, the loss peaks at 0.65 s. The temperature at A keeps rising until the final sample at 9.975 s.</p>
 </div>
-<div class="ulist checklist">
-<div class="title">Prerequisites</div>
-<ul class="checklist">
-<li>
-<p><i class="fa fa-check-square-o"></i> you are familiar with heat transfer and have read the <a href="introduction.html" class="xref page">introduction</a>.</p>
-</li>
-<li>
-<p><i class="fa fa-check-square-o"></i> you have read the <a href="units.html" class="xref page">notations, units</a> and <a href="glossary.html" class="xref page">glossary</a>.</p>
-</li>
-</ul>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="_images/theory-plate.svg"><img src="_images/theory-plate.svg" alt="The probe lies in a horizontal band above the circular hole. The right edge of the strip exchanges heat with the surroundings."></a>
+</div>
+<div class="title">Figure 1. The square and the strip share a material interface. Green arrows locate the prescribed flow.</div>
 </div>
 </div>
 </div>
 <div class="sect1">
 <h2 id="_equations"><a class="anchor" href="#_equations"></a>1. Equations</h2>
 <div class="sectionbody">
+<div class="paragraph">
+<p>Let \(T(\mathbf x,t)\) be temperature in kelvin at position \(\mathbf x\) in metres and time \(t\) in seconds.
+In each material of the domain \(\Omega\), let \(\rho\) be density (kg/m³), \(C_p\) specific heat (J/(kg K)) and \(\mathbf K\) thermal conductivity (W/(m K)).
+The source \(Q\) supplies power per volume (W/m³). The conductive heat flux \(\mathbf q\) has units W/m².</p>
+</div>
 <div class="stemblock">
-<div class="title">heat equation</div>
 <div class="content">
-\[\rho C_p \frac{\partial T}{\partial t} - \nabla \cdot \left( k \nabla T \right) = Q, \quad \text{ in } \Omega\]
+\[\begin{aligned}
+\mathbf q &amp;= -\mathbf K\nabla T,\\
+\rho C_p(\partial_t T+\mathbf u\cdot\nabla T)
+     +\nabla\cdot\mathbf q &amp;= Q.
+\end{aligned}\]
 </div>
 </div>
 <div class="paragraph">
-<p>which is completed with boundary conditions and initial value</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\text{at } t=0, \quad T(x,0) = T_0(x)\]
-</div>
+<p>Isotropic conduction uses \(\mathbf K=k\mathbf I\). A positive definite tensor can turn the flux away from the direction of steepest descent.
+For positive heat capacity and uniformly positive conductivity, the transient diffusion problem is parabolic. Supply an initial field \(T(\mathbf x,0)=T_0(\mathbf x)\).</p>
 </div>
 <div class="sect2">
 <h3 id="_convective_heat_transfer"><a class="anchor" href="#_convective_heat_transfer"></a>1.1. Convective heat transfer</h3>
-<div class="stemblock">
-<div class="title">convective heat equation</div>
-<div class="content">
-\[\rho C_p \left( \frac{\partial T}{\partial t} + \boldsymbol{u} \cdot \nabla T \right) - \nabla \cdot \left( k \nabla T \right) = Q, \quad \text{ in } \Omega\]
-</div>
+<div class="paragraph">
+<p>The velocity \(\mathbf u\) (m/s) carries heat through the volume.
+The <a href="manual.html#_convective_heat_transfer" class="xref page">Heat input</a> can prescribe it. Use <a href="../heatfluid/theory.html" class="xref page">Heat &amp; Fluid</a> to solve for it.
+A wall film coefficient describes a different process. It relates the wall flux to a temperature difference without resolving the exterior fluid.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_steady_case"><a class="anchor" href="#_steady_case"></a>1.2. Steady case</h3>
-<div class="stemblock">
-<div class="title">steady heat equation</div>
+<div class="paragraph">
+<p>Omit the time derivative in steady operation. In a stationary, source-free wall of thickness \(L\) with constant \(k\), the profile is linear.
+With \(T_L\) on the left and \(T_s\) on the right, the flux in the positive \(x\) direction is \(k(T_L-T_s)/L\).</p>
+</div>
+<div class="imageblock">
 <div class="content">
-\[ - \nabla \cdot \left( k \nabla T \right) = Q, \quad \text{ in } \Omega\]
+<a class="image" href="_images/theory-conduction.svg"><img src="_images/theory-conduction.svg" alt="Temperature falls from 360 to 340 K over 0.2 m and heat flows towards the cooler face."></a>
 </div>
+<div class="title">Figure 2. Analytical check for a plane wall with fixed end temperatures</div>
 </div>
-<div class="stemblock">
-<div class="title">steady convective heat equation</div>
-<div class="content">
-\[\rho C_p  \boldsymbol{u} \cdot \nabla T - \nabla \cdot \left( k \nabla T \right) = Q, \quad \text{ in } \Omega\]
-</div>
+<div class="paragraph">
+<p>At \(k=2\) W/(m K) this gives 200 W/m². A uniform wall area of 0.5 m² would carry 100 W.
+The <a href="modeling.html#heat" class="xref page">wall balance</a> uses this slab to show how convection and radiation change the outer temperature.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_multi_materials"><a class="anchor" href="#_multi_materials"></a>1.3. Multi-materials</h3>
 <div class="paragraph">
-<p>Given a domain \(\Omega \subset \mathbb{R}^d, d=1,2,3\), \(\Omega\) is partitioned into \(N_r\) regions \(\Omega_i,i=1,\ldots,N_r\) corresponding to different materials (solid or fluid). We consider \(\rho_i\), \(C_{p,i}\) and \(k_i\) the material properties defined in each regions \(\Omega_i\). We define also  \(\boldsymbol{n}_i\) the outward unit normal vector associated to the boundary \(\partial \Omega_i\).</p>
+<p>Let \(\Gamma_{ij}=\partial\Omega_i\cap\partial\Omega_j\) be a perfect thermal contact, with outward material normals \(\mathbf n_i=-\mathbf n_j\).
+In the absence of an interface source or contact resistance,</p>
 </div>
 <div class="stemblock">
 <div class="content">
-\[\begin{eqnarray}
-\rho_i C_{p,i} \frac{\partial T}{\partial t} - \nabla \cdot \left( k_i \nabla T \right) &amp;=&amp; Q, \quad &amp;\text{ in }&amp; \Omega_i,i=1,\ldots,N_r \\
-T_{|_{\Omega_i}} &amp;=&amp; T_{|_{\Omega_j}}, \quad &amp;\text{ on }&amp; \partial \Omega_i \cap \Omega_j = \Gamma_{ ij}, \forall i \neq j \\
--k_i \nabla T  \cdot \boldsymbol{n}_i &amp;=&amp; k_j \nabla T \cdot \boldsymbol{n}_j, \quad &amp;\text{ on }&amp; \partial \Omega_i \cap \Omega_j = \Gamma_{ ij}, \forall i \neq j \\
-\end{eqnarray}\]
+\[T_i=T_j,\qquad
+\mathbf q_i\cdot\mathbf n_i+\mathbf q_j\cdot\mathbf n_j=0.\]
 </div>
 </div>
 <div class="paragraph">
-<p>We assume the operator \(\mathcal{L}\) tel que \(\mathcal{L} T = \rho_i C_{p,i} \frac{\partial T}{\partial t} - \nabla \cdot \left( k_i \nabla T \right)\) is elliptical.</p>
-</div>
-<div class="paragraph">
-<p>We multiply \(\mathcal{L} u = Q\) by a function test \(v \in \mathbf{V}\) and integrates by part on \(\Omega_i\). Which give:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{\partial T}{\partial t} v - \int_{\Omega_i} \nabla \cdot \left[ k_i \nabla T \right] v = \int_{\Omega_i} Qv, \quad \forall v \in H^1_0(\Omega) \quad for i = 1, \cdots , N_r\]
-</div>
-</div>
-<div class="paragraph">
-<p>By the formula of Green, we get</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{\partial T}{\partial t} v + \int_{\Omega_i} k_i(y) \nabla T \cdot \nabla v- \int_{\partial \Omega} k_i \nabla T \cdot \boldsymbol{n}_i v = \int_{\Omega_i} Qv \quad \forall v \in \mathbf{V}\]
-</div>
-</div>
-<div class="paragraph">
-<p>Additivity of the integral, we have</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\sum_{ i=1}^{N_r} \left( \rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{\partial T}{\partial t} v + \int_{\Omega_i} k_i \nabla T \cdot \nabla v- \int_{\partial \Omega_i} k_i \nabla T \cdot \boldsymbol{n}_i v \right) = \sum_{ i=1}^{N_r} \left( \int_{\Omega_i} Qv \right) \forall v \in \mathbf{V}\]
-</div>
-</div>
-<div class="paragraph">
-<p>Note that</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\bigcup_{ i=1}^{ N } \partial \Omega_i = \bigcup_{ i,j} \Gamma_{ ij} \cup \partial \Omega\]
-</div>
-</div>
-<div class="paragraph">
-<p>Use the conditions in the interfaces, we get</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\sum_{ i=1}^{N_r} \left( \rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{\partial T}{\partial t} v + \int_{\Omega_i} k_i \nabla T \cdot \nabla v- \int_{\partial \Omega} k_i \nabla T \cdot \boldsymbol{n} v \right) = \sum_{ i=1}^{N_r} \left( \int_{\Omega_i} Qv \right) \forall v \in \mathbf{V}\]
-</div>
-</div>
-<div class="paragraph">
-<p>Using the implicit Euler method for the time term:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\frac{\partial T}{\partial t} (t^{ k+1}) \approx \frac{ T (t^{ k+1}) - T(t^k)}{ dt} \quad \forall t^k \in \mathbb{ R^+} \text{ et } k \in \mathbb{N}\]
-</div>
-</div>
-<div class="paragraph">
-<p>Denoting \(T^k = T(t^k)\), we write the formula in  \(t^{ k+1}\), we obtain:</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\sum_{ i=1}^{N_r} \left( \rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{ T^{k+1}}{dt} v + \int_{\Omega_i} k_i \nabla T^{k+1} \cdot \nabla v - \int_{\partial \Omega} k_i \nabla T^{k+1} \cdot \boldsymbol{n} v \right) = \sum_{ i=1}^{N_r} \left( \int_{\Omega_i} \frac{T^{k}}{dt} v + \int_{\Omega_i} Qv \right) \quad \forall v \in \mathbf{V}\]
-</div>
-</div>
-<div class="paragraph">
-<p>So, the weak wording becomes:</p>
-</div>
-<div class="stemblock">
-<div class="title">The weak formulation</div>
-<div class="content">
-\[\text{ On cherche } T \in \mathbf{H} \text{ telle que:}
-
-\\
-a(T^{k+1}, v) = l(v) \quad \forall v \in \mathbf{V}
-
-\\
-\text{ and} \quad
-
-a(T^{k+1}, v) = \sum_{ i=1}^{N_r} \left( \rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{ T^{k+1}}{dt} v + \int_{\Omega_i} k_i \nabla T^{k+1} \cdot \nabla v - \int_{\partial \Omega} k_i \nabla T^{k+1} \cdot \boldsymbol{n} v \right)
-
-\\
-
-l(v) = \sum_{ i=1}^{N_r} \left( \int_{\Omega_i} \frac{T^{k}}{dt} v + \int_{\Omega_i} Qv \right)\]
-</div>
-</div>
-<div class="paragraph">
-<p>So we have \(a(u_{k+1},v)\) a continuous bilinear form coercive in  \(v \in \mathbf{V}\) and \(l(\phi)\) a continuous linear form . We are in a Hilbert space, so we have all the conditions for the application of the Lax-Milgram theorem. So this problem is well posed.</p>
-</div>
-<div class="paragraph">
-<p>Correct approximation:</p>
-</div>
-<div class="paragraph">
-<p>We use the Galerkin approximation method:</p>
-</div>
-<div class="paragraph">
-<p>Let \(\{ \mathcal{T}_h \}\) a family of meshes of \(:\Omega\).</p>
-</div>
-<div class="paragraph">
-<p>Let \(\{ \mathcal{K}, P, \sum \}\) a finite element of Lagrange of reference of the degree \(k \geq 1\).</p>
-</div>
-<div class="paragraph">
-<p>Let \(P^k_{c,h}\) the conforming approximation space defined by</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[P^k_{ c,h} = \{ v \in C^0(\Omega), \forall \mathcal{K} \in \mathcal{T}_h, v|_{\mathcal{K}} \in \mathbb{P}_k(\mathcal{K}) \}\]
-</div>
-</div>
-<div class="paragraph">
-<p>To obtain a conformal approximation in V, we add the boundary conditions</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[V_h = P^k_{c,h} \cap V\]
-</div>
-</div>
-<div class="paragraph">
-<p>Discrete problem is written:</p>
-</div>
-<div class="stemblock">
-<div class="title">Problème discrète</div>
-<div class="content">
-\[\text{ Find } T_h \in V_h \text{ such that}
-
-\\
-
-a(T_h, v_h) = l(v_h) \quad \forall v_h \in V_h\]
-</div>
-</div>
-<div class="paragraph">
-<p>Let \(\{ \varphi_1, \varphi_2, ..., \varphi_N \}\) the base of \(V_h\). An element \(T_h \in V_h\) is written as</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[T_h = \sum^{N}_{l=1} T_l \varphi_l\]
-</div>
-</div>
-<div class="paragraph">
-<p>Using \(v\) as a basic function of \(V_h\), our problem becomes</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\sum_{ i=1}^{N_r}  \left( \rho C_{p,i} \displaystyle \int_{\Omega_{i}} \sum_{ l=1}^N T^{k+1}_l \frac{ \varphi_l }{dt} \varphi_j + \int_{\Omega_i} k_i \sum_{ l=1}^N T^{k+1}_l \nabla \varphi_l \cdot \nabla \varphi_j - \int_{\partial \Omega} k_i \sum_{ l=1}^N T^{k+1}_l \nabla \varphi_l \cdot \boldsymbol{n} \varphi_j \right) = \sum_{ i=1}^{N_r} \left( \int_{\Omega_i} \sum_{ l=1}^N T^{k}_l \frac{ \varphi_l }{dt} \varphi_j + \int_{\Omega_i} Q \varphi_j \right)\]
-</div>
-</div>
-<div class="paragraph">
-<p>The variational problem of approximation is then equivalent to a linear system</p>
-</div>
-<div class="stemblock">
-<div class="title">Algebraic problem</div>
-<div class="content">
-\[\text{Determine } T_l \text{ satisfying}
-\\
-\sum_{ l=1}^N a(\varphi_l, \varphi_j) T^{k+1}_l = l(\varphi_j) \forall j = 1, \cdots , N\]
-</div>
-</div>
-<div class="paragraph">
-<p>Introduce</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[A = (a(\varphi_i , \varphi_j)), \quad 1 \leq i,j \leq N ,
-
-\\
-
-U^{k+1} = (T_1^{k+1}, T_2^{k+1}, ..., T_N^{k+1}) \in \mathbb{R}^{N},
-
-\\
-
-F = (l(\varphi_1), l(\varphi_2), ..., l(\varphi_N)) \in \mathbb{R}^{N}\]
-</div>
-</div>
-<div class="paragraph">
-<p>We write the system in matrix form</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[AU = F\]
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_variational_formulation_and_discretization_of_the_heat_equation_with_radiative_boundary_conditions_on_several_surfaces"><a class="anchor" href="#_variational_formulation_and_discretization_of_the_heat_equation_with_radiative_boundary_conditions_on_several_surfaces"></a>1.4. Variational formulation and discretization of the heat equation with radiative boundary conditions on several surfaces</h3>
-<div class="paragraph">
-<p>Let \(\partial\Omega_D\) and \(\partial \Omega_N\) be the portions of the boundary where Dirichlet and Neumann boundary conditions are applied, respectively. Let us write the variational formulation of the heat equation: find \(T \in H^1((0,T);H^1(\Omega))\) such that, for all \(\phi \in H^1_{0,\partial \Omega_D}(\Omega)\)</p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-The following enclosure formulation is mathematical background. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatboundaryconditions.cpp">standard Heat boundary parser</a> registers temperature, flux and convective flux conditions.
-</td>
-</tr>
-</table>
-</div>
-<div id="heat_eq_variational" class="exampleblock">
-<div class="content">
-<div class="stemblock">
-<div class="content">
-\[\int_\Omega \rho c_p \partial_t T \phi + \int_\Omega k \nabla T \cdot \nabla \phi + \int_{\partial \Omega_R} k \nabla T \cdot \vec{n} \phi = \int_\Omega S \phi - \int_{\partial \Omega_N} k \nabla T \cdot \vec{n} \phi.\]
-</div>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>When the radiative boundary \(\partial \Omega_R\) is composed of several subsurfaces that can exchange heat through radiation, the associated radiative boundary condition is complex. In fact, each surface receives heat contributions from the other ones, proportionally to the values of the corresponding view factors. From Modest&#8217;s book <a href="#Radiative_heat_transfer">[Radiative_heat_transfer]</a>, equation (5.28), the radiative heat flux at point \(x\) of \(\partial \Omega_R\) is</p>
-</div>
-<div class="exampleblock">
-<div class="content">
-<div class="stemblock">
-<div class="content">
-\[\frac{q(x)}{\epsilon(x)} - \int_{\partial \Omega_R} (\frac{1}{\epsilon(x')}-1)q(x')dF_{x-x'} = E_b(x) -  \int_{\partial \Omega_R} E_b(x') dF_{x-x'}.\]
-</div>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>In this equation, \(q=\nabla T \cdot \vec{n}, E_b(x)=\sigma T^4\), \(\epsilon(x)\) is the emittance and \(dF_{x-x'}\) is the view factor between the infinitesimal areas surrounding points \(x,x'\).</p>
-</div>
-<div class="sect3">
-<h4 id="_picards_iteration"><a class="anchor" href="#_picards_iteration"></a>1.4.1. Picard&#8217;s iteration</h4>
-<div class="paragraph">
-<p>Let us now propose a variational formulation for this equation. Let \(\psi \in \mathbb{P}^0_{d}(\partial \Omega_R)\) be discontinuous, piecewise constant basis functions. Functions \(\psi\) are elementwise discontinuous; however, one could choose to work, as a first approximation, with \(\Psi \in P\), where \(P\) a space of discontinuous, piecewise constant basis functions, where discontinuities are not elementwise, but for example discontinuous in correspondence of different radiating surfaces. In the following, we will use \(\psi\) to denote test functions and \(N_h\) to denote the cardinality of the test space. We have</p>
-</div>
-<div class="exampleblock">
-<div class="content">
-<div class="stemblock">
-<div class="content">
-\[\begin{multline}
-\int_{\partial \Omega_R} \frac{q(x)}{\epsilon(x)} \psi_j - \int_{\partial \Omega_R}\int_{\partial \Omega_R} (\frac{1}{\epsilon(x')}-1)q(x')dF_{x-x'} \psi_j \\
-= \int_{\partial \Omega_R}  E_b(x) \psi_j-   \int_{\partial \Omega_R} \int_{\partial \Omega_R} E_b(x') dF_{x-x'} \psi_j.
-\end{multline}\]
-</div>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>By decomposing \(q(x)=\sum_{i=0}^{N_h} q_i \psi_i(x)\), the first term of the left-hand side gives rise to a mass matrix \(M_{ij} = \int_{\partial \Omega_R} \epsilon_i^{-1} \psi_i\psi_j\).
-The non-linearity in \(q\) is handled iteratively: the second term on the left-hand side is treated explicitly and moved to the right-hand side. It can be decomposed as a function of coefficients \(q_i\) as \(N_{j}(q) = \int_{\partial \Omega_R} \Big( \sum_{A_k} \frac{1}{A_k} \int_{A_k} (\frac{1}{\epsilon_k}-1) q_k F_{ik} \, dA \Big)\psi_j\).
-The right-hand side is of the form \(D_j(T) = \int_{\partial \Omega_R} ( \sigma T^4 + \sum_{A_k} \frac{1}{A_k} \int_{A_k} T^4_k F_{jk} \, dA) \psi_j\).</p>
-</div>
-<div class="paragraph">
-<p>Due to the presence of the fourth power of the temperature and the non-linearity of the equation with respect to temperature and heat flux, two nested iterative loops are proposed. In the following algorithm, \(n\) denotes time indices, \(k\) denotes the indices of the temperature loop and \(l\) denotes the indices of the flux loop.</p>
-</div>
-<div class="literalblock pseudocode">
-<div class="title">Double iterative loop</div>
-<div class="content">
-<pre>\begin{algorithm}
-    \caption{Solution of the heat equation with radiative BC on the timestep $\Delta t$.}
-    \begin{algorithmic}
-    \STATE $T^{n}=T^{n,0}$, $q^{n}=q^{n,0,0}$
-    \STATE $T^{n+1,0} = Heat_{\Delta t}(T^n,q^{n})$;
-    \STATE $q^{n+1,0,0} = q^{n}$
-    \WHILE{$||T^{n+1,k+1} -T^{n+1,k}||/||T^{n+1,0}|| &gt; \tau_T$}
-        \STATE $T^{n+1,k} \leftarrow T^{n+1,k+1}$
-        \STATE $q^{n+1,k,0} = M_{ij}^{-1} (D_j(T^{n+1,k})-N_{ij}(q^{n+1,k+1,0}))$
-        \WHILE{$||q^{n+1,k,l} -q^{n+1,k,l-1}||/||q^{n+1,k,0}|| &gt; \tau_q$}
-            \STATE $q^{n+1,k,l-1} \leftarrow q^{n+1,k,l}$
-            \STATE $q^{n+1,k,l} = M_{ij}^{-1} (D_j(T^{n+1,k})-N_{j}(q^{n+1,k,l-1}))$
-        \ENDWHILE
-        \STATE $q^{n+1,k+1,0} \leftarrow q^{n+1,k,l}$
-        \STATE $T^{n+1,k+1} = Heat_{\Delta t}(T^{n+1,k},q^{n+1,k+1,0})$
-    \ENDWHILE
-    \STATE $T^{n+1} \leftarrow T^{n+1,k+1}$
-    \STATE $q^{n+1} \leftarrow q^{n+1,k+1,0}$
-    \end{algorithmic}
-\end{algorithm}</pre>
-</div>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_newton_non_linear_iteration"><a class="anchor" href="#_newton_non_linear_iteration"></a>1.4.2. Newton non-linear iteration</h4>
-<div class="paragraph">
-<p>The previous integral equation can be included in the variational formulation of the PDE as a boundary condition on the heat flux \(q(x)=\Big(-k \nabla T \cdot n \Big)(x)\):</p>
-</div>
-<div class="exampleblock">
-<div class="content">
-<div class="stemblock">
-<div class="content">
-\[q(x) = \epsilon(x) \Bigg( E_b(x) - \int_{\partial \Omega_R} E_b(x') dF_{x-x'} + \int_{\partial \Omega_R} \Big( \frac{1}{\epsilon(x')}-1\Big)q(x') dF_{x-x'}
-	\Bigg).\]
-</div>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>The linearization of the boundary condition generates the following terms to be added to the Jacobian matrix \(DF(T)\), at iteration \(k\),</p>
-</div>
-<div class="exampleblock">
-<div class="content">
-<div class="stemblock">
-<div class="content">
-\[DF(T_k)\alpha = \int_{\partial \Omega_R} 4\sigma \epsilon T_k^3 \alpha \varphi.\]
-</div>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>The following term is added to the residual \(F(T)\) at iteration \(k\), where we denoted by \(A\) and \(A'\) the areas surrounding points \(x\) and \(x'\).</p>
-</div>
-<div class="exampleblock">
-<div class="content">
-<div class="stemblock">
-<div class="content">
-\[\begin{multline}
-F(T_k) = \int_A \epsilon(x) \sigma T^4_k \varphi - \int_A \epsilon(x) \Big[\int_{A'} \sigma T^4_k(x') dF_{dA-dA'}\Big] \varphi(x) +\\
-	+ \int_A \epsilon(x) \Big[\int_{A'} \Big( \frac{1}{\epsilon(x')} -1\Big)(-k\nabla T_k \cdot \vec{n})  dF_{dA-dA'} \Big]\varphi(x).
-\end{multline}\]
-</div>
-</div>
-</div>
-</div>
-<div class="paragraph">
-<p>In practice, the surface of the cavity is divided into smaller surfaces and the view factors \(F_{ij}\) are often already computed and stored for all pairs  \(ij\) of (finite) subsurfaces. In that case, the differential \(dF_{dA-dA'}\) can be substituted by the ratio \(F_{ji}/|A_i|\). The meaning of  \(dF_{dA-dA'}\) is ``the ratio (diffuse energy leaving $dA$ and intercepted by \(dA'\))/(total energy leaving \(dA\)) '', and the ratio \(F_{ji}/|A_i|\) corresponds to the ratio of (energy leaving surface $j$ and intercepted by surface \(i\))/(total energy leaving surface \(j\)) divided by the area of the intercepting surface. The idea behind the substitution is that integrals \( \Big(\int_{A'} \sigma T^4_k(x') dF_{dA-dA'}\Big) \) and \(\Big(\int_{A'} \Big( \frac{1}{\epsilon(x')} -1\Big)(-k\nabla T_k \cdot \vec{n})  dF_{dA-dA'} \Big)\) produce values for all \(x\in A\), by attributing them a portion of incident radiation which is proportional to the view factor. By dividing \(F_{ji}\) by \(|A_i|\) we construct a density for the view factor, constant over the whole receiving surface, to average the incoming radiation. We hence make the approximation that \( dF_{dA-dA'} = \cos(\theta_i)\cos(\theta_j)/(\pi S^2)dA' \approx F_{ji}/|A_i| dA' = F_{ij}/|A_j| dA' \).</p>
-</div>
+<p>In steady one-dimensional conduction this gives \(k_i\partial_x T_i=k_j\partial_x T_j\). A lower conductivity produces a steeper slope at the same flux.
+In Thermo2D the initial value on the interface does not constrain its temperature at later times.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_bibliography"><a class="anchor" href="#_bibliography"></a>2. Bibliography</h2>
+<h2 id="heat-boundaries"><a class="anchor" href="#heat-boundaries"></a>2. Which way does heat flow?</h2>
 <div class="sectionbody">
-<div id="Radiative_heat_transfer" class="paragraph">
-<p>Modest, M.F., <em>Radiative Heat Transfer</em>, Elsevier Science (2013) <a href="https://doi.org/10.1016/C2010-0-65874-3" class="bare">doi.org/10.1016/C2010-0-65874-3</a></p>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong>Positive heat flux heats the body.</strong> This guide takes inward flux as positive.
+Keep the geometric unit normal \(\mathbf n\) pointing out of the domain. Fourier&#8217;s law gives</p>
 </div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+q_\mathrm{in} &amp;=-\mathbf n\cdot\mathbf q
+ =\mathbf n\cdot\mathbf K\nabla T,\\
+q_\mathrm{out} &amp;=-q_\mathrm{in}.
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>The Heat input <code>flux</code> follows this convention, as does the <a href="https://doc.comsol.com/6.3/doc/com.comsol.help.comsol/comsol_ref_heattransfer.30.30.html">general inward heat flux in COMSOL</a>.
+Select <a href="manual.html#heat-direction" class="xref page"><code>direction="inward"</code></a> for matching measurements. Without this setting Feel++ 0.112 reports the outward rate.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>In the plane wall, \(\mathbf q\) points to the right everywhere. The outward normals point in opposite directions.
+Heat enters on the hot face (+200 W/m²) and leaves on the cool face (−200 W/m²).
+To prescribe the hot-side input, set <code>flux</code> to +200 W/m² and keep the cold-side temperature fixed.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="_images/theory-normals.svg"><img src="_images/theory-normals.svg" alt="Heat flows to the right. Inward flux is positive on the left and negative on the right."></a>
+</div>
+<div class="title">Figure 3. Inward flux on the two faces of a wall. The arrows marked “Normal” point out of the wall.</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 28.5714%;">
+<col style="width: 42.8572%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Boundary</th>
+<th class="tableblock halign-left valign-top">Law</th>
+<th class="tableblock halign-left valign-top">Physical meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prescribed temperature \(\Gamma_D\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(T=T_D\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Compute the heat rate required to maintain that value.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prescribed flux \(\Gamma_N\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(q_\mathrm{in}=g\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Positive JSON <code>flux</code> supplies heat. Use a negative value to remove it.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Insulation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(q_\mathrm{in}=0\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Natural condition on an unassigned face. It stops conduction. A prescribed velocity can still carry energy through that face.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Robin wall \(\Gamma_R\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(q_\mathrm{in}=h(T_\mathrm{ext}-T)\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The film coefficient \(h\) is in W/(m² K). A wall hotter than the exterior loses heat.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>For a steady, motionless body with only prescribed flux, the required balance is \(\int_\Omega Q+\int_{\partial\Omega}g=0\).
+A temperature reference fixes the remaining constant for linear conduction.
+In the transient problem a nonzero net input can increase stored energy.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_weak_form_and_discretization"><a class="anchor" href="#_weak_form_and_discretization"></a>3. Weak form and discretization</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Use a continuous temperature with the prescribed trace. For a test function \(w\in H^1(\Omega)\) vanishing on \(\Gamma_D\), integrate on each material.
+The boundary term is \(\int_{\partial\Omega_i}(\mathbf q_i\cdot\mathbf n_i)w=-\int_{\partial\Omega_i}q_{\mathrm{in},i}w\).
+Interior contributions cancel in pairs.</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\begin{aligned}
+ &amp;\int_\Omega \rho C_p(\partial_t T+\mathbf u\cdot\nabla T)w\\
+ &amp;+\int_\Omega (\mathbf K\nabla T)\cdot\nabla w
+   +\int_{\Gamma_R}hTw\\
+ &amp;=\int_\Omega Qw+\int_{\Gamma_N}gw
+   +\int_{\Gamma_R}hT_\mathrm{ext}w .
+\end{aligned}\]
+</div>
+</div>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/feel/feelmodels/heat/heatassembly.hpp#L179-L215">linear load</a> contains \(+g\). The <a href="https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/feel/feelmodels/heat/heatassembly.hpp#L598-L633">residual</a> moves it to the left with the opposite sign.
+Compare the <a href="../electric/theory.html#_boundary_conditions" class="xref page">outward electric current convention</a> before reusing a signed input.</p>
+</div>
+<div class="paragraph">
+<p>The spatial approximation uses continuous scalar Lagrange elements. Thermo2D uses P1 triangles. Their element gradients can jump across a face.
+When conductivity depends on temperature, the Newton linearization also differentiates the conductivity. For an increment \(z\), the isotropic diffusion flux term uses</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\delta(k\nabla T)=k\nabla z+k'(T)z\nabla T .\]
+</div>
+</div>
+<div class="sect2">
+<h3 id="_time_integration_and_transport"><a class="anchor" href="#_time_integration_and_transport"></a>3.1. Time integration and transport</h3>
+<div class="paragraph">
+<p>For a fixed heat capacity matrix \(M\) and spatial residual \(R\) including loads, the theta method solves</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[M\frac{T^{n+1}-T^n}{\Delta t}
++\theta R^{n+1}+(1-\theta)R^n=0 .\]
+</div>
+</div>
+<div class="paragraph">
+<p>Here \(T^n\) denotes the coefficient vector at time \(t_n\).
+Thermo2D uses \(\theta=1/2\). Setting \(\theta=1\) gives backward Euler.
+BDF2 replaces the derivative at constant time step by \((3T^{n+1}-4T^n+T^{n-1})/(2\Delta t)\) after startup and evaluates the spatial residual at the new time.
+Choose the scheme and history in the <a href="manual.html#heat-time" class="xref page">time settings</a>.</p>
+</div>
+<div class="paragraph">
+<p>For a scalar conductivity, an element Péclet number \(\mathrm{Pe}_K=\rho C_p\lVert\mathbf u\rVert h_K/(2k)\) compares transport with conduction over a mesh length \(h_K\).
+At large values, inspect overshoots near steep gradients.
+SUPG weights the strong residual along streamlines. GLS also uses the diffusion part of the test operator.
+Compare with a refined grid and a smaller time step. A smoother solution alone does not establish accuracy.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_measure_the_energy_balance"><a class="anchor" href="#_measure_the_energy_balance"></a>4. Measure the energy balance</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>For time-independent \(\rho C_p\), define stored energy relative to a fixed reference temperature \(T_*\) by \(E=\int_\Omega\rho C_p(T-T_*)\).
+Integrating the equation gives</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[\frac{dE}{dt} + \int_\Omega \rho C_p\mathbf u\cdot\nabla T
+= \int_\Omega Q + \int_{\partial\Omega} q_\mathrm{in} .\]
+</div>
+</div>
+<div class="paragraph">
+<p>Keep the advective term in this form when the volumetric heat capacity jumps. Converting it to an exterior boundary integral alone requires a divergence-free heat-capacity flux with matching normal traces at interfaces.
+Include the reactions on temperature-controlled faces. Integrals in the 2D plate are rates per metre of depth.</p>
+</div>
+<div class="paragraph">
+<p>On the Robin edge compare the inward gradient integral with \(\int_{\Gamma_R}h(T_\mathrm{ext}-T_h)\), where \(T_h\) denotes the finite element trace.
+For a comparison with the archived losses, reverse the sign of both integrals.
+The <a href="manual.html#heat-thermo2d" class="xref page">final field</a> gives two different estimates because the boundary condition is imposed weakly.
+Ern and Vohralík construct equilibrated fluxes for heat-equation error estimation <a class="citation" id="cite-ernVohralik2010-1" href="#ref-ernVohralik2010">[1]</a>.
+A raw element gradient is a different quantity. Reconstructing the transient flux would require field histories beyond this archive.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="heat_eq_variational"><a class="anchor" href="#heat_eq_variational"></a>5. Radiation as a separate model</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="_variational_formulation_and_discretization_of_the_heat_equation_with_radiative_boundary_conditions_on_several_surfaces"></a>
+For a grey, diffuse surface facing large isothermal surroundings at \(T_r\), the additional inward flux is \(q_{r,\mathrm{in}}=\varepsilon\sigma_\mathrm{SB}(T_r^4-T^4)\).
+Temperatures must be absolute. Emissivity \(\varepsilon\) is dimensionless and \(\sigma_\mathrm{SB}\) is the Stefan–Boltzmann constant.
+A radiative boundary contributes \(+\int_{\Gamma_r}q_{r,\mathrm{in}} w\) on the right.</p>
+</div>
+<div class="paragraph">
+<p>For mutually visible enclosure surfaces, let \(J_i\) be radiosity (W/m²), \(F_{ij}\) the view factor from surface \(i\) to \(j\) and \(G_i=\sum_j F_{ij}J_j\) the irradiation for diffuse, uniform patches in a nonparticipating medium.
+The coupled boundary model is</p>
+</div>
+<div class="stemblock">
+<div class="content">
+\[J_i=\varepsilon_i\sigma_\mathrm{SB} T_i^4+(1-\varepsilon_i)G_i,
+\qquad q_{r,\mathrm{in},i}=G_i-J_i .\]
+</div>
+</div>
+<div class="paragraph">
+<p><a id="_picards_iteration"></a><a id="_newton_non_linear_iteration"></a>
+A fixed-point iteration can lag the exchange flux. For fixed surroundings and constant emissivity, the derivative of the inward flux is \(-4\varepsilon\sigma_\mathrm{SB} T^3\). Moving it to the left of the Newton system changes its sign. An enclosure additionally couples the radiosities.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/feel/feelmodels/heat/heatboundaryconditions.cpp#L97-L148">standard Heat parser</a> has no dedicated radiation condition. The <a href="radiative_cavity/index.html" class="xref page">cavity specification</a> describes a separate model.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_bibliography"><a class="anchor" href="#_bibliography"></a>6. References</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a id="Radiative_heat_transfer"></a>
+For diffuse surface exchange see M. F. Modest, <a href="https://doi.org/10.1016/C2010-0-65874-3"><em>Radiative Heat Transfer</em>, third edition, 2013</a>.</p>
+</div>
+<ol class="references"><li id="ref-ernVohralik2010"><p>Ern A, Vohralík M. A Posteriori Error Estimation Based on Potential and Flux Reconstruction for the Heat Equation. SIAM Journal on Numerical Analysis. 2010 Jan;48(1):198–223. <a href="https://doi.org/10.1137/090759008">doi:10.1137/090759008</a> <a data-pagefind-ignore href="#cite-ernVohralik2010-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">

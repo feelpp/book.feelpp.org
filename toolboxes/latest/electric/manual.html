@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Electrostatics toolbox :: Feel++ Docs</title>
+    <title>Configure steady electric conduction :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/toolboxes/latest/electric/manual.html">
     <link rel="prev" href="theory.html">
     <link rel="next" href="electric.html">
-    <meta name="description" content="Match materials, boundary conditions and outputs to the Electric model.">
+    <meta name="description" content="Set conductivity, terminal voltages and normal currents. Check the potential, current balance and Joule power.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../_/css/site.css">
 
@@ -1176,15 +1176,14 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Electrostatics toolbox</h1>
+<h1 class="page">Configure steady electric conduction</h1>
 <div id="preamble">
 <div class="sectionbody">
-<div class="paragraph lead">
-<p>The Electrostatics toolbox solves a steady charge-conservation conduction model for the electric potential.
-It is often coupled in our applications with the <a href="../thermoelectric/manual.html" class="xref page">Thermoelectric toolbox</a> to model Joule heating.</p>
-</div>
 <div class="paragraph">
 <p><a href="index.html" class="xref page">Electric gallery</a> · <a href="theory.html" class="xref page">Theory</a> · <a href="electric.html" class="xref page">Command</a> · <a href="case-catalog.html" class="xref page">All inputs</a></p>
+</div>
+<div class="paragraph lead">
+<p>Start with the two-terminal bend. Check the voltage drop in the viewer, then use the current and power integrals to check the solution independently.</p>
 </div>
 </div>
 </div>
@@ -1192,38 +1191,9 @@ It is often coupled in our applications with the <a href="../thermoelectric/manu
 <h2 id="release-case"><a class="anchor" href="#release-case"></a>1. Quarter-turn conductor</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Compare potential with the exact solution and see how the current density varies through a bend in the <a href="quarterturn/index.html" class="xref page">interactive study</a>.</p>
-</div>
-<table class="tableblock frame-all grid-all stretch striped compact">
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 66.6667%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Model</th>
-<th class="tableblock halign-left valign-top">Setting and source</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Current</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/quarter-turn/2d.json">JSON model</a> sets <code>Materials.omega.sigma</code> to 4.8 × 10⁷ S/m. The potential is 0 V on <code>V0</code> and 0.25 V on <code>V1</code> under <code>BoundaryConditions</code> → <code>electric</code> → <code>electric_potential</code>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Elements</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/quarter-turn/2d.cfg">CFG file</a> sets <code>case.dimension=2</code> and <code>filename=$cfgdir/2d.json</code> in <code>[electric]</code>. The driver uses <code>case.discretization</code> with default <code>P1</code>. Its selector does not read the legacy <code>fe-approximation</code> entry.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Error measures</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The case requests <code>L2-error</code> and <code>H1-error</code> for <code>electric-potential</code> against <code>v_expr</code> and its gradient. Compare these norms on successive meshes.</p></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>See <a href="theory.html" class="xref page">the governing equations</a> and <a href="electric.html" class="xref page">the command reference</a>.
-The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/main_electric.cpp">C++ driver</a> selects the compiled variants.
-For builds with Python bindings, see the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/electric/__init__.py"><code>electric</code> factory</a>.</p>
+<p>Keep <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/quarter-turn/2d.cfg">2d.cfg</a>, <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/quarter-turn/2d.json">2d.json</a> and <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/quarter-turn/2d.geo">2d.geo</a> together.
+The geometry supplies the physical names. The JSON file assigns material and boundary values. The CFG selects the driver settings.
+Use the <a href="quarterturn/index.html" class="xref page">study</a> for the full input archive and numerical comparison.</p>
 </div>
 <div class="paragraph">
 <p><a href="https://docs.feelpp.org/user/latest/install/start.html">Install the fpp launcher</a> once.
@@ -1251,53 +1221,72 @@ A memory request records the reservation. Peak memory was unavailable.</p>
 <h3 id="electric-quarter-turn"><a class="anchor" href="#electric-quarter-turn"></a>1.1. Check the potential errors</h3>
 <div class="listingblock wrap">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run electric quarter-turn</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run electric quarter-turn --dry-run
+fpp run electric quarter-turn</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The reference job took 7 s with a 4 GiB memory request.</p>
+<p>The reference job took 7 s with a 4 GiB memory request.
+Open <code>electric.exports/Export.case</code> under <code>./feelppdb/toolboxes/electric/quarter-turn/2d/np_1/</code> for a default run.
+For the archived run use the files below.</p>
 </div>
 <div class="paragraph">
-<p>Compare the potential with the magnitude of the electric field.
-The solver evaluates the error norms against the analytical solution and records them in <code>electric.measures/values.csv</code>.</p>
+<p><a href="_attachments/quarterturn/electric-quarter-turn.json" class="xref attachment study-view">Explore potential</a></p>
 </div>
-<table class="tableblock frame-all grid-all stretch striped compact">
+<div class="paragraph">
+<p><a href="_attachments/quarterturn/electric-quarter-turn.csv" class="xref attachment">Profiles (CSV)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba11/download">Inputs and results (ZIP)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba14/download">Run details and checksums (JSON)</a></p>
+</div>
+<div class="paragraph">
+<p>Check <code>V0</code> at 0 V and <code>V1</code> at 0.25 V. Switch to field magnitude and compare the two radii.
+The <a href="theory.html#_derived_quantities" class="xref page">quarter washer solution</a> follows Yang&#8217;s Example 10-5 <a class="citation" id="cite-yangSteadyCurrents-1" href="#ref-yangSteadyCurrents">[1]</a>.
+Use the voltage and conductivity in this case when evaluating it.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 42.8571%;">
-<col style="width: 28.5714%;">
-<col style="width: 28.5715%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Error norm</th>
-<th class="tableblock halign-left valign-top">Computed</th>
-<th class="tableblock halign-left valign-top">Tolerance</th>
+<th class="tableblock halign-left valign-top">Quantity</th>
+<th class="tableblock halign-left valign-top">Recorded or reconstructed</th>
+<th class="tableblock halign-left valign-top">Comparison</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">L²</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L² potential error</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">0.00005551</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">0.01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Absolute tolerance 0.01</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">H¹</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Full H¹ error</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">0.004885</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Absolute tolerance 1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Outward terminal currents</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+5.27694 and −5.28006 MA/m</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Imbalance of 0.059% of the incoming magnitude</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Joule loss</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,326,109 W/m</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Exact value 1,323,814 W/m</p></td>
 </tr>
 </tbody>
 </table>
 <div class="paragraph">
-<p>Both checks pass on the supplied mesh. Estimating a convergence rate requires additional mesh sizes.</p>
+<p>Only the first two rows are solver checks from <code>electric.measures/values.csv</code>.
+The <a href="quarterturn/index.html" class="xref page">study</a> reconstructs the other rows from the field.
+Compare currents with their signs intact. Use the same physical depth when comparing watts with watts per metre.</p>
 </div>
 <div class="paragraph">
-<p><a href="https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba17/download" class="vtk-scene">Download the electric quarter-turn scene (.vtkjs)</a></p>
-</div>
-<div class="paragraph">
-<p><a href="https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba11/download">Inputs and results (ZIP)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba14/download">Run details and checksums (JSON)</a></p>
-</div>
-<div class="paragraph">
-<p>Open <code>electric.exports/Export.case</code> from the ZIP or find it under <code>./feelppdb/toolboxes/electric/quarter-turn/2d/np_1/</code> after a default run.</p>
+<p>To check spatial convergence, make separate copies of the input and halve <code>Meshes.electric.Import.hsize</code> from 0.1 to 0.05 and 0.025 m.
+Keep the voltage and polynomial order fixed. Compare the potential errors, the signed current sum and the relative power error on each mesh.
+Record the actual edge lengths on the two arcs. Refinement also changes their polygonal approximation.
+The archived run supplies only the first level.</p>
 </div>
 </div>
 </div>
@@ -1308,280 +1297,160 @@ The solver evaluates the error norms against the analytical solution and records
 <div class="sect2">
 <h3 id="_models"><a class="anchor" href="#_models"></a>2.1. Models</h3>
 <div class="paragraph">
-<p>The electric toolbox solves a steady conduction model for the electric potential:</p>
+<p>The <a href="#release-case">quarter-turn input</a> solves steady charge conservation with a prescribed conductivity.
+Here and below each listing is an excerpt. Edit the existing objects in the packaged files rather than adding a second object with the same key.</p>
 </div>
-<div class="stemblock">
+<div class="listingblock">
+<div class="title">CFG excerpt from <code>quarter-turn/2d.cfg</code></div>
 <div class="content">
-\[\nabla \cdot \left( \sigma \nabla V \right)=0 \quad \text{in } \Omega.\]
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">case.dimension=2
+
+[electric]
+filename=$cfgdir/2d.json
+pc-type=gamg
+ksp-monitor=1</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Derived quantities are</p>
-</div>
-<div class="stemblock">
-<div class="content">
-\[\mathbf{E}=-\nabla V, \qquad \mathbf{J}=-\sigma\nabla V, \qquad q_J=\sigma|\nabla V|^2.\]
-</div>
-</div>
-<div class="paragraph">
-<p>This corresponds to a DC-like conduction regime.
-You prescribe material conductivity and boundary electrical constraints, then the toolbox computes the potential field and derived quantities used for analysis or multiphysics coupling.</p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-In the current implementation, the volumetric Poisson source term is not assembled.
-</td>
-</tr>
-</table>
+<p><code>$cfgdir</code> is the directory containing the CFG.
+The file also contains the older <code>fe-approximation=P1</code> setting.
+The <a href="electric.html" class="xref page">driver</a> reads <code>case.discretization</code>, defaulting to <code>P1</code>.
+To change the order, set <code>case.discretization=P2</code> before the section header or pass <code>--case.discretization=P2</code> on the command line.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/feel/feelmodels/electric/electric.cpp#L452-L464">standalone driver</a> requests a linear system. No volumetric Poisson source is assembled in <a href="https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/feel/feelmodels/electric/electricassembly.hpp#L61-L86">this equation</a>.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_materials"><a class="anchor" href="#_materials"></a>2.2. Materials</h3>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Materials properties used by the electric toolbox</caption>
 <colgroup>
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
+<col style="width: 40%;">
+<col style="width: 60%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Name</th>
-<th class="tableblock halign-left valign-top">Symbol</th>
-<th class="tableblock halign-left valign-top">Shape</th>
-<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">JSON path</th>
+<th class="tableblock halign-left valign-top">Meaning in the bend</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">electric-conductivity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">sigma</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">scalar</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">electrical conductivity</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Meshes.electric.Import.filename</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>$cfgdir/2d.geo</code> describes the quarter annulus.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Meshes.electric.Import.hsize</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The requested characteristic length is 0.1 in the metre-based geometry.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Materials.omega.sigma</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"4.8e7"</code> assigns conductivity in S/m to the surface named <code>omega</code>.</p></td>
 </tr>
 </tbody>
 </table>
 <div class="paragraph">
-<p>In JSON, the material property can be set with the symbol form used in examples:</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
-  "Materials": {
-    "omega": {
-      "sigma": "4.8e7"
-    }
-  }
-}</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>In practical cases, \(\sigma\) can be uniform per material region or expression-based (for parameter studies and nonlinear constitutive behavior).</p>
+<p>Use an explicit <code>markers</code> list if the material name differs from the mesh group.
+For a 3D case the conductor is a volume and its terminals are faces.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_fields_and_symbols"><a class="anchor" href="#_fields_and_symbols"></a>2.3. Fields and symbols</h3>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 2. Primary field</caption>
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Name</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Shape</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">electric-potential</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">electric potential</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">scalar</p></td>
-</tr>
-</tbody>
-</table>
 <div class="paragraph">
-<p>The model also provides symbol expressions such as <code>electric_P</code>, <code>electric_grad_P_0</code>, <code>electric_grad_P_1</code>, <code>electric_grad_P_2</code>, and <code>electric_dn_P</code>.</p>
+<p>The field name in <code>Exports</code> or <code>Norm</code> is <code>electric-potential</code>.
+In expressions <code>electric_P</code> denotes potential, <code>electric_grad_P_0</code> and <code>electric_grad_P_1</code> its first two derivatives, and <code>electric_dn_P</code> the outward normal derivative.
+In 3D the third component is <code>electric_grad_P_2</code>.
+Use <code>-sigma</code> times the normal derivative for the outward current density, with the conductivity on the adjacent element.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>2.4. Boundary Conditions</h3>
 <div class="paragraph">
-<p>The boundary-condition setup follows electrical engineering usage:
-voltage-controlled boundaries use Dirichlet constraints, while current-controlled boundaries use Neumann-type conditions.
-Most models also define one reference potential (often <code>ground</code>).</p>
-</div>
-<div class="sect3">
-<h4 id="_electric_potential_imposed"><a class="anchor" href="#_electric_potential_imposed"></a>2.4.1. Electric potential imposed</h4>
-<div class="stemblock">
-<div class="content">
-\[V = g \quad \text{on } \Gamma\]
-</div>
-</div>
-<div class="paragraph">
-<p>JSON keywords: <code>electric_potential</code>, <code>electric_potential_imposed</code></p>
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/feel/feelmodels/electric/electricboundaryconditions.cpp#L82-L123">boundary reader</a> accepts the following keys inside <code>BoundaryConditions.electric</code>.
+An entry name can identify the marker directly. Use <code>markers</code> when one named entry applies to a list of faces.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 3. JSON properties</caption>
 <colgroup>
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
+<col style="width: 28.5714%;">
+<col style="width: 42.8571%;">
+<col style="width: 28.5715%;">
 </colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Key</th>
+<th class="tableblock halign-left valign-top">Object and units</th>
+<th class="tableblock halign-left valign-top">Check</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Property</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Value type</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Optional</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Default</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>electric_potential</code> or <code>electric_potential_imposed</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One object per terminal, with <code>expr</code> in volts</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read the trace of the potential</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>markers</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">boundary markers where BC is applied</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>string</code>, <code>array</code>, <code>JSON</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">BC name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ground</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One object with <code>markers</code>. The reader sets zero volts</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fix one reference per isolated component</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>expr</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">imposed potential</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>string</code>, <code>number</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>surface_charge_density</code> or <code>charge_density</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Named objects with <code>expr</code> in A/m². Positive current leaves the domain</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Integrate over the marked terminal</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No entry</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Zero normal current</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Inspect the two insulated arcs</p></td>
 </tr>
 </tbody>
 </table>
+<div class="sect3">
+<h4 id="_electric_potential_imposed"><a class="anchor" href="#_electric_potential_imposed"></a>2.4.1. Electric potential imposed</h4>
 <div class="listingblock">
+<div class="title">The two terminals in <code>2d.json</code></div>
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
   "BoundaryConditions": {
     "electric": {
       "electric_potential": {
-        "V1": {
-          "markers": ["V1"],
-          "expr": "9"
-        }
+        "V0": {"expr": "0"},
+        "V1": {"expr": "0.25"}
       }
     }
   }
 }</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p><code>V0</code> is the vertical edge. <code>V1</code> is the horizontal edge. The curved edges <code>Rint</code> and <code>Rext</code> need no entry.</p>
 </div>
 </div>
 <div class="sect3">
 <h4 id="_ground"><a class="anchor" href="#_ground"></a>2.4.2. Ground</h4>
 <div class="paragraph">
-<p>Ground is a Dirichlet condition with imposed value <code>0</code>.
-Use it to set the potential reference and stabilize models that would otherwise be defined up to an additive constant.</p>
+<p>The following object can replace the potential condition on <code>V0</code> inside <code>BoundaryConditions.electric</code>.
+Keep the separate <code>V1</code> condition. Ground is a single object without a named child.</p>
 </div>
-<div class="paragraph">
-<p>JSON keyword: <code>ground</code></p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 4. JSON properties</caption>
-<colgroup>
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Property</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Value type</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Optional</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Default</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>markers</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">boundary markers where ground is applied</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>string</code>, <code>array</code>, <code>JSON</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-</tbody>
-</table>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
-  "BoundaryConditions": {
-    "electric": {
-      "ground": {
-        "markers": ["V0"]
-      }
-    }
-  }
-}</code></pre>
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{"ground": {"markers": ["V0"]}}</code></pre>
 </div>
 </div>
 </div>
 <div class="sect3">
 <h4 id="_surface_charge_density_normal_current_density"><a class="anchor" href="#_surface_charge_density_normal_current_density"></a>2.4.3. Surface charge density / normal current density</h4>
-<div class="stemblock">
-<div class="content">
-\[\mathbf{J}\cdot\mathbf{n}=g
-\quad \Leftrightarrow \quad
--\sigma \nabla V\cdot\mathbf{n}=g\]
-</div>
-</div>
 <div class="paragraph">
-<p>JSON keywords: <code>surface_charge_density</code>, <code>charge_density</code></p>
+<p>To drive by current, replace the entire electrical boundary block.
+This illustrative alternative imposes an inward current density of 1000 A/m² on <code>V1</code> and keeps the reference at <code>V0</code>.
+The result will differ from the voltage-driven archive.</p>
 </div>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 5. JSON properties</caption>
-<colgroup>
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-<col style="width: 20%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Property</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Value type</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Optional</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Default</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>markers</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">boundary markers where condition is applied</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>string</code>, <code>array</code>, <code>JSON</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">BC name</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>expr</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">imposed value <code>g</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>string</code>, <code>number</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-</tbody>
-</table>
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
   "BoundaryConditions": {
     "electric": {
+      "ground": {"markers": ["V0"]},
       "surface_charge_density": {
-        "inlet_flux": {
-          "markers": ["GammaIn"],
-          "expr": "1e5"
-        }
+        "feed": {"markers": ["V1"], "expr": "-1000"}
       }
     }
   }
@@ -1589,212 +1458,81 @@ Use it to set the potential reference and stabilize models that would otherwise 
 </div>
 </div>
 <div class="paragraph">
-<p>A positive <code>expr</code> in this condition sends current out of the domain.
-If a boundary has no explicit condition, the natural insulation condition (<code>J.n = 0</code>) applies.
-This is useful for external boundaries where no current exchange is intended.</p>
+<p>In 2D the terminal length is 1 m, so the prescribed outward integral is −1000 A/m.
+The other terminal must carry +1000 A/m in the continuous solution.
+See the <a href="theory.html#_boundary_conditions" class="xref page">weak form and compatibility condition</a> before replacing a voltage by a flux.</p>
 </div>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_post_processing"><a class="anchor" href="#_post_processing"></a>2.5. Post Processing</h3>
 <div class="paragraph">
-<p>Post-processing is split into three complementary mechanisms:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p><code>Exports</code> for visualization fields (Paraview/Ensight workflows),</p>
-</li>
-<li>
-<p><code>Save</code> for controlled field persistence,</p>
-</li>
-<li>
-<p><code>Measures</code> for scalar/table outputs used in verification and regression checks.</p>
-</li>
-</ul>
-</div>
-<div class="sect3">
-<h4 id="_outputs_short_json_block"><a class="anchor" href="#_outputs_short_json_block"></a>2.5.1. Outputs (short JSON block)</h4>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
-  "PostProcess": {
-    "electric": {
-      "Exports": {
-        "fields": ["electric-potential", "electric-field", "current-density", "joules-losses", "pid"]
-      },
-      "Save": {
-        "Fields": {
-          "names": ["electric-potential", "electric-field", "current-density"],
-          "format": "default"
-        }
-      },
-      "Measures": {
-        "Statistics": {
-          "meanVout": {
-            "type": "mean",
-            "field": "electric-potential",
-            "markers": ["V1"]
-          }
-        }
-      }
-    }
-  }
-}</code></pre>
-</div>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_exports"><a class="anchor" href="#_exports"></a>2.5.2. Exports</h4>
-<div class="paragraph">
-<p>Fields available in <code>PostProcess.electric.Exports.fields</code>:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p><code>electric-potential</code></p>
-</li>
-<li>
-<p><code>electric-field</code></p>
-</li>
-<li>
-<p><code>current-density</code></p>
-</li>
-<li>
-<p><code>joules-losses</code></p>
-</li>
-<li>
-<p><code>pid</code></p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>Short JSON example:</p>
+<p><a id="_outputs_short_json_block"></a>
+The original <code>PostProcess.electric</code> selects the field and the potential separately.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
-  "PostProcess": {
-    "electric": {
-      "Exports": {
-        "fields": ["electric-potential", "electric-field", "current-density", "pid"]
-      }
-    }
-  }
-}</code></pre>
-</div>
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{"Exports": {"fields": ["electric-potential", "electric-field", "pid"]}}</code></pre>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_save"><a class="anchor" href="#_save"></a>2.5.3. Save</h4>
+<h4 id="_exports"><a class="anchor" href="#_exports"></a>2.5.1. Exports</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Field</th>
+<th class="tableblock halign-left valign-top">How to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>electric-potential</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read the nodal voltage. Interpolate it along the circular profile at radius 1.5 m.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>electric-field</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use the element vector in V/m. Its magnitude is strictly positive in this example.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>current-density</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional element vector in A/m². Integrate its normal component on each terminal separately.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>joules-losses</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional element power density in W/m³. Multiply by each cell area before summing in 2D.</p></td>
+</tr>
+</tbody>
+</table>
 <div class="paragraph">
-<p>Fields available in <code>PostProcess.electric.Save.Fields.names</code>:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p><code>electric-potential</code></p>
-</li>
-<li>
-<p><code>electric-field</code></p>
-</li>
-<li>
-<p><code>electric-conductivity</code></p>
-</li>
-<li>
-<p><code>current-density</code></p>
-</li>
-<li>
-<p><code>joules-losses</code></p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>Short JSON example:</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
-  "PostProcess": {
-    "electric": {
-      "Save": {
-        "Fields": {
-          "names": ["electric-potential", "electric-field", "electric-conductivity"],
-          "format": "default"
-        }
-      }
-    }
-  }
-}</code></pre>
-</div>
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/feel/feelmodels/electric/electric.hpp#L170-L201">export expressions</a> are evaluated by material.
+In ParaView, inspect the association before integrating. Averaging gradients at vertices before squaring changes the inferred Joule power.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_measures"><a class="anchor" href="#_measures"></a>2.5.4. Measures</h4>
+<h4 id="_save"><a class="anchor" href="#_save"></a>2.5.2. Save</h4>
 <div class="paragraph">
-<p>Generic post-processing measures are available:</p>
+<p><code>Exports</code> provides visualization files. The <a href="#electric-quarter-turn">run archive</a> also contains the inputs and the measure table. Keep those with the field to recover its physical scaling and the run settings.</p>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p><code>Norm</code>/<code>Norms</code></p>
-</li>
-<li>
-<p><code>Statistic</code>/<code>Statistics</code></p>
-</li>
-<li>
-<p><code>Points</code></p>
-</li>
-</ul>
 </div>
+<div class="sect3">
+<h4 id="_measures"><a class="anchor" href="#_measures"></a>2.5.3. Measures</h4>
 <div class="paragraph">
-<p><code>Norm</code> and <code>Statistics</code> can be applied to fields or expressions.</p>
-</div>
-<div class="paragraph">
-<p>Short JSON example:</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
-  "PostProcess": {
-    "electric": {
-      "Measures": {
-        "Norm": {
-          "errV": {
-            "field": "electric-potential",
-            "type": ["L2-error"],
-            "solution": "v_exact:v_exact"
-          }
-        },
-        "Statistics": {
-          "meanV1": {
-            "type": "mean",
-            "field": "electric-potential",
-            "markers": ["V1"]
-          }
-        }
-      }
-    }
-  }
-}</code></pre>
-</div>
+<p><code>PostProcess.electric.Measures.Norm.error-evaluated</code> selects <code>electric-potential</code>, the types <code>L2-error</code> and <code>H1-error</code>, and both <code>solution</code> and <code>grad_solution</code>.
+The exact expression uses <code>atan2(x,y)</code> with the angle measured from the vertical.
+<code>Checkers.Measures</code> compares the two errors with zero. The full H¹ norm includes the value error as well as the gradient error.</p>
 </div>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_solver_and_runtime_notes"><a class="anchor" href="#_solver_and_runtime_notes"></a>2.6. Solver and runtime notes</h3>
-<div class="ulist">
-<ul>
-<li>
-<p><code>case.dimension</code> supports 2 or 3.</p>
-</li>
-<li>
-<p><code>case.discretization</code> selects a compiled potential space. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/main_electric.cpp">0.112.0 driver</a> dispatches P1 and P2 in two and three dimensions.</p>
-</li>
-<li>
-<p>The implementation is steady-state (no transient electric solve yet).</p>
-</li>
-</ul>
+<div class="paragraph">
+<p>For a mesh study, use the same terminals, conductivity and integration convention for every size.
+Record the actual mesh size, element count, both norms, current mismatch and power error.
+Use three or more grids before fitting a slope. Polygonal approximation of the arcs can affect that slope.</p>
 </div>
 </div>
 </div>
@@ -1805,16 +1543,22 @@ This is useful for external boundaries where no current exchange is intended.</p
 <div class="ulist">
 <ul>
 <li>
-<p><a href="theory.html" class="xref page">Theory</a></p>
+<p><a href="busbar/index.html" class="xref page">Busbar</a> for a straight current path.</p>
 </li>
 <li>
-<p><a href="examples.html" class="xref page">Examples and coverage</a></p>
+<p><a href="../thermoelectric/manual.html" class="xref page">Thermo-Electric</a> for temperature feedback.</p>
 </li>
 <li>
-<p><a href="electric.html" class="xref page">Application manual page (<code>feelpp_toolbox_electric</code>)</a></p>
+<p><a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/electric/<em>init</em>.py">Python factory</a> for builds with bindings.</p>
 </li>
 </ul>
 </div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>4. References</h2>
+<div class="sectionbody">
+<ol class="references"><li id="ref-yangSteadyCurrents"><p>Yang SD. Lesson 10. Steady Electric Currents. National Tsing Hua University. <a href="https://www.ee.nthu.edu.tw/sdyang/Courses/EM/Lesson10_Slides.pdf">Source</a> <a data-pagefind-ignore href="#cite-yangSteadyCurrents-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a></p></li></ol>
 </div>
 </div>
 <nav class="pagination">
