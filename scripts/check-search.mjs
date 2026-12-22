@@ -209,6 +209,16 @@ if (hasEdition) {
 }
 if (hasUserEdition) {
   assert(hasEdition, 'Frozen user guide must have the corresponding Toolboxes')
+  for (const page of pages) {
+    if (!/^\/(user|dev|mor|toolboxes)\/0\.112\//.test(page.url)) continue
+    for (const block of read(page.url).matchAll(/<(?:article|nav class="nav-menu")[^>]*>([\s\S]*?)<\/(?:article|nav)>/g)) {
+      for (const [, href] of block[1].matchAll(/<a [^>]*href="([^"]+)"/g)) {
+        const path = new URL(href, 'https://docs.feelpp.org' + page.url).pathname
+        assert(!(!href.startsWith('http') && /^\/(user|dev|mor|toolboxes)\/latest\//.test(path)),
+          `Cross-edition link on ${page.url}: ${href}`)
+      }
+    }
+  }
   const start = '/user/0.112/install/start.html'
   assert.match(indexed(start), /feelpp-cli==0\.1\.0/)
   assert(links(start).has('/toolboxes/0.112/csm/cantilever/index.html#solid-3d'))
