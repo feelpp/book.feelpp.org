@@ -22,6 +22,9 @@ SITE = Path("build/site")
 START = SITE / "user/latest/install/start.html"
 CATALOG = check.ROOT.parent / "containers/release.json"
 MANUAL_STUDIES = {"electric-quarter-turn": "quarterturn", "heat-thermo2d": "thermo2d"}
+COUPLED_STUDIES = {"thermoelectric-test": "joule-heating", "heatfluid-cavity": "naturalconvection"}
+# The steady Joule study has a separate regional balance, not a sampled curve.
+MATERIALS_SHA256 = "9b1510ead9f4ab5a11f9cd3e775a3a7b4ccba8c057b09e62d3226ac94320977e"
 
 
 class SceneLinks(HTMLParser):
@@ -137,13 +140,23 @@ class Scenes(unittest.TestCase):
                 body = section[1].split("<h3", 1)[0].split("<h2", 1)[0]
                 self.assertIn("fpp run " + key.replace("-", " ", 1) + "</code>", body)
                 links = SceneLinks(body)
-                if key in MANUAL_STUDIES:
-                    folder = f"_attachments/{MANUAL_STUDIES[key]}"
+                # The book also builds against the release with direct coupled scenes.
+                if key in MANUAL_STUDIES or (key in COUPLED_STUDIES and links.studies):
+                    slug = (MANUAL_STUDIES | COUPLED_STUDIES)[key]
+                    folder = f"_attachments/{slug}"
                     self.assertEqual(links.scenes, [])
                     self.assertEqual(links.studies, [f"{folder}/{key}.json"])
                     study = self.check_study_index(manual.parent / links.studies[0])
-                    self.assertEqual(study["samples"]["href"], f"{key}.csv")
-                    self.assertIn(f"{folder}/{key}.csv", links.downloads)
+                    if key in COUPLED_STUDIES:
+                        self.assertIn(check.download_url(record, "scene"), links.downloads)
+                    if key == "thermoelectric-test":
+                        table = f"{folder}/materials.csv"
+                        self.assertIn(table, links.downloads)
+                        data = (manual.parent / table).read_bytes()
+                        self.assertEqual(hashlib.sha256(data).hexdigest(), MATERIALS_SHA256)
+                    else:
+                        self.assertEqual(study["samples"]["href"], f"{key}.csv")
+                        self.assertIn(f"{folder}/{key}.csv", links.downloads)
                 else:
                     self.assertEqual(links.studies, [])
                     self.assertEqual(links.scenes, [check.download_url(record, "scene")])
