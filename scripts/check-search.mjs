@@ -202,13 +202,37 @@ if (hasEdition) {
   const study = frozen + 'cfpdes/cahn-hilliard/index.html'
   assert.match(indexed(study), /Acta Metallurgica/)
   assert.deepEqual(pages.find(page => page.url === study).filters.version, ['0.112'])
-  assert.deepEqual(pages.find(page => page.url === study).filters.release, ['archive'])
+  assert.deepEqual(pages.find(page => page.url === study).filters.release, ['current'])
+  assert.deepEqual(pages.find(page => page.url === study.replace('/0.112/', '/latest/')).filters.release, ['archive'])
   const bibliography = read(frozen + 'cited-by.html')
   assert(bibliography.includes('cfpdes/cahn-hilliard/index.html#cite-cahnHilliard1958-2'))
   assert(!bibliography.includes('/latest/cfpdes/cahn-hilliard/index.html#cite-'))
 }
 if (hasUserEdition) {
   assert(hasEdition, 'Frozen user guide must have the corresponding Toolboxes')
+  const home = read('/home/index.html')
+  for (const component of ['user', 'dev', 'toolboxes']) {
+    const current = `../${component}/0.112/index.html`
+    const preview = `../${component}/latest/index.html`
+    assert(home.includes(`href="${current}"`))
+    assert(home.includes(`href="${preview}"`))
+    const cards = [...home.matchAll(/<a class="page-card[^"]*" href="([^"]+)"/g)].map(match => match[1])
+    assert.equal(cards.filter(url => url === current).length, 1)
+    assert(!cards.includes(preview), `Duplicate version card for ${component}`)
+  }
+  for (const version of ['0.112', 'latest']) {
+    const gallery = read(`/toolboxes/${version}/index.html`)
+    assert.match(gallery, /class="version-menu-toggle"/)
+    for (const image of ['cfd', 'cfpdes', 'csm', 'electric', 'fsi', 'heat', 'heatfluid', 'hdg',
+      'maxwell', 'multifluid', 'thermoelectric'].map(name => `../latest/_images/gallery/${name}.png`)) {
+      const relative = version === 'latest' ? image.replace('../latest/', '') : image
+      assert(gallery.includes(`src="${relative}"`), `Missing ${version} illustration ${relative}`)
+    }
+    for (const component of ['user', 'dev', 'mor', 'toolboxes']) {
+      const start = pages.find(page => page.url === `/${component}/${version}/index.html`)
+      assert.deepEqual(start?.filters.release, [version === '0.112' ? 'current' : 'archive'])
+    }
+  }
   for (const page of pages) {
     if (!/^\/(user|dev|mor|toolboxes)\/0\.112\//.test(page.url)) continue
     for (const block of read(page.url).matchAll(/<(?:article|nav class="nav-menu")[^>]*>([\s\S]*?)<\/(?:article|nav)>/g)) {

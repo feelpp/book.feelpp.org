@@ -167,8 +167,9 @@ def editions(site: Path) -> dict[str, str]:
         if release not in (["archive"], ["current"]) or url in pages:
             raise ValueError("Invalid edition metadata for " + url)
         pages[url] = "current" if url.split("/")[1:3] in [
-            [component, CATALOG["release"][1:].rsplit(".", 1)[0]]
+            [component, edition]
             for component in ("user", "dev", "mor", "toolboxes")
+            for edition in ("latest", CATALOG["release"][1:].rsplit(".", 1)[0])
         ] else release[0]
     if not pages or len(pages) != count:
         raise ValueError("Empty or incomplete Pagefind index")
