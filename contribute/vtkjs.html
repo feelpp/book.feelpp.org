@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Vtkjs files :: Feel++ Docs</title>
+    <title>Visualize simulation fields :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/contribute/vtkjs.html">
-    <link rel="prev" href="index.html#diff-ex-bench">
+    <link rel="prev" href="templates/case.html">
     <link rel="next" href="girder/README.html">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../_/css/site.css">
@@ -17,7 +17,6 @@
 <link rel="icon" href="../_/img/favicon.ico" type="image/x-icon">
 <script>!function(l,p){if(l.protocol!==p&&l.host=="docs.antora.org"){l.protocol=p}else if(/\.gitlab\.io$/.test(l.host)){l.replace(p+"//docs.antora.org"+l.pathname.substr(l.pathname.indexOf("/",1))+l.search+l.hash)}}(location,"https:")</script>
 
-    <script type="text/javascript" src="../_/js/vendor/visu-vtk.js"></script>
 
 
 <script type="text/x-mathjax-config">
@@ -199,13 +198,37 @@ MathJax.Hub.Config({
     <span class="nav-text">How to contribute</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
-    <a class="nav-link" href="index.html#contrib-desc">an example or a benchmark description?</a>
+    <a class="nav-link" href="index.html#contrib-desc">Propose a study</a>
   </li>
   <li class="nav-item" data-depth="1">
-    <a class="nav-link" href="index.html#contrib">an example or a benchmark?</a>
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="index.html#contrib">Develop and verify a study</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="index.html#_file_organization">Files and catalogs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="index.html#_implementation">Run with fpp</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="index.html#_verification_and_mesh_sensitivity">Verification and mesh sensitivity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="index.html#_documenting_numerical_results">Results and post-processing</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="index.html#_references">Scientific references</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="index.html#_submission">Review and publication</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="templates/case.html">Study template</a>
   </li>
   <li class="nav-item is-current-page" data-depth="1">
-    <a class="nav-link" href="vtkjs.html">Vtkjs files?</a>
+    <a class="nav-link" href="vtkjs.html">Interactive field views</a>
   </li>
 </ul>
   </li>
@@ -369,7 +392,7 @@ MathJax.Hub.Config({
   <ul>
     <li><a href="index.html">Toolboxes Contribution Guide</a></li>
     <li>How to contribute</li>
-    <li><a href="vtkjs.html">Vtkjs files?</a></li>
+    <li><a href="vtkjs.html">Interactive field views</a></li>
   </ul>
 </nav>
 
@@ -394,170 +417,123 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Vtkjs files</h1>
+<h1 class="page">Visualize simulation fields</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>In the examples and benchmarks, we generate 2D and 3D dataset that can be visualized with the web browser using the vtk.js framework. We describe in the following sections:</p>
-</div>
-<div class="ulist checklist">
-<ul class="checklist">
-<li>
-<p><i class="fa fa-check-square-o"></i> how to generate a vtkjs file</p>
-</li>
-<li>
-<p><i class="fa fa-check-square-o"></i> how to embed a vtkjs file in the documentation</p>
-</li>
-</ul>
+<p>The shared Antora UI supports static and transient simulation studies with VTK.js, selectable fields, scales, mesh, profiles and measurements.
+Authors declare the data and view configuration in JSON.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_building_a_vtkjs_file"><a class="anchor" href="#_building_a_vtkjs_file"></a>1. Building a VTKJS file</h2>
+<h2 id="_building_a_vtkjs_file"><a class="anchor" href="#_building_a_vtkjs_file"></a>1. Prepare the data</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>A Vtkjs file can be produced using Paraview and a Python script from Feel++ than can be injected into the Paraview interface. The Python script can be downloaded <a href="https://github.com/Kitware/vtk-js/blob/master/Utilities/ParaView/export-scene-macro.py">here</a>. This script writes the vtkjs file in <code>$HOME/vtkJsExport</code> on your computer.</p>
+<p>Use the verified solver field export and measurements. ParaView or a study&#8217;s Python analysis can create a VTK.js surface or a series of fields.
+Use <a href="https://pypi.org/project/feelpp-results/0.1.0/">feelpp-results</a> for shared readers, profiles, integrals and field export. Follow the specific study&#8217;s reproduction recipe.</p>
 </div>
 <div class="paragraph">
-<p>The Vtkjs  are uploaded then to <a href="https://girder.math.unistra.fr">Girder</a> and are then accessible from within the web browser.
-See</p>
+<p>Choose the original field association and units for each component. For projections and derived quantities, document their support and any reconstruction.
+A transient sequence records the actual saved times. Match its history to those times, and keep the original sampling rate for independent measurements.</p>
 </div>
-<div class="ulist checklist">
-<ul class="checklist">
-<li>
-<p><i class="fa fa-check-square-o"></i> <a href="girder/README.html" class="xref page">how to contribute data using Girder</a></p>
-</li>
-<li>
-<p><i class="fa fa-check-square-o"></i> and the <a href="https://docs.feelpp.org/data/index.html">Data manual</a> to understand Feel++ data management.</p>
-</li>
-</ul>
+<div class="paragraph">
+<p>A single surface scene can be downloaded directly. Multi-run or transient viewers use a local index, such as the index for <a href="../toolboxes/0.112/cfd/laminar_isothermal_backward_facing_step/index.html" class="xref page">the isothermal step</a>.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_import_the_javascript_library_in_an_antora_page"><a class="anchor" href="#_import_the_javascript_library_in_an_antora_page"></a>2. Import the javascript library in an Antora page</h2>
+<h2 id="_import_the_javascript_library_in_an_antora_page"><a class="anchor" href="#_import_the_javascript_library_in_an_antora_page"></a>2. Declare a view in AsciiDoc</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>To tell Antora that the current page uses Vtkjs files, add <code>:page-vtkjs: true</code> next to the title of the page.
-for example</p>
+<p>Add the following attachment link in the study page.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Title of the page
-:page-vtkjs: true</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">xref:attachment$phase/datasets.json[Cahn–Hilliard data index (JSON),role=study-view]</code></pre>
 </div>
 </div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-the Vtkjs file is provided by the <code>supplemental-ui</code> directory.
-</td>
-</tr>
-</table>
+<div class="paragraph">
+<p>The link activates the viewer in the shared UI and remains a data download.
+For a single static VTK.js surface, use the <code>vtk-scene</code> role on the scene link.</p>
+</div>
+<div class="paragraph">
+<p>Paths are relative to the Antora module. The local index points to the immutable field files and reproduction archives, identified by file ID or a relative file path, size and SHA-256.
+See the <a href="https://feelpp.github.io/antora-ui/feelpp-antora-ui/simulation-fields.html">shared viewer authoring guide</a> for the full index syntax and supported formats.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_use_webgl_rendering_with_vtk_js"><a class="anchor" href="#_use_webgl_rendering_with_vtk_js"></a>3. Use WebGL rendering with VTK-js</h2>
+<h2 id="_use_webgl_rendering_with_vtk_js"><a class="anchor" href="#_use_webgl_rendering_with_vtk_js"></a>3. Choose fields and tools</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>We rely on an Asciidoctor extension to render VTK-js visualization.</p>
+<p>The index can declare the field, physical color scale and supported visualization tools for each calculation. Use the same range for comparisons when appropriate. For a signed field use the symmetric logarithmic option if needed.</p>
 </div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Tool</th>
+<th class="tableblock halign-left valign-top">Choose it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mesh and field</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The solution or discretization is the main observable.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Section, isoline or isosurface</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A physical level or internal profile is important. Give levels in the original field units.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Streamlines</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A vector field and seed location explain transport or recirculation.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Time series and linked measurements</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fields and measured values evolve together. Synchronize by saved time.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Profile and balance</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The reader needs quantitative values or comparisons, including a reference where available.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Check the first and last exported states and a representative intermediate state. Verify field identity, values, units, legend and camera. If an iso-value lies outside the field&#8217;s range, the absence of a contour is physically meaningful.
+In coupled models, keep cell and node associations, material regions and both sides of interfaces distinct.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_an_example_with_asciidoc_in_the_feelpp_book"><a class="anchor" href="#_an_example_with_asciidoc_in_the_feelpp_book"></a>4. Examples and checks</h2>
+<div class="sectionbody">
 <div class="ulist">
 <ul>
 <li>
-<p>Create a <code>vtkjs</code> block with a file URL:</p>
+<p><a href="../toolboxes/0.112/cfd/laminar_isothermal_backward_facing_step/index.html" class="xref page">Backward-facing step</a> shows profiles, streamlines and reattachment.</p>
 </li>
-</ul>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-adoc hljs" data-lang="adoc">[vtkjs,https://mydb.com/myfile.vtkjs]
-----
-----</code></pre>
-</div>
-</div>
-<div class="ulist">
-<ul>
 <li>
-<p>Define how objects will be visualized:</p>
+<p><a href="../toolboxes/0.112/cfpdes/cahn-hilliard/index.html" class="xref page">Cahn–Hilliard</a> synchronizes concentration, chemical potential, mass and free energy and shows 3D isosurfaces.</p>
+</li>
+<li>
+<p><a href="../toolboxes/0.112/thermoelectric/joule-heating/index.html" class="xref page">Joule heating</a> connects temperature, electric fields and material balances.</p>
 </li>
 </ul>
 </div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-adoc hljs" data-lang="adoc">[vtkjs,https://mydb.com/myfile.vtkjs]
-----
-{
-  "deformation": [
-    {
-      "scene": "displacement"
-    },
-    {
-      "scene": "von_mises"
-    },
-    {
-      "scene": "pid"
-    }
-  ],
-  "geometry": [
-    {
-      "scene": "geo_initial",
-      "name": "solid"
-    }
-  ]
-}
-----</code></pre>
-</div>
-</div>
-<div class="admonitionblock important">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-important" title="Important"></i>
-</td>
-<td class="content">
-Each <code>scene</code> option corresponds to the entries in Paraview' left panel (default is <code>Export.case</code>). We advise you to rename each scene consistently with its content before running the Python script.
-</td>
-</tr>
-</table>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_an_example_with_asciidoc_in_the_feel_book"><a class="anchor" href="#_an_example_with_asciidoc_in_the_feel_book"></a>4. An example with Asciidoc in the Feel++ book</h2>
-<div class="sectionbody">
 <div class="paragraph">
-<p>The Vtkjs visualization below shows the <a href="../toolboxes/0.112/csm/torsion-bar/index.html" class="xref page">torsion bar benchmark</a>.</p>
+<p>Keep the static figures, exact CSV data, reproduction archives and accessible downloads together with the field viewer.
+Verify checksums and test the rendered viewer at desktop and mobile widths, including switching fields, ranges, and time.
+The Antora build consumes the reviewed files. Compute and publish the datasets before deploying the document.</p>
 </div>
-<div id="vtkjs_d62a6b48-f1bd-4351-a069-27126191a78e" style="height: 500px; width: 100%;"></div>
-<script>
-feelppVtkJs.createSceneImporter("vtkjs_d62a6b48-f1bd-4351-a069-27126191a78e", {
-  fileURL: "https://girder.math.unistra.fr/api/v1/file/5a687a58b0e9570150cb252d/download",
-  objects: {
-  "object": [
-    {
-      "scene": "displacement"
-    },
-    {
-      "scene": "von_mises_criterions",
-      "name": "von_mises"
-    },
-    {
-      "scene": "pid"
-    }
-  ]
-}
-})
-</script>
 </div>
 </div>
 <nav class="pagination">
-  <span class="prev"><a href="index.html#diff-ex-bench">the difference between an example and a benchmark?</a></span>
+  <span class="prev"><a href="templates/case.html">Study template</a></span>
   <span class="next"><a href="girder/README.html">How to contribute data with Girder</a></span>
 </nav>
 </article>

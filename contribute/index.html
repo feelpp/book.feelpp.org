@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Multi-Physics Toolboxes Contribution Guide :: Feel++ Docs</title>
     <link rel="canonical" href="https://docs.feelpp.org/contribute/index.html">
-    <link rel="next" href="vtkjs.html">
+    <link rel="next" href="templates/case.html">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../_/css/site.css">
 
@@ -197,13 +197,37 @@ MathJax.Hub.Config({
     <span class="nav-text">How to contribute</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
-    <a class="nav-link" href="#contrib-desc">an example or a benchmark description?</a>
+    <a class="nav-link" href="#contrib-desc">Propose a study</a>
   </li>
   <li class="nav-item" data-depth="1">
-    <a class="nav-link" href="#contrib">an example or a benchmark?</a>
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="#contrib">Develop and verify a study</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="#_file_organization">Files and catalogs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="#_implementation">Run with fpp</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="#_verification_and_mesh_sensitivity">Verification and mesh sensitivity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="#_documenting_numerical_results">Results and post-processing</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="#_references">Scientific references</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="#_submission">Review and publication</a>
+  </li>
+</ul>
   </li>
   <li class="nav-item" data-depth="1">
-    <a class="nav-link" href="vtkjs.html">Vtkjs files?</a>
+    <a class="nav-link" href="templates/case.html">Study template</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="vtkjs.html">Interactive field views</a>
   </li>
 </ul>
   </li>
@@ -396,48 +420,47 @@ MathJax.Hub.Config({
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>In the spirit of free software, everyone is encouraged to help improve our Multi-Physics toolboxes. New contributors are always welcome!
-Here, we discuss the different ways to contribute to Feel++ multiphysics toolboxes. You can contribute</p>
-</div>
-<div class="ulist checklist">
-<ul class="checklist">
-<li>
-<p><i class="fa fa-check-square-o"></i> <a href="#contrib-desc">case descriptions</a></p>
-</li>
-<li>
-<p><i class="fa fa-check-square-o"></i> <a href="#contrib">case implementation and documentation</a></p>
-</li>
-<li>
-<p><i class="fa fa-check-square-o"></i> feature requests</p>
-</li>
-<li>
-<p><i class="fa fa-check-square-o"></i> bug reports</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>We start first with explaining the difference between an example and a benchmark.</p>
+<p>Contribute a physical model, a reproducible example, a benchmark comparison or an improvement to an existing study.
+The published manuals connect the theory and configuration to runnable inputs, measurements and interactive fields.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
 <h2 id="diff-ex-bench"><a class="anchor" href="#diff-ex-bench"></a>1. What is the difference between an example and a benchmark?</h2>
 <div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Study</th>
+<th class="tableblock halign-left valign-top">Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Example</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A specified physical question, supported model and inspectable result.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Verification</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An analytical, manufactured or established numerical solution with comparable data and tolerances.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Validation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Experimental measurements with their uncertainty and applicable physical conditions.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Performance</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Comparable runs with the same numerical problem, measured wall time, allocated ranks, efficiency and resource cost.</p></td>
+</tr>
+</tbody>
+</table>
 <div class="paragraph">
-<p>A benchmark is  essentially an example which contains data that allows to either:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>verify that the model(the equation set) was solved correctly, this is called <strong>verification</strong>. Synthetic data is provided to make the verification or data provived by another software</p>
-</li>
-<li>
-<p>verify that the model solved is the correct one, this is called <strong>validation</strong>. Experimental data is provided to make the validation or data provided by another software which have been validated.</p>
-</li>
-<li>
-<p>verify that the performance of the model scale properly, this includes weak and strong scalability benchmarking.</p>
-</li>
-</ul>
+<p>An example can address several of these objectives. State which evidence supports each conclusion.
+An archived calculation can be a regression reference. When a suitable analytical or independent reference exists, use it for the quantitative comparison.</p>
 </div>
 </div>
 </div>
@@ -445,324 +468,274 @@ Here, we discuss the different ways to contribute to Feel++ multiphysics toolbox
 <h2 id="contrib-desc"><a class="anchor" href="#contrib-desc"></a>2. How to contribute a case description?</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Anyone can propose or suggest a new example to be added to the Feel++ toolbox repository.
-To do so, start a <a href="https://github.com/feelpp/toolbox/issues">new issue</a> and select the <a href="https://github.com/feelpp/toolbox/issues/new?template=example.md">Example Request</a> template.
-You just then have to fill out the example or benchmark request.</p>
+<p>Open an <a href="https://github.com/feelpp/toolbox/issues">issue</a> in the Toolbox repository. Describe the physics, question, expected inputs, reference and quantities to measure.
+For an improvement, identify the existing study and solver release.</p>
 </div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-The answers provided can, almost directly, be used to document the <a href="templates/case.html" class="xref page">case documentation file</a>.
-</td>
-</tr>
-</table>
+<div class="paragraph">
+<p>Attach references to the relevant topic in the <a href="https://www.zotero.org/groups/4678293/feelpp/library">Feel++ Zotero group</a>.
+Check for an existing record before adding a source. The collection hierarchy follows <code>toolbox/&lt;module&gt;/&lt;topic&gt;</code>. A source shared by several studies can belong to several collections.
+Match geometry, material properties, boundary conditions, scales, reference coordinates, regime and time window before extracting comparison data.</p>
+</div>
+<div class="paragraph">
+<p>Use the <a href="templates/case.html" class="xref page">case template</a> to prepare the page.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
 <h2 id="contrib"><a class="anchor" href="#contrib"></a>3. How to contribute a case?</h2>
 <div class="sectionbody">
-<div class="paragraph">
-<p>To contribute a case description, you need to follow the steps:</p>
-</div>
-<div class="ulist checklist">
-<ul class="checklist">
+<div class="olist arabic">
+<ol class="arabic">
 <li>
-<p><i class="fa fa-check-square-o"></i> <a href="#_toolbox">identify the Feel++ toolbox</a> to which the case with be added</p>
+<p>Identify the Toolbox and the supported solver configuration.</p>
 </li>
 <li>
-<p><i class="fa fa-check-square-o"></i> <a href="#_documentation_setup">setup the documentation</a></p>
+<p>Prepare the input files, catalog entry and gallery page.</p>
 </li>
 <li>
-<p><i class="fa fa-check-square-o"></i> <a href="#_implementation">implement the example</a></p>
+<p>Verify the launch, run the case with appropriate resources and check its physical quantities.</p>
 </li>
 <li>
-<p><i class="fa fa-check-square-o"></i> <a href="#_documenting_numerical_results">document the numerical results</a></p>
+<p>Prepare results, references and reproducible archives.</p>
 </li>
 <li>
-<p><i class="fa fa-check-square-o"></i> <a href="#_submission">submit a Pull Request (PR)</a></p>
+<p>Test the generated site and propose a pull request.</p>
 </li>
-</ul>
-</div>
-<div class="paragraph">
-<p>But first you need to understand the file organization of the examples and benchmarks directory tree.</p>
+</ol>
 </div>
 <div class="sect2">
 <h3 id="_file_organization"><a class="anchor" href="#_file_organization"></a>3.1. File organization</h3>
-<div class="admonitionblock important">
-<table>
+<div class="paragraph">
+<p>The active Antora component is <code>toolboxes/</code>. Keep the older documented cases in their archived components.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
 <tr>
-<td class="icon">
-<i class="fa icon-important" title="Important"></i>
-</td>
-<td class="content">
-It is important that you read <a href="https://docs.antora.org/antora/1.0/component-structure/">Antora File Organization</a> section before continuing.
-</td>
+<th class="tableblock halign-left valign-top">Location</th>
+<th class="tableblock halign-left valign-top">Role</th>
 </tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>toolboxes/modules/&lt;module&gt;/pages/&lt;case&gt;/index.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Study page.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>toolboxes/modules/&lt;module&gt;/nav.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Topic and gallery navigation.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>toolboxes/modules/&lt;module&gt;/images/&lt;case&gt;/</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Small, reproducible static graphics.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>toolboxes/modules/&lt;module&gt;/attachments/&lt;case&gt;/</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Local data indexes, CSV, notebooks and light downloadable inputs or results.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>toolboxes/modules/ROOT/attachments/fpp/&lt;release&gt;/&lt;driver&gt;/&lt;selector&gt;/</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">External catalog inputs for one named run.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>scripts/examples/</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Shared catalog, numerical verification, recipes and regeneration scripts.</p></td>
+</tr>
+</tbody>
 </table>
+<div class="paragraph">
+<p>The driver names can differ from Antora module names: Fluid uses <code>fluid</code> in the launcher and <code>cfd</code> in the documentation, Solid uses <code>solid</code> and <code>csm</code>, and the coefficient form PDE driver uses <code>cfpdes</code>.</p>
 </div>
 <div class="paragraph">
-<p>This is how the <code>examples</code> tree directory may look like</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-txt hljs" data-lang="txt">examples
-└── modules
-    ├── ROOT
-    │   └── pages
-    ├── cfd <i class="conum" data-value="1"></i><b>(1)</b>
-    │   ├── examples <i class="conum" data-value="2"></i><b>(2)</b>
-    │   │   ├── cyclone
-    │   │   │   └── attic
-    │   │   └── flow_past_cylinder <i class="conum" data-value="3"></i><b>(3)</b>
-    │   └── pages <i class="conum" data-value="4"></i><b>(4)</b>
-    │       └── flow_past_cylinder
-    └── csm <i class="conum" data-value="5"></i><b>(5)</b>
-        ├─── images <i class="conum" data-value="6"></i><b>(6)</b>
-        │    ├── ribs <i class="conum" data-value="7"></i><b>(7)</b>
-        │    ├── rotating-winch <i class="conum" data-value="7"></i><b>(7)</b>
-        │    ├── sensor <i class="conum" data-value="7"></i><b>(7)</b>
-        │    ├── sheet-rounding <i class="conum" data-value="7"></i><b>(7)</b>
-        │    ├── suspension <i class="conum" data-value="7"></i><b>(7)</b>
-        │    ├── t-beam <i class="conum" data-value="7"></i><b>(7)</b>
-        │    ├── torsion-bar <i class="conum" data-value="7"></i><b>(7)</b>
-        │    └── vierendeel-truss <i class="conum" data-value="7"></i><b>(7)</b>
-        └── pages <i class="conum" data-value="4"></i><b>(4)</b>
-            ├── ribs <i class="conum" data-value="8"></i><b>(8)</b>
-            ├── rotating-winch <i class="conum" data-value="8"></i><b>(8)</b>
-            ├── sensor <i class="conum" data-value="8"></i><b>(8)</b>
-            ├── sheet-rounding <i class="conum" data-value="8"></i><b>(8)</b>
-            ├── suspension <i class="conum" data-value="8"></i><b>(8)</b>
-            ├── t-beam <i class="conum" data-value="8"></i><b>(8)</b>
-            ├── torsion-bar <i class="conum" data-value="8"></i><b>(8)</b>
-            └── vierendeel-truss <i class="conum" data-value="8"></i><b>(8)</b></code></pre>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>example module for the computational fluid dynamic (cfd) toolbox</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td><code>examples</code> contains the examples input dataset</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>example directory <code>flow_past_cylinder</code> containing the configuration files (<code>cfg</code>, <code>json</code>, <code>geo</code>, &#8230;&#8203;)</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="4"></i><b>4</b></td>
-<td><code>pages</code> contains the documentation pages where Antora look into to transform <code>.adoc</code> files into <code>.html</code> files</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="5"></i><b>5</b></td>
-<td>example module for the computational solid mechanics (csm) toolbox</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="6"></i><b>6</b></td>
-<td>the <code>images</code> directory contains images associated to the examples.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="7"></i><b>7</b></td>
-<td>the images of each example are organized by directory named using the slug name of the example,</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="8"></i><b>8</b></td>
-<td>each example documentation is located in a topic directory named using the slug name of the example. The topic directory contains <code>.adoc</code> files.</td>
-</tr>
-</table>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-the slug name of a <code>case</code> does not contain spaces or dots or any special characters and can for example be used in url.
-</td>
-</tr>
-</table>
+<p>If a case is already packaged in the Feel++ release, link the shipped inputs and use that catalog selector. Use an external catalog entry for a distinct verified configuration.
+Use the <a href="../toolboxes/0.112/fpp-studies.html" class="xref page">study catalog</a> and each Toolbox&#8217;s <strong>All inputs</strong> page to discover existing cases.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_toolbox"><a class="anchor" href="#_toolbox"></a>3.2. Toolbox</h3>
 <div class="paragraph">
-<p>You need to identify which toolbox the example belongs to.
-here is the list of <strong>slug toolbox name</strong>:</p>
-</div>
-<div class="dlist">
-<dl>
-<dt class="hdlist1">cfd</dt>
-<dd>
-<p><a href="../toolboxes/0.112/cfd/manual.html" class="xref page">Computational Fluid Dynamics</a></p>
-</dd>
-<dt class="hdlist1">csm</dt>
-<dd>
-<p><a href="../toolboxes/0.112/csm/manual.html" class="xref page">Computation Solid Mechanics</a></p>
-</dd>
-<dt class="hdlist1">heat</dt>
-<dd>
-<p><a href="../toolboxes/0.112/heat/manual.html" class="xref page">Heat transfer</a></p>
-</dd>
-<dt class="hdlist1">heatfluid</dt>
-<dd>
-<p><a href="../toolboxes/0.112/heatfluid/manual.html" class="xref page">Heat and CFD coupling</a></p>
-</dd>
-<dt class="hdlist1">fsi</dt>
-<dd>
-<p><a href="../toolboxes/0.112/fsi/manual.html" class="xref page">Fluid Structure Interaction (FSI)</a>, CFD and CSM coupling</p>
-</dd>
-<dt class="hdlist1">thermoelectric</dt>
-<dd>
-<p><a href="../toolboxes/0.112/thermoelectric/manual.html" class="xref page">Electrostatic and heat coupling</a></p>
-</dd>
-</dl>
+<p>Start from the <a href="../toolboxes/0.112/index.html" class="xref page">Toolbox galleries</a> and the matching theory and JSON/CFG manual.
+Check equations, units, boundary markers, material settings, discrete spaces, time integration, stabilization and solver options against the selected solver release.
+Define the model terms and quantities of interest before running.</p>
 </div>
 <div class="paragraph">
-<p>The example is then located in the model named after The slug name of the toolbox:</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre>examples/modules/&lt;slug toolbox name&gt;</pre>
-</div>
+<p>For multiple variants, name the scientific topic once and identify each combination of mesh, parameters and time step separately.
+Keep the gallery card, topic in the navigation and actual input inventory together. Link back to the gallery from the study.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_documentation_setup"><a class="anchor" href="#_documentation_setup"></a>3.3. Documentation setup</h3>
 <div class="paragraph">
-<p>Follow the steps to setup the documentation:</p>
+<p>Work in a branch linked to the issue and based on <code>develop</code>. A sibling Git worktree lets you keep the main checkout and its edits intact.
+Use <code>&lt;issue-number&gt;-&lt;short-purpose&gt;</code> for the branch and include <code>Refs #&lt;issue-number&gt;</code> in commit messages.</p>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p>clone the <code>feelpp/toolbox</code> repository</p>
-</li>
-<li>
-<p>create a branch <code>case-#nn-&lt;shortname&gt;-&lt;toolbox shortname&gt;</code> where</p>
-<div class="ulist">
-<ul>
-<li>
-<p><code>#nn</code> is the corresponding issue number in github</p>
-</li>
-<li>
-<p><code>&lt;shortname&gt;</code> is the code name of the case</p>
-</li>
-<li>
-<p><code>&lt;toolbox shortname&gt;</code> is the code name of the toolbox used, it is optional</p>
-</li>
-</ul>
-</div>
-</li>
-<li>
-<p>edit in <code>antora.yml</code> the field <code>version</code> and use <code>&lt;latest version&gt;-case-#nn-&lt;shortname&gt;</code>, <code>&lt;latest version&gt;</code> meaning the latest version number upon which we build the documentation, <em>e.g</em> <code>0.105</code>. The work done in the branch will appear in the documentation under development.</p>
 <div class="paragraph">
-<p>here is an example</p>
-</div>
-</li>
-</ul>
+<p>Use Node.js 22.12 or later and the committed npm lockfile. From the documentation checkout, run:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>0.105-case-20-cylinder</pre>
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">npm ci
+npm run antora
+npm run check:search
+npm start</code></pre>
 </div>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p>create a topic in `[examples]/modules/&lt;toolbox&gt;/pages/&lt;short name&gt;/README.adoc</p>
-</li>
-<li>
-<p>start filling up <code>README.adoc</code> using the <a href="templates/case.html" class="xref page">case template file</a>.</p>
-</li>
-</ul>
+<div class="paragraph">
+<p>Antora 3.2 selects the checkout and published documentation tags.
+The stable release is the default reading edition, and <code>latest</code> is the development preview. Keep source versions and solver versions distinguishable.
+Use the site&#8217;s pinned UI bundle and extensions for preview and CI.
+Preserve component versions and published tags when preparing a preview.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_implementation"><a class="anchor" href="#_implementation"></a>3.4. Implementation</h3>
 <div class="paragraph">
-<p>Follow this step :</p>
+<p>Use the packaged <a href="https://pypi.org/project/feelpp-cli/0.1.0/">feelpp-cli launcher</a> with Python 3.11 or later.
+Select the solver release explicitly when reproducing a documented result.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">uv tool install feelpp-cli==0.1.0
+fpp --release 0.112.0 info
+fpp --release 0.112.0 list --online</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For a packaged case, use its existing selector. For an external study, place one CFG and every referenced sibling JSON and geometry in the release catalog input directory.
+Use <code>$cfgdir</code> for relative inputs and a distinct global CFG output directory.
+Preserve named boundary and material markers. Verify any external mesh from its recorded identifier and digest.</p>
+</div>
+<div class="paragraph">
+<p>Regenerate the external catalog manifest and ZIP after modifying reviewed inputs.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">python3 scripts/examples/fpp_catalog.py --write
+python3 scripts/examples/fpp_catalog.py
+python3 -m unittest discover -s scripts/examples -p test_fpp_catalog.py
+catalog=toolboxes/modules/ROOT/attachments/fpp/v0.112.0/catalog.json
+fpp --release 0.112.0 run fluid stokes-layer --catalog "$catalog" --dry-run</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The last command previews the launch for the existing oscillating plate study.
+The dry run verifies command construction. A complete run also requires solver convergence, the expected final time and a numerical check.</p>
+</div>
+<div class="paragraph">
+<p>Choose the runtime to match the available installation. On Gaya and similar HPC sites, preview the Slurm launch before submission. Record the solver release, executable, runtime or image digest, input hashes, job allocation, actual ranks, thread count, measured wall time and peak memory.
+Run short pilots first. Use iterative solvers and suitable preconditioning for larger three-dimensional studies. If scaling is part of the study, hold the physical inputs and numerical acceptance criteria fixed.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_verification_and_mesh_sensitivity"><a class="anchor" href="#_verification_and_mesh_sensitivity"></a>3.5. Verification and mesh sensitivity</h3>
+<div class="paragraph">
+<p>Choose a useful spatial or temporal quantity of interest, define its units and support, and specify how to compute its reference value.</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p>create the geometry (<em>e.g.</em> <code>.geo</code>), <code>.cfg</code> and <code>.json</code> files to <code>cases/modules/&lt;slug toolbox name&gt;/examples/&lt;slug case name&gt;/</code></p>
-</li>
-</ul>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-The input files for the example <code>electromagnet</code> in the <code>thermoelectric</code> toolbox are in
-<a href="https://github.com/feelpp/toolbox/tree/master/examples/modules/thermoelectric/examples/electromagnet">examples/modules/thermoelectric/examples/electromagnet/</a>
-</td>
-</tr>
-</table>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_documenting_numerical_results"><a class="anchor" href="#_documenting_numerical_results"></a>3.5. Documenting numerical results</h3>
-<div class="paragraph">
-<p>Once the test case description and implementation are done, there remains to document the numerical results obtained with Feel++.
-This step may require</p>
-</div>
-<div class="ulist checklist">
-<ul class="checklist">
-<li>
-<p><i class="fa fa-check-square-o"></i> generating images (<code>.png</code> format) using <em>e.g.</em> Paraview to show the mesh and fields</p>
+<p>Verify residuals, conservation balances and the physical sign convention.</p>
 </li>
 <li>
-<p><i class="fa fa-check-square-o"></i> generating Vtkjs files to have 3D interactive models embedded in the browser to show the mesh and fields</p>
+<p>Compare at the same probe, cut or integration domain. For transient comparisons use identical sampling times or documented interpolation.</p>
 </li>
 <li>
-<p><i class="fa fa-check-square-o"></i> generating Plot.ly interactive graphics embedded in the browser to show 2D data, convergence plots, &#8230;&#8203;</p>
+<p>Compare at least two mesh levels where sensitivity matters, and refine the time step for transient quantities where appropriate.</p>
+</li>
+<li>
+<p>When adapting the mesh, record the metric or event, verify changes in mesh size and preserve physical markers. Check solution transfer and the effect on the measured quantity.</p>
+</li>
+<li>
+<p>Show differences to a verified reference with units and meaningful tolerances. State the actual observed errors and limitations.</p>
 </li>
 </ul>
 </div>
 <div class="paragraph">
-<p>The generation of Vtkjs files is now <strong>preferred</strong> as it permits interaction.
-Have a look at the <a href="../toolboxes/0.112/csm/index.html" class="xref page">examples in computational solid mechanics</a> providing both images and Vtkjs files.</p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-The image files for the example <code>electromagnet</code> in the <code>thermoelectric</code> toolbox are in
-<a href="https://github.com/feelpp/toolbox/tree/master/examples/modules/thermoelectric/images/electromagnet">examples/modules/thermoelectric/images/electromagnet/</a>
-</td>
-</tr>
-</table>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-Read about <a href="vtkjs.html" class="xref page">how to create and use Vtkjs files</a> and about <a href="girder/README.html" class="xref page">contributing data using girder</a>.
-</td>
-</tr>
-</table>
+<p>Use the <a href="../toolboxes/0.112/cfd/laminar_isothermal_backward_facing_step/index.html" class="xref page">isothermal step</a> for profiles and reattachment, and <a href="../toolboxes/0.112/cfpdes/cahn-hilliard/index.html" class="xref page">Cahn–Hilliard</a> for fields and mass and free energy histories.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_submission"><a class="anchor" href="#_submission"></a>3.6. Submission</h3>
+<h3 id="_documenting_numerical_results"><a class="anchor" href="#_documenting_numerical_results"></a>3.6. Documenting numerical results</h3>
 <div class="paragraph">
-<p>Once you have started working and committing to Github, propose a <a href="https://github.com/feelpp/toolbox/pulls">pull request (PR)</a> for merging into the master branch.</p>
+<p>The analysis package <a href="https://pypi.org/project/feelpp-results/0.2.0/">feelpp-results</a> provides reusable readers, field operations, profiles, physical balances and three-dimensional illustrations.
+Install it in an isolated Python environment and use the case&#8217;s recipe and scripts to regenerate the quantities and plots.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">uv venv --python 3.12 .venv-results
+uv pip install --python .venv-results/bin/python 'feelpp-results[plot,render]==0.2.0'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Keep the field and the measurements tied to the same saved result. For derived fields, specify node or cell association, projection, vector components and units.
+Use Matplotlib for reproducible static figures and Plotly for interactive profiles, benchmarks and histories.
+For plot exports, retain the exact plotted CSV, including reference values; use the shared figure exports when LaTeX or Typst is useful.
+Display reference curves on comparisons where compatible reference data exist.</p>
+</div>
+<div class="paragraph">
+<p>For transient studies record the saved times and compare a representative frame with the time history. The integration step and the field export step may differ.
+Use the <a href="vtkjs.html" class="xref page">shared field viewer</a> for selectable fields, time playback, mesh, contours, streamlines, isosurfaces and sections.
+Provide a static plot or table and direct download links so the study remains useful without WebGL.</p>
+</div>
+<div class="paragraph">
+<p>For three-dimensional editorial illustrations, derive the image from the same verified field archive. Choose a representative frame, physical color scale and camera. The shared renderer reads a local JSON recipe and generates images for the gallery, news and articles.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">.venv-results/bin/python -m feelpp.results.render run.zip recipe.json images</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Record any projection or deformation factor in the rendering recipe and retain its provenance. Generate the required aspect ratios with a consistent material and lighting style. Keep full quantitative legends and original field views on the study page. For parallel EnSight fields, check that the exported connectivity describes physical surfaces without duplicate partition interfaces.</p>
+</div>
+<div class="paragraph">
+<p>Publish checked meshes and result archives using <a href="girder/README.html" class="xref page">Girder</a>. Each dataset has a stable versioned path, an archive and recipe, figures, measurements and the required viewer fields. Record the public file IDs, sizes and SHA-256 digests in the study index.
+Reopen the downloaded archive and reproduce the decisive numerical quantities before referring to it in the page.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_references"><a class="anchor" href="#_references"></a>3.7. References</h3>
+<div class="paragraph">
+<p>For scientific claims, choose consistent citation keys and populate the component&#8217;s CSL JSON snapshot and lockfile using article-cli 2.2.0 from the reviewed Zotero records.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">The squared gradient term contributes to the interfacial free energy cite:cahnHilliard1958[].
+
+== References
+
+references::[]</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>From <code>toolboxes/</code>, verify the committed bibliography without network credentials:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">uvx --python 3.12 --from article-cli==2.2.0 article-cli bib update \
+  --format csl-json --check --output modules/ROOT/partials/references.csl.json \
+  --lock references.lock.json</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Keep <code>references.lock.json</code> and <code>modules/ROOT/partials/references.csl.json</code> consistent. Review the full component selection when regenerating the snapshot.
+Each published edition has its own <strong>Cited by</strong> index.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_submission"><a class="anchor" href="#_submission"></a>3.8. Submission</h3>
+<div class="paragraph">
+<p>Propose a <a href="https://github.com/feelpp/toolbox/pulls">pull request</a> against <code>develop</code>, linked to the issue.
+Include the numerical comparison, input and result provenance, changed pages and checks performed.
+Add offline verification to the relevant example tests and register it in the documentation workflow where appropriate.</p>
+</div>
+<div class="paragraph">
+<p>Build the standalone manual and check the same pages in the book&#8217;s playbooks. On both sites verify gallery, version selector, breadcrumb, citations, equations and search. Inspect field and figure interactions on phone, desktop and wide screens.
+Review the generated content and Git diff for paths, credentials, data dumps and unrelated files. Keep local analysis under the ignored <code>docs/analysis/</code> directory.
+Obtain review and green documentation CI before deploying. Publishing the documentation consumes verified data and should not require solver runs.</p>
 </div>
 </div>
 </div>
@@ -770,20 +743,29 @@ Read about <a href="vtkjs.html" class="xref page">how to create and use Vtkjs fi
 <div class="sect1">
 <h2 id="next"><a class="anchor" href="#next"></a>4. What&#8217;s next?</h2>
 <div class="sectionbody">
-<div class="ulist checklist">
-<ul class="checklist">
+<div class="ulist">
+<ul>
 <li>
-<p><i class="fa fa-check-square-o"></i> Learn about the <a href="../toolboxes/0.112/index.html" class="xref page">toolboxes</a> and how to create the <code>.json</code> and <code>.cfg</code> files</p>
+<p><a href="../toolboxes/0.112/index.html" class="xref page">Explore the toolboxes</a>.</p>
 </li>
 <li>
-<p><i class="fa fa-check-square-o"></i> learn about the <a href="case-generator.html" class="xref page">Feel++ case generator</a></p>
+<p><a href="../toolboxes/0.112/fpp-studies.html" class="xref page">Run a documented study</a>.</p>
+</li>
+<li>
+<p><a href="templates/case.html" class="xref page">Prepare a study page</a>.</p>
+</li>
+<li>
+<p><a href="vtkjs.html" class="xref page">Declare an interactive field study</a>.</p>
+</li>
+<li>
+<p><a href="case-generator.html" class="xref page">Historical Ruby case generator</a>.</p>
 </li>
 </ul>
 </div>
 </div>
 </div>
 <nav class="pagination">
-  <span class="next"><a href="vtkjs.html">Vtkjs files?</a></span>
+  <span class="next"><a href="templates/case.html">Study template</a></span>
 </nav>
 </article>
   </div>
