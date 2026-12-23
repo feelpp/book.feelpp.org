@@ -211,15 +211,19 @@ if (hasEdition) {
 if (hasUserEdition) {
   assert(hasEdition, 'Frozen user guide must have the corresponding Toolboxes')
   const home = read('/home/index.html')
-  for (const component of ['user', 'dev', 'toolboxes']) {
+  const cards = [...home.matchAll(/<a class="page-card[^"]*" href="([^"]+)"/g)].map(match => match[1])
+  assert.deepEqual(cards, ['user', 'dev', 'toolboxes', 'mor'].map(name => `../${name}/0.112/index.html`)
+    .concat(['../data/index.html', '../math/index.html']), 'Expected six distinct manual start pages')
+  for (const component of ['user', 'dev', 'toolboxes', 'mor']) {
     const current = `../${component}/0.112/index.html`
     const preview = `../${component}/latest/index.html`
     assert(home.includes(`href="${current}"`))
     assert(home.includes(`href="${preview}"`))
-    const cards = [...home.matchAll(/<a class="page-card[^"]*" href="([^"]+)"/g)].map(match => match[1])
     assert.equal(cards.filter(url => url === current).length, 1)
     assert(!cards.includes(preview), `Duplicate version card for ${component}`)
   }
+  assert.match(home, /href="\.\.\/mor\/0\.112\/index\.html">\s*<div class="page-card-illustration">\s*<i class="fa-solid fa-chart-line"><\/i>/,
+    'Missing MOR gallery illustration')
   for (const version of ['0.112', 'latest']) {
     const gallery = read(`/toolboxes/${version}/index.html`)
     assert.match(gallery, /class="version-menu-toggle"/)
